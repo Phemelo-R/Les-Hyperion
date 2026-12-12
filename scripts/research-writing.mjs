@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { sanitizeNotebookHtml } from './sanitize-notebook.mjs';
 
 // These supplied notebooks contain written research, not executable lessons.
 // Preserve the source files and render every markdown cell and embedded figure.
@@ -65,5 +66,5 @@ export function renderWriting({ root, writing, marked, escape }) {
       return `<section class="markdown-cell">${output}</section>`;
     })
     .join('\n');
-  return { html, headings };
+  return { html: sanitizeNotebookHtml(html), headings };
 }

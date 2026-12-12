@@ -263,3 +263,7 @@ Licence texts for bundled browser libraries, geography data and fonts are includ
 ### Original project material
 
 Research writing, teaching notebooks and portfolio photography are retained from the Les Hyperion source portfolio; project illustrations are included as site-specific artwork. These materials are not represented as third-party stock imagery. The project software is covered by the MIT License in `LICENSE`; that software licence does not replace or override rights in research content, photographs, artwork, fonts or separately licensed dependencies.
+
+### Notebook rendering security
+
+Saved notebook HTML is filtered before it becomes a generated reader page. Active HTML, inline event handlers and unsafe URL schemes are removed; original notebooks remain unchanged. Run `npm ci` followed by `npm test` to check the renderer. The local preview server also blocks hidden files, dependency paths and symlinks outside the repository.

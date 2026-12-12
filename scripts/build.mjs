@@ -7,6 +7,7 @@ import { parse as parseHtml, serialize as serializeHtml } from 'parse5';
 import { fileURLToPath } from 'node:url';
 import { sortResearch, researchStatus } from './research-utils.mjs';
 import { renderWriting } from './research-writing.mjs';
+import { sanitizeNotebookHtml } from './sanitize-notebook.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 // Format generated pages before saving, so rebuilding keeps the HTML readable.
@@ -1109,7 +1110,7 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
       return true;
     };
     processNode(notebookContainer);
-    rendered = (notebookContainer.childNodes || []).map(serializeHtml).join('');
+    rendered = materialiseImages((notebookContainer.childNodes || []).map(serializeHtml).join(''));
     cellCount = (rendered.match(/class="[^"]*(?:jp-CodeCell|code_cell)[^"]*"/g) || []).length;
   } else {
     original = JSON.parse(read(`notebooks/${notebook.file}.ipynb`));
@@ -1245,7 +1246,7 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
         <div class="reader-intro">
           <p class="eyebrow">${escape(notebook.category)} · ${notebook.date}</p>
         </div>
-        ${rendered}
+        ${sanitizeNotebookHtml(rendered)}
         <div class="reader-end">
           <p>You’ve reached the end of this notebook.</p>
           <a class="text-link" href="../../notebooks.html"

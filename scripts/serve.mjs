@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const realRoot = fs.realpathSync(root);
 const release = '2026-09-29-r3';
 const port = Number(process.env.PORT || 4186);
 const address = `http://127.0.0.1:${port}/carbon.html?release=${release}`;
@@ -35,6 +36,12 @@ const server = http.createServer((request, response) => {
     response.end();
     return;
   }
+  // Do not expose repository metadata, dependencies or local configuration.
+  if (pathname.split(/[\\/]/).some((part) => part.startsWith('.') || part === 'node_modules') || pathname.includes('\0')) {
+    response.writeHead(403);
+    response.end();
+    return;
+  }
   if (pathname === '/__les_hyperion_release') {
     response.writeHead(200, {
       'Content-Type': 'application/json',
@@ -52,7 +59,19 @@ const server = http.createServer((request, response) => {
     response.end();
     return;
   }
-  fs.stat(filename, (error, stat) => {
+  fs.realpath(filename, (resolveError, realFilename) => {
+    if (resolveError) {
+      response.writeHead(404);
+      response.end('Page not found');
+      return;
+    }
+    // A symlink inside the repository must not point outside it.
+    if (!realFilename.startsWith(realRoot + path.sep)) {
+      response.writeHead(403);
+      response.end();
+      return;
+    }
+    fs.stat(realFilename, (error, stat) => {
     if (error || !stat.isFile()) {
       response.writeHead(404);
       response.end('Page not found');
@@ -63,7 +82,10 @@ const server = http.createServer((request, response) => {
         mime[path.extname(filename).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store',
     });
-    fs.createReadStream(filename).pipe(response);
+      const stream = fs.createReadStream(realFilename);
+      stream.on('error', () => response.destroy());
+      stream.pipe(response);
+    });
   });
 });
 
