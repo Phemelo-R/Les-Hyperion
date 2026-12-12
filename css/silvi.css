@@ -29,7 +29,7 @@
 }
 .research-details-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
   padding-top: 1rem;
@@ -692,7 +692,7 @@
   grid-template-columns: 1fr minmax(300px, 440px);
 }
 .research-details-body {
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  grid-template-columns: minmax(0, 1fr);
 }
 .reader-silvi .silvi-stage {
   aspect-ratio: 1;
@@ -722,7 +722,7 @@
 }
 @media (max-width: 1000px) {
   .research-details-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .research-details-body .silvi-scene {
     grid-column: 1;
@@ -731,7 +731,7 @@
   }
   .research-details-body > div {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
   }
   .page-heading.with-silvi {
     grid-template-columns: minmax(0, 1fr) 270px;

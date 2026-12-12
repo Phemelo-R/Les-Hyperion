@@ -203,26 +203,21 @@ const NOTEBOOKS = [
 const RESEARCH = [
   {
     id: 'bioscape-sdm',
-    date: '2026',
+    date: '2026-12',
     scene: 'field',
     title:
       'Monitoring Leucadendron argenteum populations: exploring opportunities offered by emerging technologies.',
     year: '2025',
-    venue: 'Honours Research Project — University of the Western Cape',
+    venue: 'JGR: Biogeosciences',
     authors: ["Phemelo Rutlokoane, Dr. Patrick O'Farrell & Dr. Ryan Blanchard"],
-    status: 'under-review',
+    status: 'published',
+    doi: 'https://doi.org/10.1029/2026JG009964',
+    codeDoi: 'https://doi.org/10.5281/zenodo.22312880',
     desc: "My Honours research investigated the accuracy of NASA's AVIRIS-NG Hyperspectral imagery and LVIS LiDAR in detecting and mapping Silvertree populations across Table Mountain National Park.",
     tags: ['BioSCape', 'Hyperspectral', 'LiDAR', 'Silvertree', 'Fynbos'],
     color: 'var(--accent)',
-    notebooks: [
-      'BioSCape_Spectral_Extraction',
-      'BioSCape_LiDAR_Analysis',
-      'BioSCape_Hyperspectral_Analysis',
-    ],
-    content: `
-      <h2>Abstract</h2>
-      <p>blah-blah-blah... to be continued</p>
-    `,
+    notebooks: [],
+    content: null,
   },
   {
     id: 'mhw-benguela',

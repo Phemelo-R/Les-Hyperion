@@ -16,7 +16,7 @@ Les Hyperion is the professional portfolio and research website of Phemelo Rutlo
 
 The portfolio documents work and interests in coastal and marine ecology, biodiversity monitoring, conservation, landscape ecology, remote sensing, GIS, biostatistics and ecological data science. It is intended to make project context and methods accessible while providing original notebooks and writing for readers who want to examine or adapt the work.
 
-The homepage includes an interactive globe for the landscapes associated with the work, including the Fiji Islands, a featured silvertree research project, a summary of research areas, selected notebooks and an introduction to the author. Other pages provide the full research archive, notebook collection, biography and CV, monitoring protocol, and carbon tracker.
+The homepage includes an interactive globe for the landscapes associated with the work, including the Fiji Islands, a featured published silvertree research project ([paper DOI](https://doi.org/10.1029/2026JG009964), [research notebooks and code](https://doi.org/10.5281/zenodo.22312880)), a summary of research areas, selected notebooks and an introduction to the author. Other pages provide the full research archive, notebook collection, biography and CV, monitoring protocol, and carbon tracker.
 
 The carbon tracker runs in the browser. It records flight and electric-motorcycle activity locally, calculates project-defined emissions estimates, and supports JSON backup/import and Excel workbook export. Records are stored in browser storage and are not sent to a project server.
 
@@ -81,7 +81,6 @@ Structured content and reference data. These files are the editable source for s
 | `original-notebook-checksums.json` | SHA-256 reference hashes for the original teaching notebook files.                                                               |
 | `portfolio.json`                   | Portfolio/gallery item descriptions and image slots.                                                                             |
 | `research-writings.json`           | Maps written research notebooks to generated pages, titles, categories and illustrations.                                        |
-| `work-in-development.json`         | Separate source list for planned or developing work shown on the research page.                                                  |
 | `world.json`                       | Local geographic reference data. The current interactive globe loads its bundled World Atlas data from `assets/vendor/world.js`. |
 
 ### `scripts/`

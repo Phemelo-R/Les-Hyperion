@@ -59,7 +59,6 @@ vm.runInContext(
 const { NOTEBOOKS, RESEARCH, CATEGORIES } = context.data;
 const landscapes = JSON.parse(read('data/json/landscapes.json'));
 const portfolio = JSON.parse(read('data/json/portfolio.json'));
-const plannedWork = JSON.parse(read('data/json/work-in-development.json'));
 fs.writeFileSync(
   path.join(root, 'js/landscapes.js'),
   'window.LH_LANDSCAPES = ' + JSON.stringify(landscapes, null, 2) + ';\n',
@@ -490,7 +489,7 @@ const home = /* HTML */ `<div class="container">
   <section class="section container feature-section">
     <div class="section-top">
       <div>
-        <p class="eyebrow">Research scope / 2025</p>
+        <p class="eyebrow">Published research / 2026</p>
         <h2>Monitoring endemic species</h2>
       </div>
       <a class="text-link" href="research.html">All my research ${icon('arrow')}</a>
@@ -525,10 +524,10 @@ const home = /* HTML */ `<div class="container">
           Region.
         </p>
         <a class="text-link" href="research.html#bioscape-sdm"
-          >Read the paper ${icon('arrow')}</a
+          >Publication &amp; research code ${icon('arrow')}</a
         >
         <div class="feature-meta">
-          <span>University of the Western Cape</span><span>Honours research</span>
+          <span>University of the Western Cape</span><span>JGR: Biogeosciences · Published 2026</span>
         </div>
       </div>
     </div>
@@ -688,15 +687,8 @@ const archive = /* HTML */ `<div class="container">
   </p>
 </div>`;
 write('notebooks.html', shell('Notebooks', 'notebooks', archive));
-const sceneCaptions = {
-  field: 'Surveying the silvertree canopy',
-  marine: 'Following the krill, from day to night',
-  ocean: 'Reading the ocean’s changing temperature',
-  protocol: 'A field sheet for biodiversity',
-};
 const researchEntries = sortResearch(RESEARCH)
   .map((project) => {
-    const projectScene = project.scene || 'field';
     const notebooks = project.notebooks
       .map((file) => {
         const title =
@@ -722,24 +714,24 @@ const researchEntries = sortResearch(RESEARCH)
       <div>
         <h2>${escape(project.title.replace(/\.$/, ''))}</h2>
         <p>${escape(project.desc)}</p>
-        ${project.page ? /* HTML */ `<a class="text-link" href="${project.page}">${escape(project.linkLabel || 'Read the full protocol')} ${icon('arrow')}</a>` : ''}
+        ${project.doi ? /* HTML */ `<p class="research-publication-links"><a class="text-link" href="${escape(project.doi)}">Read the published paper</a> · <a class="text-link" href="${escape(project.codeDoi)}">Research notebooks &amp; code (Zenodo)</a></p>` : ''}
+         ${project.page ? /* HTML */ `<a class="text-link" href="${project.page}">${escape(project.linkLabel || 'Read the full protocol')} ${icon('arrow')}</a>` : ''}
         <details class="research-details">
           <summary>
-            ${project.id === 'science-pseudoscience' ? 'About this essay' : project.page ? 'Project details & materials' : 'Project details & notebook availability'}
+            ${project.doi ? 'Publication details' : project.id === 'science-pseudoscience' ? 'About this essay' : project.page ? 'Project details & materials' : 'Project details & notebook availability'}
           </summary>
           <div class="research-details-body">
-            ${scene(projectScene === 'protocol' ? 'protocol-overview' : projectScene, sceneCaptions[projectScene] || 'Exploring the research')}
             <div>
               <p class="research-context">
                 ${escape(Array.isArray(project.authors) ? project.authors.join(', ') : project.authors)}
               </p>
-              ${project.id === 'bioscape-sdm' ? '<p class="research-context">Honours fieldwork · 2025<br>Manuscript under review · JGR: Biogeosciences, 2026</p>' : ''}${
+              ${project.id === 'bioscape-sdm' ? '<p class="research-context">Honours fieldwork · 2025<br>Published · JGR: Biogeosciences, 2026</p>' : ''}${
                 notebooks
                   ? /* HTML */ `<ul>
                       ${notebooks}
                     </ul>`
                   : ''
-              }${hasText ? /* HTML */ `<div class="research-full-text">${project.content}</div>` : project.page ? `<p class="research-context">${escape(project.id === 'science-pseudoscience' ? 'A written evaluation of product claims and supporting evidence. No computational analysis accompanies this essay.' : project.id === 'dvm-euphausia-lucens' ? 'Read the full research article, including the original figures, using the link above.' : 'The complete monitoring protocol is available through the link above.')}</p>` : '<p class="research-context">Project overview available; full research text has not yet been added.</p>'}
+              }${hasText ? /* HTML */ `<div class="research-full-text">${project.content}</div>` : project.doi ? '<p class="research-context">The peer-reviewed article and archived research notebooks are available via the DOI links above.</p>' : project.page ? `<p class="research-context">${escape(project.id === 'science-pseudoscience' ? 'A written evaluation of product claims and supporting evidence. No computational analysis accompanies this essay.' : project.id === 'dvm-euphausia-lucens' ? 'Read the full research article, including the original figures, using the link above.' : 'The complete monitoring protocol is available through the link above.')}</p>` : '<p class="research-context">Project overview available; full research text has not yet been added.</p>'}
             </div>
           </div>
         </details>
@@ -777,25 +769,7 @@ write(
         ${scene('research-overview', 'Curiosity, from the ground up')}
       </header>
       ${researchEntries}
-      <section class="section work-development" aria-labelledby="development-title">
-        <div class="section-top">
-          <div>
-            <p class="eyebrow">The next questions</p>
-            <h2 id="development-title">Work in development.</h2>
-          </div>
-          <p>Analysis and planned studies, separate from completed research.</p>
-        </div>
-        ${sortResearch(plannedWork)
-          .map(
-            (work) => `<article class="development-entry" id="${work.id}">
-          <div><p class="eyebrow">${escape(work.location)}</p><h3>${escape(work.title)}</h3><p>${escape(work.summary)}</p></div>
-          <span class="work-status">${escape(work.status)}</span>
-          ${scene(work.scene, work.sceneAlt, '', 'development-scene')}
-          <details><summary>Project outline</summary><p>${escape(work.next)}</p>${work.notebook ? `<a class="text-link" href="${escape(work.notebook)}">Open analysis notebook ${icon('arrow')}</a>` : '<p class="research-context">Materials will appear here when added.</p>'}</details>
-        </article>`,
-          )
-          .join('')}
-      </section>
+      
     </div>`,
   ),
 );
@@ -1031,7 +1005,7 @@ const marked = markedContext.marked || markedContext.exports.marked;
 for (const writing of JSON.parse(read('data/json/research-writings.json'))) {
   const rendered = renderWriting({ root, writing, marked, escape });
   const body = `<div class="container writing-top"><a class="text-link" href="research.html#${writing.project}">${icon('back')} Research</a><button class="text-link print-button">Print / save PDF ${icon('external')}</button></div>
-    <header class="container page-heading with-silvi writing-heading"><div><p class="eyebrow">${escape(writing.category)}</p><h1>${escape(writing.title)}</h1><p>Phemelo Rutlokoane · University of the Western Cape</p></div>${scene(writing.scene, writing.alt)}</header>
+    <header class="container page-heading writing-heading"><div><p class="eyebrow">${escape(writing.category)}</p><h1>${escape(writing.title)}</h1><p>Phemelo Rutlokoane · University of the Western Cape</p></div></header>
     <div class="container writing-layout"><aside><details class="reader-contents" open><summary>In this article</summary><nav aria-label="Article contents">${rendered.headings.map((h) => `<a href="#${h.id}">${escape(h.label)}</a>`).join('')}</nav></details></aside><article class="notebook-document research-writing">${rendered.html}</article></div>`;
   write(
     writing.page,
