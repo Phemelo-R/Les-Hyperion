@@ -73,7 +73,7 @@ for (const name of fs.readdirSync(path.join(root, 'notebooks'))) {
 }
 const available = new Set(notebookSources.keys());
 fs.mkdirSync(path.join(root, 'notebooks/read'), { recursive: true });
-fs.mkdirSync(path.join(root, 'notebooks/media'), { recursive: true });
+fs.mkdirSync(path.join(root, 'assets/notebooks'), { recursive: true });
 const galleries = sortResearch(
   JSON.parse(read('data/json/galleries.json')).map((gallery) => ({
     ...gallery,
@@ -1025,18 +1025,26 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
   let original = null;
   let rendered = '';
   let cellCount = 0;
+  // Keep extracted figures with their parent notebook, in first-appearance order.
+  const notebookSlug = notebook.file.replace(/999$/, '').toLowerCase().replace(/_/g, '-');
+  const mediaFolder = path.join(root, 'assets', 'notebooks', notebookSlug);
+  fs.mkdirSync(mediaFolder, { recursive: true });
+  const figureNames = new Map();
   const materialiseImages = (text) =>
     text.replace(
       /data:image\/(png|jpe?g|webp);base64,([a-zA-Z0-9+/=\r\n]+)/g,
       (_, extension, encoded) => {
-        const bytes = Buffer.from(encoded, 'base64'),
-          name =
-            crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 20) +
-            '.' +
-            extension.replace('jpeg', 'jpg');
-        const destination = path.join(root, 'notebooks/media', name);
-        if (!fs.existsSync(destination)) fs.writeFileSync(destination, bytes);
-        return '../media/' + name;
+        const bytes = Buffer.from(encoded, 'base64');
+        const hash = crypto.createHash('sha256').update(bytes).digest('hex');
+        const ext = extension.replace('jpeg', 'jpg');
+        const key = hash + '.' + ext;
+        if (!figureNames.has(key)) {
+          const number = String(figureNames.size + 1).padStart(2, '0');
+          figureNames.set(key, notebookSlug + '-figure-' + number + '.' + ext);
+        }
+        const name = figureNames.get(key);
+        fs.writeFileSync(path.join(mediaFolder, name), bytes);
+        return '../../assets/notebooks/' + notebookSlug + '/' + name;
       },
     );
   const renderMarkdown = (source) => {
