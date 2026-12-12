@@ -220,24 +220,6 @@ const RESEARCH = [
     content: null,
   },
   {
-    id: 'mhw-benguela',
-    date: '2026',
-    scene: 'ocean',
-    title: 'Marine Heatwave Dynamics in the Benguela Current System',
-    year: '2026',
-    venue: 'Quantitative Ecology Module — University of the Western Cape',
-    authors: 'Phemelo Rutlokoane',
-    status: 'complete',
-    desc: 'An analysis of marine heatwave frequency, intensity, and duration trends in the Benguela Current upwelling system using 40 years of NOAA OISST data and the heatwaveR detection framework.',
-    tags: ['Benguela Current', 'Marine Heatwaves', 'SST', 'Oceanography', 'heatwaveR'],
-    color: 'var(--accent2)',
-    notebooks: ['SST_timeseries', 'Heatwave_climatology', 'Marine_heatwave'],
-    content: `
-      <h2>Abstract</h2>
-      <p>blah-blah-blah... to be continued</p>
-    `,
-  },
-  {
     id: 'dvm-euphausia-lucens',
     page: 'krill-research.html',
     linkLabel: 'Read the research article',
@@ -258,7 +240,7 @@ const RESEARCH = [
       'Oceanography',
     ],
     color: 'var(--accent3)',
-    notebooks: ['Diel_vertical_migration_of_Euphausia_lucens'],
+    notebooks: [],
     content: `
       <h2>Abstract</h2>
       <p>blah-blah-blah... to be continued</p>

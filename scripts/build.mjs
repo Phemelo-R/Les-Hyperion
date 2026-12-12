@@ -710,7 +710,7 @@ const researchEntries = sortResearch(RESEARCH)
       data-research-date="${escape(project.date || project.year || '')}"
     >
       <div class="research-year">
-        ${escape(project.date || project.year || 'Undated')}
+        ${escape(String(project.date || project.year || 'Undated').split('-')[0])}
       </div>
       <div>
         <h2>${escape(project.title.replace(/\.$/, ''))}</h2>
