@@ -127,6 +127,20 @@ if (lightbox) {
     const viewablePhotos = photos.filter((photo) =>
       photo.querySelector('.gallery-open img'),
     );
+    // Keep captions readable if a portfolio image has not been uploaded yet.
+    for (const photo of viewablePhotos) {
+      const button = photo.querySelector('.gallery-open');
+      const picture = button.querySelector('img');
+      const unavailable = () => {
+        if (!button.isConnected) return;
+        const placeholder = document.createElement('div');
+        placeholder.className = 'portfolio-empty';
+        placeholder.textContent = 'Photograph awaiting upload';
+        button.replaceWith(placeholder);
+      };
+      picture.addEventListener('error', unavailable, { once: true });
+      if (picture.complete && picture.naturalWidth === 0) unavailable();
+    }
     const unit = section.dataset.galleryUnit || 'photographs';
     previous.setAttribute('aria-controls', rail.id);
     next.setAttribute('aria-controls', rail.id);
@@ -167,10 +181,14 @@ if (lightbox) {
     });
     new ResizeObserver(updateRail).observe(rail);
     updateRail();
-    viewablePhotos.forEach((photo, index) =>
-      photo.querySelector('button').addEventListener('click', (event) => {
-        activePhotos = viewablePhotos;
-        activeIndex = index;
+    viewablePhotos.forEach((photo) =>
+      photo.querySelector('button')?.addEventListener('click', (event) => {
+        activePhotos = viewablePhotos.filter((item) => {
+          const picture = item.querySelector('.gallery-open img');
+          return picture && !(picture.complete && picture.naturalWidth === 0);
+        });
+        activeIndex = activePhotos.indexOf(photo);
+        if (activeIndex < 0) return;
         activeTrigger = event.currentTarget;
         document.getElementById('lightbox-title').textContent =
           section.querySelector('h3').textContent;

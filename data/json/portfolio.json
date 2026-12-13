@@ -1,62 +1,32 @@
 [
   {
-    "title": "Team & collaboration",
-    "caption": "The people and shared effort behind the projects.",
-    "src": "",
-    "alt": ""
+    "title": "Individual hyena identification",
+    "caption": "Comparing spotted hyena coat patterns in TrapTagger to match individuals across camera-trap detections.",
+    "alt": "TrapTagger comparison of two spotted hyena detections",
+    "src": "assets/web/wild-impact/hyena-individual-matching.jpg"
   },
   {
-    "title": "Working together",
-    "caption": "A team session or shared problem-solving moment.",
-    "src": "",
-    "alt": ""
+    "title": "Camera-trap species identification",
+    "caption": "Reviewing camera-trap detections and identifying animals in TrapTagger, including a herd of African elephants.",
+    "alt": "Elephant herd in camera-trap imagery with detection boxes in TrapTagger",
+    "src": "assets/web/wild-impact/camera-trap-species-identification.jpg"
   },
   {
-    "title": "Camera-trap workflow",
-    "caption": "Organising and reviewing wildlife monitoring material.",
-    "src": "",
-    "alt": ""
+    "title": "Wildlife of the Month",
+    "caption": "Developing a honey badger educational poster covering species ecology, threats and human–wildlife coexistence.",
+    "alt": "Honey badger conservation education poster being designed in Canva",
+    "src": "assets/web/wild-impact/honey-badger-education-poster.jpg"
   },
   {
-    "title": "TrapTagger",
-    "caption": "A closer look at the identification and tagging workflow.",
-    "src": "",
-    "alt": ""
+    "title": "BRUVS video analysis",
+    "caption": "Reviewing baited remote underwater video footage in EventMeasure to identify and count marine fauna and record behaviour with the OWB team.",
+    "alt": "Reef fish gathering around the bait canister in BRUVS footage",
+    "src": "assets/web/wild-impact/bruvs-fish-video-analysis.jpg"
   },
   {
-    "title": "iSimangaliso analysis",
-    "caption": "From wildlife observations to organised evidence.",
-    "src": "",
-    "alt": ""
-  },
-  {
-    "title": "EventMeasure & BRUVS",
-    "caption": "Working with underwater video and monitoring tools.",
-    "src": "",
-    "alt": ""
-  },
-  {
-    "title": "Conservation education",
-    "caption": "Learning resources created for conservation audiences.",
-    "src": "",
-    "alt": ""
-  },
-  {
-    "title": "Wildlife poster",
-    "caption": "A selected piece of visual science communication.",
-    "src": "",
-    "alt": ""
-  },
-  {
-    "title": "Social media content",
-    "caption": "Sharing wildlife knowledge through accessible posts.",
-    "src": "",
-    "alt": ""
-  },
-  {
-    "title": "From data to delivery",
-    "caption": "A selected report, presentation or project output.",
-    "src": "",
-    "alt": ""
+    "title": "Coral transect assessment",
+    "caption": "Identifying corals and recording percentage cover and coral condition from reef transect photographs with the OWB team.",
+    "alt": "Coral quadrat photograph on a monitor alongside a spreadsheet of coral observations",
+    "src": "assets/web/wild-impact/coral-transect-cover-assessment.jpg"
   }
 ]

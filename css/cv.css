@@ -322,3 +322,8 @@
     text-decoration: none !important;
   }
 }
+
+.cv-paper .cv-doi { overflow-wrap: anywhere; }
+@media print {
+  .cv-paper .cv-doi { text-decoration: underline !important; }
+}
