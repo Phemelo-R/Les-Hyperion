@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Benguela I — Acquiring and preparing SST — Les Hyperion</title>
+    <meta
+      name="description"
+      content="Automated retrieval of NOAA OISST, fixed coastal and offshore masks, spatial weighting and quality control."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb">Benguela thermal dynamics / Part 1</span
+          ><a href="../SST_timeseries.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-SST_timeseries"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-data-explorer.png"
+                alt="Exploring Benguela I — Acquiring and preparing SST with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0">Acquiring and preparing Benguela SST</a
+              ><a href="#section-1-1">1. Research context</a
+              ><a href="#section-1-2"
+                >2. Installing the analytical environment</a
+              ><a href="#section-3-3"
+                >3. Defining a coastal and offshore sampling domain</a
+              ><a href="#section-5-4">4. Querying the NOAA ERDDAP server</a
+              ><a href="#section-7-5">5. Spatial inspection</a
+              ><a href="#section-9-6"
+                >6. Reducing the daily grids without losing their spatial
+                structure</a
+              ><a href="#section-11-7"
+                >7. Saving the reproducible analytical inputs</a
+              ><a href="#section-13-8">References and data access</a
+              ><a href="#section-14-9">Continue the research workflow</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original R source; outputs pending execution.<br />15 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Marine &amp; Environmental · 2026-12-21</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">Acquiring and preparing Benguela SST</h1>
+            <p>
+              <strong>Is the Benguela losing its cool?</strong> | Benguela
+              Upwelling System, south-western Africa | Research workflow, part 1
+              of 6
+            </p>
+            <p>Phemelo Mojalefa Rutlokoane · Les Hyperion · December 2026</p>
+            <p>
+              <strong>Status:</strong> Methods and executable R source;
+              historical data have not yet been downloaded or the cells executed
+              in this version. Figures and estimates are produced when the
+              workflow is run. No empirical findings are claimed here.
+            </p>
+            <p>
+              <strong>1. Acquiring and preparing Benguela SST</strong> ·
+              <a href="Heatwave_climatology.html"
+                >2. Daily climatology and temperature anomalies</a
+              >
+              ·
+              <a href="Marine_heatwave.html"
+                >3. Marine heatwave detection and characterisation</a
+              >
+              ·
+              <a href="Benguela_thermal_dynamics.html"
+                >4. Thermal trends and coastal upwelling</a
+              >
+              ·
+              <a href="Benguela_wind_forcing.html"
+                >5. Wind stress and Ekman transport</a
+              >
+              ·
+              <a href="Benguela_forecast.html"
+                >6. Seasonal forecasting and model evaluation</a
+              >
+            </p>
+            <p>
+              The notebooks are intended to be read sequentially. Download the
+              original <code>.ipynb</code> files into a single folder and open
+              them with an R kernel (IRkernel). Run each cell in order. All six
+              notebooks use the same working directory and the same
+              <code>benguela_workflow/</code> subfolder for intermediate data,
+              unless the environment variable <code>BENGUELA_WORKSPACE</code> is
+              set to a common absolute path. Part 5 requires a Copernicus
+              account; the SST-only forecasting in Part 6 can proceed after Part
+              4 without Part 5.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-1">1. Research context</h2>
+            <p>
+              The Benguela Current system is one of the major eastern boundary
+              upwelling systems. Along the western margin of southern Africa,
+              wind-induced offshore transport can facilitate the replacement of
+              surface water by colder subsurface water. The associated thermal
+              gradient is consequently a useful, albeit indirect, diagnostic of
+              the distribution of surface cooling. It does not provide a direct
+              estimate of the vertical velocity of water.
+            </p>
+            <p>
+              This series examines whether the spatial distribution, seasonality
+              and magnitude of that cooling contrast have changed since the
+              inception of the continuous NOAA Optimum Interpolation Sea Surface
+              Temperature (OISST) record. The analysis extends from 1 January
+              1982 to 31 October 2026, a deliberately fixed finalised,
+              complete-month cut-off. The partial year 2026 is retained for
+              monthly analyses and forecasting, but will not be treated as a
+              full year in interannual comparisons.
+            </p>
+            <p>
+              The study is exploratory, rather than a formal attribution of
+              temperature changes to anthropogenic climate forcing. It uses an
+              operational division at 27°S to distinguish northern and southern
+              Benguela waters. The division is a geographical approximation, not
+              a claim that the two subsystems are separated by a fixed
+              ecological boundary.
+            </p>
+            <h2 id="section-1-2">2. Installing the analytical environment</h2>
+            <p>
+              The packages are used for data acquisition, spatial operations,
+              data manipulation, plotting, time-series decomposition and model
+              evaluation. Install them once from an R console if they are not
+              already installed. On macOS, a binary installation is generally
+              easier for packages requiring geospatial libraries.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-2">
+            <div class="code-toolbar">
+              <span>R · Cell 1</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Run once if the required R packages are absent.
+# install.packages(c(
+#   "tidyverse", "lubridate", "sf", "rnaturalearth", "rnaturalearthdata",
+#   "rerddap", "heatwaveR", "sandwich", "lmtest", "forecast", "terra",
+#   "ncdf4", "ecmwfr", "IRkernel"
+# ))
+
+library(tidyverse)
+library(lubridate)
+library(sf)
+library(rnaturalearth)
+library(rerddap)
+
+workspace &lt;- path.expand(Sys.getenv("BENGUELA_WORKSPACE", "benguela_workflow"))
+raw_data &lt;- file.path(workspace, "raw")
+processed &lt;- file.path(workspace, "processed")
+figures &lt;- file.path(workspace, "figures")
+
+for (directory in c(raw_data, processed, figures)) {
+  dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+}
+
+start_date &lt;- as.Date("1982-01-01")
+end_date &lt;- as.Date("2026-10-31")
+baseline &lt;- c("1982-01-01", "2011-12-31")
+
+longitude_range &lt;- c(5.125, 19.875)
+latitude_range &lt;- c(-33.875, -18.125)
+
+theme_hyperion &lt;- theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#E5EBEE", linewidth = 0.25),
+    plot.title = element_text(face = "bold", size = 15, colour = "#123B50"),
+    plot.subtitle = element_text(colour = "#465A65"),
+    plot.caption = element_text(colour = "#52656E", hjust = 0),
+    strip.text = element_text(face = "bold"),
+    legend.position = "bottom",
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+settings &lt;- list(start_date = start_date, end_date = end_date,
+                 baseline = baseline, longitude_range = longitude_range,
+                 latitude_range = latitude_range, theme = theme_hyperion)</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-3-3">
+              3. Defining a coastal and offshore sampling domain
+            </h2>
+            <p>
+              A rectangular bounding box alone would include waters outside the
+              intended study system. I therefore use the western boundary of the
+              contiguous mainland as a geographical reference, retaining only
+              ocean grid centres west of the first mainland grid centre at the
+              corresponding latitude. Distances are calculated using the
+              geographic geometry rather than degrees of longitude.
+            </p>
+            <p>
+              The coastal band is defined as 25–100 km from the mainland
+              boundary and the offshore reference as 200–350 km. The separation
+              reduces overlap between the two samples and avoids interpreting
+              the nearest, potentially mixed land-ocean grid cell as
+              representative of an entire coastal ecosystem. These distances are
+              operational choices; analyses at other distance bands should be
+              treated as a sensitivity test rather than separate confirmations
+              of the same result.
+            </p>
+            <p>
+              OISST is on a daily 0.25° grid. The selected domain is relatively
+              coarse, and individual coastal upwelling cells, bays and narrow
+              filaments may not be resolved. The following code creates fixed
+              sampling masks prior to inspecting trends, rather than selecting
+              locations on the basis of observed warming or cooling.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-4">
+            <div class="code-toolbar">
+              <span>R · Cell 2</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>mainland &lt;- ne_countries(
+  scale = 50, country = c("Angola", "Namibia", "South Africa"),
+  returnclass = "sf"
+) |&gt;
+  st_make_valid() |&gt;
+  st_union() |&gt;
+  st_cast("MULTIPOLYGON") |&gt;
+  st_cast("POLYGON")
+
+mainland &lt;- mainland[which.max(st_area(mainland))]
+grid &lt;- expand_grid(
+  longitude = seq(longitude_range[1], longitude_range[2], by = 0.25),
+  latitude = seq(latitude_range[1], latitude_range[2], by = 0.25)
+)
+
+grid_points &lt;- st_as_sf(grid, coords = c("longitude", "latitude"),
+                       crs = 4326, remove = FALSE)
+grid$on_land &lt;- lengths(st_intersects(grid_points, mainland)) &gt; 0
+grid$distance_km &lt;- as.numeric(st_distance(
+  grid_points, st_boundary(mainland)
+)) / 1000
+
+coastline &lt;- grid |&gt;
+  filter(on_land) |&gt;
+  group_by(latitude) |&gt;
+  summarise(west_land_lon = min(longitude), .groups = "drop")
+
+domain &lt;- grid |&gt;
+  inner_join(coastline, by = "latitude") |&gt;
+  filter(!on_land, longitude &lt; west_land_lon) |&gt;
+  mutate(
+    strip = floor(latitude) + 0.5,
+    region = if_else(strip &gt;= -27, "Northern", "Southern"),
+    zone = case_when(
+      between(distance_km, 25, 100) ~ "Coastal",
+      between(distance_km, 200, 350) ~ "Offshore",
+      TRUE ~ "Other"
+    ),
+    area_weight = cos(latitude * pi / 180)
+  ) |&gt;
+  select(longitude, latitude, strip, region, zone, distance_km,
+         area_weight, west_land_lon)
+
+stopifnot(nrow(domain) &gt; 0)
+count(domain, region, zone)</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-5-4">4. Querying the NOAA ERDDAP server</h2>
+            <p>
+              OISST v2.1 integrates satellite and in situ observations into a
+              spatially complete, regularly gridded SST analysis. The
+              <a
+                href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst"
+                >NOAA product documentation</a
+              >
+              describes its construction and the temporal coverage. Data are
+              requested from the final version of the
+              <a
+                href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg.html"
+                >ERDDAP product</a
+              >. The server uses longitudes from 0 to 360°, which is compatible
+              with this study domain.
+            </p>
+            <p>
+              Requesting forty-five years across the full domain in one
+              operation would create a large object in memory. I download one
+              calendar year at a time, retain only the date and grid
+              coordinates, and cache each response locally. The first run may
+              take considerable time and requires several gigabytes of temporary
+              or cached storage. Requests interrupted by connectivity problems
+              can be resumed by rerunning this cell; existing annual files are
+              checked against the expected dates and grid dimensions.
+            </p>
+            <p>
+              The first-year record is used only to remove grid centres that
+              contain insufficient valid ocean observations (less than 95% valid
+              days in 1982). This fixes the sampling domain without selecting
+              observations on their temperature values. The results should be
+              reviewed against the map below.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-6">
+            <div class="code-toolbar">
+              <span>R · Cell 3</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>options(timeout = max(600, getOption("timeout")))
+oisst_info &lt;- rerddap::info(
+  "ncdcOisst21Agg",
+  url = "https://coastwatch.pfeg.noaa.gov/erddap/"
+)
+
+annual_files &lt;- character()
+for (year_value in year(start_date):year(end_date)) {
+  first_day &lt;- max(start_date, as.Date(paste0(year_value, "-01-01")))
+  last_day &lt;- min(end_date, as.Date(paste0(year_value, "-12-31")))
+  cache_file &lt;- file.path(
+    raw_data, paste0("oisst_", first_day, "_", last_day, ".rds")
+  )
+
+  if (!file.exists(cache_file)) {
+    record &lt;- rerddap::griddap(
+      oisst_info,
+      time = paste0(c(first_day, last_day), "T12:00:00Z"),
+      zlev = c(0, 0), latitude = latitude_range,
+      longitude = longitude_range, fields = "sst"
+    )$data |&gt;
+      as_tibble() |&gt;
+      transmute(date = as.Date(substr(as.character(time), 1, 10)),
+                longitude = as.numeric(longitude),
+                latitude = as.numeric(latitude), sst = as.numeric(sst)) |&gt;
+      mutate(sst = if_else(between(sst, -3, 45), sst, NA_real_))
+
+    stopifnot(!anyNA(record$date),
+              identical(sort(unique(record$date)), seq(first_day, last_day, by = "day")),
+              !anyDuplicated(record[c("date", "latitude", "longitude")]),
+              nrow(record) == length(seq(first_day, last_day, by = "day")) * nrow(grid))
+    saveRDS(record, cache_file)
+  }
+
+  record &lt;- readRDS(cache_file)
+  stopifnot(identical(sort(unique(record$date)), seq(first_day, last_day, by = "day")),
+            nrow(record) == length(seq(first_day, last_day, by = "day")) * nrow(grid),
+            !anyDuplicated(record[c("date", "latitude", "longitude")]))
+  annual_files &lt;- c(annual_files, cache_file)
+  message("Available: ", year_value)
+  rm(record)
+}
+
+first_record &lt;- readRDS(annual_files[1])
+ocean_cells &lt;- first_record |&gt;
+  group_by(longitude, latitude) |&gt;
+  summarise(valid_fraction = mean(is.finite(sst)), .groups = "drop") |&gt;
+  filter(valid_fraction &gt;= 0.95)
+
+domain &lt;- inner_join(domain, ocean_cells, by = c("longitude", "latitude"))
+
+matched_strips &lt;- domain |&gt;
+  filter(zone %in% c("Coastal", "Offshore")) |&gt;
+  distinct(region, strip, zone) |&gt;
+  count(region, strip, name = "n_zones") |&gt;
+  filter(n_zones == 2) |&gt;
+  select(region, strip)
+
+stopifnot(n_distinct(matched_strips$region) == 2)
+rm(first_record)</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-7-5">5. Spatial inspection</h2>
+            <p>
+              The two coloured bands should run approximately parallel to the
+              western margin of the continent. The grey grid centres are
+              retained for gridded SST trend analysis, but not for the paired
+              coastal–offshore comparison. Locations at the ends of the domain,
+              and latitude strips that do not contain both bands, must not
+              contribute to estimates of the contrast.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-8">
+            <div class="code-toolbar">
+              <span>R · Cell 4</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>sampling_map &lt;- ggplot() +
+  geom_tile(data = domain, aes(longitude, latitude, fill = zone)) +
+  geom_sf(data = st_as_sf(mainland), fill = "#F4F1E9",
+          colour = "#687780", linewidth = 0.3) +
+  coord_sf(xlim = longitude_range, ylim = latitude_range,
+           default_crs = st_crs(4326), expand = FALSE) +
+  scale_fill_manual(values = c(Coastal = "#216A8C", Offshore = "#D97B42",
+                               Other = "#DCE7EA")) +
+  labs(title = "The Benguela sampling domain",
+       subtitle = "Coastal: 25–100 km | Offshore: 200–350 km",
+       x = NULL, y = NULL, fill = NULL,
+       caption = "Source: NOAA OISST v2.1; Natural Earth. Operational distance bands.") +
+  theme_hyperion
+sampling_map
+ggsave(file.path(figures, "01_sampling_domain.png"), sampling_map,
+       width = 8, height = 8, dpi = 300)</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-9-6">
+              6. Reducing the daily grids without losing their spatial structure
+            </h2>
+            <p>
+              Each OISST grid cell covers a smaller surface area at higher
+              latitudes. Within a one-degree latitude strip, temperature is
+              therefore averaged using the cosine of latitude as an
+              approximation to grid-cell area, and a daily mean is retained only
+              when at least 90% of the fixed mask's weight is represented.
+            </p>
+            <p>
+              At the regional scale, the same set of latitude strips is used in
+              both distance bands. Each complete matched strip receives equal
+              weight. If a strip lacks a sufficiently complete coastal or
+              offshore mean on a particular day, the regional pair for that day
+              is reported as missing. This avoids varying the latitude
+              contribution over time. For the spatial trend assessment, I
+              additionally save monthly means for every eligible grid centre,
+              requiring at least 90% of the days in the month.
+            </p>
+            <p>
+              Instead of accumulating the raw annual downloads in memory, each
+              is reduced separately. The intermediate files are then combined.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-10">
+            <div class="code-toolbar">
+              <span>R · Cell 5</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>strip_mask &lt;- domain |&gt;
+  filter(zone %in% c("Coastal", "Offshore")) |&gt;
+  semi_join(matched_strips, by = c("region", "strip"))
+
+strip_weights &lt;- strip_mask |&gt;
+  group_by(region, strip, zone) |&gt;
+  summarise(total_weight = sum(area_weight), .groups = "drop")
+
+strip_list &lt;- vector("list", length(annual_files))
+pixel_list &lt;- vector("list", length(annual_files))
+
+for (index in seq_along(annual_files)) {
+  annual_sst &lt;- readRDS(annual_files[index]) |&gt;
+    inner_join(domain, by = c("longitude", "latitude"))
+
+  strip_list[[index]] &lt;- annual_sst |&gt;
+    semi_join(strip_mask, by = c("longitude", "latitude")) |&gt;
+    group_by(date, region, strip, zone) |&gt;
+    summarise(
+      observed_weight = sum(area_weight[is.finite(sst)]),
+      weighted_sst = sum(sst[is.finite(sst)] * area_weight[is.finite(sst)]),
+      .groups = "drop"
+    ) |&gt;
+    left_join(strip_weights, by = c("region", "strip", "zone")) |&gt;
+    mutate(coverage = observed_weight / total_weight,
+           sst = if_else(coverage &gt;= 0.90,
+                         weighted_sst / observed_weight, NA_real_)) |&gt;
+    select(date, region, strip, zone, sst, coverage)
+
+  pixel_list[[index]] &lt;- annual_sst |&gt;
+    mutate(month = floor_date(date, "month")) |&gt;
+    group_by(longitude, latitude, month) |&gt;
+    summarise(
+      valid_days = sum(is.finite(sst)),
+      sst = mean(sst, na.rm = TRUE),
+      .groups = "drop"
+    ) |&gt;
+    mutate(sst = if_else(valid_days &gt;= 0.90 * days_in_month(month),
+                         sst, NA_real_))
+  rm(annual_sst)
+}
+
+strip_daily &lt;- bind_rows(strip_list)
+pixel_monthly &lt;- bind_rows(pixel_list)
+expected_strips &lt;- count(matched_strips, region, name = "expected")
+
+paired_strips &lt;- strip_daily |&gt;
+  select(date, region, strip, zone, sst) |&gt;
+  pivot_wider(names_from = zone, values_from = sst) |&gt;
+  mutate(complete_pair = is.finite(Coastal) &amp; is.finite(Offshore))
+
+region_daily &lt;- paired_strips |&gt;
+  group_by(date, region) |&gt;
+  summarise(
+    valid_strips = sum(complete_pair),
+    Coastal = mean(Coastal[complete_pair]),
+    Offshore = mean(Offshore[complete_pair]),
+    .groups = "drop"
+  ) |&gt;
+  left_join(expected_strips, by = "region") |&gt;
+  mutate(across(c(Coastal, Offshore),
+                ~ if_else(valid_strips == expected, .x, NA_real_)),
+         contrast = Offshore - Coastal)
+
+region_daily |&gt;
+  group_by(region) |&gt;
+  summarise(n_days = n(), missing_days = sum(!is.finite(contrast)),
+            first_date = min(date), last_date = max(date))</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-11-7">
+              7. Saving the reproducible analytical inputs
+            </h2>
+            <p>
+              The data are kept locally rather than distributed in the
+              repository. All subsequent notebooks read these intermediate
+              products. If the dates, mask thresholds or spatial extent are
+              changed, use a new BENGUELA_WORKSPACE (or remove old raw caches
+              and derived products), then rerun Part 1 and every dependent
+              notebook; do not combine derived files from different settings.
+            </p>
+            <p>
+              The regional temperature contrast is defined as offshore SST minus
+              coastal SST, expressed in °C. Positive values indicate cooler
+              coastal water relative to offshore water. Changes in the contrast
+              alone cannot establish whether cooling, offshore warming, or both
+              are responsible.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-12">
+            <div class="code-toolbar">
+              <span>R · Cell 6</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>saveRDS(settings, file.path(processed, "analysis_settings.rds"))
+saveRDS(domain, file.path(processed, "sampling_domain.rds"))
+saveRDS(mainland, file.path(processed, "mainland.rds"))
+saveRDS(matched_strips, file.path(processed, "matched_strips.rds"))
+saveRDS(strip_daily, file.path(processed, "strip_daily.rds"))
+saveRDS(pixel_monthly, file.path(processed, "pixel_monthly.rds"))
+saveRDS(region_daily, file.path(processed, "region_daily.rds"))
+write_csv(region_daily, file.path(processed, "region_daily.csv"))
+writeLines(capture.output(sessionInfo()), file.path(workspace, "session_part01.txt"))</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-13-8">References and data access</h2>
+            <ul>
+              <li>
+                NOAA National Centers for Environmental Information.
+                <a href="https://doi.org/10.25921/RE9P-PT57">Daily OISST v2.1</a
+                >.
+              </li>
+              <li>
+                Huang et al. (2021). Improvements of the Daily Optimum
+                Interpolation Sea Surface Temperature (DOISST) Version 2.1.
+                <a href="https://doi.org/10.1175/JCLI-D-20-0166.1"
+                  >Journal of Climate</a
+                >.
+              </li>
+              <li>
+                Santos et al. (2012). Differences in coastal and oceanic SST
+                trends due to the strengthening of coastal upwelling along the
+                Benguela current system.
+                <a href="https://doi.org/10.1016/j.csr.2011.12.004"
+                  >Continental Shelf Research</a
+                >.
+              </li>
+              <li>
+                <a href="https://www.naturalearthdata.com/">Natural Earth</a>,
+                public-domain geographical vector data.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-14-9">Continue the research workflow</h2>
+            <!-- prettier-ignore -->
+            <pre><code>2. [Daily climatology and temperature anomalies](Heatwave_climatology.html)
+</code></pre>
+            <ol start="3">
+              <li>
+                <p>
+                  <a href="Marine_heatwave.html"
+                    >Marine heatwave detection and characterisation</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_thermal_dynamics.html"
+                    >Thermal trends and coastal upwelling</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_wind_forcing.html"
+                    >Wind stress and Ekman transport</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_forecast.html"
+                    >Seasonal forecasting and model evaluation</a
+                  >
+                </p>
+                <p>
+                  <a href="../../notebooks.html"
+                    >Return to the Les Hyperion notebook collection</a
+                  >
+                  ·
+                  <a href="../../research.html#benguela-thermal-dynamics"
+                    >Research overview</a
+                  >
+                </p>
+              </li>
+            </ol>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>
