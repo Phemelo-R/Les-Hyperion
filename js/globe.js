@@ -3,8 +3,11 @@
   const canvas = document.getElementById('globe');
   if (!canvas || !window.d3 || !window.topojson || !window.LH_WORLD) return;
   const locations = window.LH_LANDSCAPES || [];
-  const textureUrl = new URL('../assets/globe/earth-relief-quarter-degree.png', document.currentScript.src);
-  const fallbackTextureUrl = new URL('../assets/globe/etopo1-quarter-degree.png', document.currentScript.src);
+  const textureUrls = {
+    day: new URL('../assets/globe/earth-relief-quarter-degree.png', document.currentScript.src),
+    night: new URL('../assets/globe/earth-night-quarter-degree.png', document.currentScript.src),
+    fallback: new URL('../assets/globe/etopo1-quarter-degree.png', document.currentScript.src),
+  };
   let selectedLocation = 0;
   const context = canvas.getContext('2d'),
     world = window.LH_WORLD,
@@ -36,7 +39,11 @@
   const bathymetryContext = bathymetryCanvas.getContext('2d');
   const bathymetryLegend = document.getElementById('globe-bathymetry-legend');
   const terrainCredit = document.getElementById('globe-terrain-credit');
-  let loadingTerrain = true;
+  const nightCredit = document.getElementById('globe-night-credit');
+  const textureCache = new Map();
+  const loadingTextures = new Set();
+  const failedTextures = new Set();
+  let activeTextureKind = null;
   let landRelief = false;
   let bathymetryTexture = null;
   let gpuBathymetry = null;
@@ -45,7 +52,6 @@
   let cachedLongitude = NaN;
   let cachedLatitude = NaN;
   const radians = Math.PI / 180;
-  const texture = new Image();
 
   // Prefer texture projection on the GPU. The CPU renderer below remains
   // available on browsers without WebGL, including low-power devices.
@@ -227,45 +233,77 @@
     context.restore();
   }
 
-  function loadFallbackTexture() {
-    if (loadingTerrain) {
-      loadingTerrain = false;
-      landRelief = false;
-      if (terrainCredit) terrainCredit.hidden = true;
-      texture.src = fallbackTextureUrl.href;
-    }
+  function preferredTexture() {
+    const choices = document.documentElement.dataset.theme === 'dark'
+      ? ['night', 'day', 'fallback']
+      : ['day', 'fallback'];
+    return choices.find((kind) => !failedTextures.has(kind));
   }
 
-  texture.onerror = loadFallbackTexture;
-  texture.onload = () => {
-    try {
-      if (!bathymetryContext) return;
-      const source = document.createElement('canvas');
-      source.width = texture.naturalWidth;
-      source.height = texture.naturalHeight;
-      const sourceContext = source.getContext('2d', { willReadFrequently: true });
-      sourceContext.drawImage(texture, 0, 0);
-      bathymetryTexture = sourceContext.getImageData(0, 0, source.width, source.height);
-      try {
-        gpuBathymetry = createGpuBathymetry(texture);
-      } catch (error) {
-        console.warn('Using CPU bathymetry renderer:', error.message);
-      }
-      landRelief = loadingTerrain;
-      if (terrainCredit) terrainCredit.hidden = !landRelief;
-      if (bathymetryLegend) bathymetryLegend.hidden = false;
-      draw(performance.now());
-    } catch (error) {
-      // If texture loading or canvas access fails, keep the interactive
-      // blue-ocean/grey-land globe. Never fabricate depths.
-      bathymetryTexture = null;
-      landRelief = false;
-      if (terrainCredit) terrainCredit.hidden = true;
-      if (bathymetryLegend) bathymetryLegend.hidden = true;
-      console.warn('Globe texture display unavailable:', error.message);
-      loadFallbackTexture();
+  function activateTexture(kind) {
+    if (activeTextureKind === kind) return;
+    const cached = textureCache.get(kind);
+    activeTextureKind = kind;
+    bathymetryTexture = cached.pixels;
+    gpuBathymetry = cached.gpu;
+    landRelief = kind !== 'fallback';
+    // CPU projection is shared; invalidate its paused image on texture swaps.
+    cachedLongitude = NaN;
+    cachedLatitude = NaN;
+    if (terrainCredit) terrainCredit.hidden = !landRelief;
+    if (nightCredit) nightCredit.hidden = kind !== 'night';
+    if (bathymetryLegend) {
+      bathymetryLegend.hidden = false;
+      bathymetryLegend.classList.toggle('globe-depth-night', kind === 'night');
     }
-  };
+    draw(performance.now());
+  }
+
+  function updateGlobeTexture() {
+    const kind = preferredTexture();
+    if (!kind) return; // The original interactive vector globe remains available.
+    if (textureCache.has(kind)) {
+      activateTexture(kind);
+      return;
+    }
+    if (loadingTextures.has(kind)) return;
+    loadingTextures.add(kind);
+    const texture = new Image();
+
+    function useFallback(error) {
+      loadingTextures.delete(kind);
+      failedTextures.add(kind);
+      console.warn('Globe texture unavailable:', kind, error);
+      updateGlobeTexture();
+    }
+
+    texture.onerror = () => useFallback('Image failed to load');
+    texture.onload = () => {
+      try {
+        const source = document.createElement('canvas');
+        source.width = texture.naturalWidth;
+        source.height = texture.naturalHeight;
+        const sourceContext = source.getContext('2d', { willReadFrequently: true });
+        sourceContext.drawImage(texture, 0, 0);
+        const pixels = sourceContext.getImageData(0, 0, source.width, source.height);
+        let gpu = null;
+        try {
+          gpu = createGpuBathymetry(texture);
+        } catch (error) {
+          console.warn('Using CPU relief renderer:', error.message);
+        }
+        // Cache each theme once. A delayed image must not override a newer
+        // theme selection, and switching themes does not reset the globe.
+        textureCache.set(kind, { pixels, gpu });
+        loadingTextures.delete(kind);
+        if (preferredTexture() === kind) activateTexture(kind);
+      } catch (error) {
+        useFallback(error.message);
+      }
+    };
+    texture.src = textureUrls[kind].href;
+  }
+
   const label = () => {
     motion.textContent = rotation ? 'Pause' : 'Rotate';
     motion.setAttribute('aria-pressed', String(!rotation));
@@ -315,7 +353,9 @@
     }
     context.beginPath();
     path(borders);
-    context.strokeStyle = landRelief ? '#46513B88' : bathymetryTexture ? '#587B6799' : '#8796A8';
+    context.strokeStyle = landRelief
+      ? (activeTextureKind === 'night' ? '#BACCE04F' : '#46513B88')
+      : bathymetryTexture ? '#587B6799' : '#8796A8';
     context.lineWidth = 0.5;
     context.stroke();
     const shading = context.createRadialGradient(
@@ -333,6 +373,14 @@
     path({ type: 'Sphere' });
     context.fillStyle = shading;
     context.fill();
+    if (activeTextureKind === 'night') {
+      // Restrained blue atmospheric rim, exclusive to the night globe.
+      context.beginPath();
+      path({ type: 'Sphere' });
+      context.strokeStyle = '#92C6F178';
+      context.lineWidth = 1.15;
+      context.stroke();
+    }
     locations.forEach((place, index) => {
       const city = {
         ...place,
@@ -414,7 +462,10 @@
     { threshold: 0.05 },
   ).observe(canvas);
   document.addEventListener('visibilitychange', resume);
-  document.addEventListener('themechange', () => draw(performance.now()));
+  document.addEventListener('themechange', () => {
+    updateGlobeTexture();
+    draw(performance.now());
+  });
   motion.addEventListener('click', () => {
     rotation = !rotation;
     label();
@@ -482,5 +533,5 @@
   label();
   resize();
   resume();
-  texture.src = textureUrl.href;
+  updateGlobeTexture();
 })();

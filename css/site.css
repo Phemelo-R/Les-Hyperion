@@ -1460,6 +1460,8 @@ p + p {
     #48B5D2 22.727%, #218EB7 31.818%, #1074A6 40.909%,
     #054780 50%, #042F66 59.091%, #22496D 72.727%, #5E24D6 100%);
 }
+/* The night texture uses a dimmer version of the exact same depth colours. */
+.globe-depth-night .globe-depth-gradient { filter: brightness(0.78); }
 .globe-depth-ticks {
   position: relative;
   height: 1rem;

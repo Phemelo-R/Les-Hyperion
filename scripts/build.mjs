@@ -246,7 +246,7 @@ function shell(
           href="${prefix}assets/brand/apple-touch-icon.png"
         />
         <script src="${prefix}js/theme-init.js"></script>
-        <link rel="stylesheet" href="${prefix}css/site.css${nav === 'index' ? '?v=etopo1' : ''}" />
+        <link rel="stylesheet" href="${prefix}css/site.css${nav === 'index' ? '?v=earth-night' : ''}" />
         <link rel="stylesheet" href="${prefix}css/silvi.css" />
         <link rel="stylesheet" href="${prefix}css/revision.css" />
         <link rel="stylesheet" href="${prefix}css/refinement.css" />
@@ -468,6 +468,9 @@ const home = /* HTML */ `<div class="container">
           <div id="globe-terrain-credit" hidden>
             <div class="globe-depth-heading"><span>Land cover &amp; shaded relief</span><a href="https://www.naturalearthdata.com/downloads/50m-natural-earth-1/50m-natural-earth-i-with-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth I</a></div>
           </div>
+          <div id="globe-night-credit" hidden>
+            <div class="globe-depth-heading"><span>Observed night lights (2016)</span><a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener noreferrer">NASA Black Marble · VIIRS</a></div>
+          </div>
         </div>
         <div class="globe-bottom">
           <p class="globe-scope-note">
@@ -637,7 +640,7 @@ write(
       'assets/vendor/topojson.min.js',
       'assets/vendor/world.js',
       'js/landscapes.js',
-      'js/globe.js?v=earth-relief',
+      'js/globe.js?v=earth-night',
     ],
   }),
 );
