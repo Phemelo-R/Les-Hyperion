@@ -7,3 +7,11 @@ Data accessed 23 December 2026 via [NOAA CoastWatch ERDDAP](https://upwell.pfeg.
 Rebuild with `python scripts/generate-globe-bathymetry.py` (NumPy and Pillow). To reproduce from a cached source CSV, provide its path as the only argument. Source CSV SHA-256: `20da66a3af66c28b1e58350f596d7b91f35e669e231176ff789d5a394e75b6aa`. Texture SHA-256: `e236dd3749f06768353ed41891f848f9f1ed1ede201942541d8ae6632bf2cff4`.
 
 The underlying image is hosted locally on the site. No live NOAA request is needed to load or rotate the globe.
+
+## Terrestrial relief
+
+The primary globe texture now combines the ETOPO1 ocean colours with [Natural Earth I with Shaded Relief, 1:50m](https://www.naturalearthdata.com/downloads/50m-natural-earth-1/50m-natural-earth-i-with-shaded-relief/), version 3.2.0, a public-domain raster derived from satellite land cover and shaded terrain. The 10,800 × 5,400 WGS84 source was obtained from [the official archive](https://naturalearth.s3.amazonaws.com/50m_raster/NE1_50M_SR.zip) on 23 December 2026. Land colours were modestly saturated, and the source was resampled to the same 0.25° grid as the bathymetric texture. Its flat ocean background was removed before resampling; fully oceanic pixels retain their original ETOPO1 palette values. Land relief is intended for cartographic context, not analytical elevation or land-cover measurement.
+
+Rebuild with `python scripts/generate-globe-terrain.py` after generating the bathymetric PNG. An optional path to the original ZIP can be passed to reproduce without another download. Source archive SHA-256: `ae930744c0cf3d10e73c292726b74c81a40490a75829f8299dec9069e5d0e934`. Composite PNG SHA-256: `1da12823a90c3b889a154fca4368af26b6ff9b3de1fad59d32b64a7599521beb`.
+
+Both textures are packaged with the site; if the composite cannot be loaded, the original bathymetry and vector land remain available. Country boundaries and research locations are drawn independently above the projected texture.

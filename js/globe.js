@@ -3,7 +3,8 @@
   const canvas = document.getElementById('globe');
   if (!canvas || !window.d3 || !window.topojson || !window.LH_WORLD) return;
   const locations = window.LH_LANDSCAPES || [];
-  const textureUrl = new URL('../assets/globe/etopo1-quarter-degree.png', document.currentScript.src);
+  const textureUrl = new URL('../assets/globe/earth-relief-quarter-degree.png', document.currentScript.src);
+  const fallbackTextureUrl = new URL('../assets/globe/etopo1-quarter-degree.png', document.currentScript.src);
   let selectedLocation = 0;
   const context = canvas.getContext('2d'),
     world = window.LH_WORLD,
@@ -28,12 +29,15 @@
     dragX = 0,
     lastFrame = 0,
     frame = 0;
-  // ETOPO1 north-up texture. Precompute an orthographic view grid, then
-  // reproject the actual colour-coded seabed on each change of orientation.
+  // North-up Natural Earth land relief and ETOPO1 seabed texture.
+  // Reproject the composite on each change of globe orientation.
   // A bounded raster size and cached paused view keep animation lightweight.
   const bathymetryCanvas = document.createElement('canvas');
   const bathymetryContext = bathymetryCanvas.getContext('2d');
   const bathymetryLegend = document.getElementById('globe-bathymetry-legend');
+  const terrainCredit = document.getElementById('globe-terrain-credit');
+  let loadingTerrain = true;
+  let landRelief = false;
   let bathymetryTexture = null;
   let gpuBathymetry = null;
   let globePixels = null;
@@ -223,6 +227,16 @@
     context.restore();
   }
 
+  function loadFallbackTexture() {
+    if (loadingTerrain) {
+      loadingTerrain = false;
+      landRelief = false;
+      if (terrainCredit) terrainCredit.hidden = true;
+      texture.src = fallbackTextureUrl.href;
+    }
+  }
+
+  texture.onerror = loadFallbackTexture;
   texture.onload = () => {
     try {
       if (!bathymetryContext) return;
@@ -237,14 +251,19 @@
       } catch (error) {
         console.warn('Using CPU bathymetry renderer:', error.message);
       }
+      landRelief = loadingTerrain;
+      if (terrainCredit) terrainCredit.hidden = !landRelief;
       if (bathymetryLegend) bathymetryLegend.hidden = false;
       draw(performance.now());
     } catch (error) {
       // If texture loading or canvas access fails, keep the interactive
       // blue-ocean/grey-land globe. Never fabricate depths.
       bathymetryTexture = null;
+      landRelief = false;
+      if (terrainCredit) terrainCredit.hidden = true;
       if (bathymetryLegend) bathymetryLegend.hidden = true;
-      console.warn('Bathymetry display unavailable:', error.message);
+      console.warn('Globe texture display unavailable:', error.message);
+      loadFallbackTexture();
     }
   };
   const label = () => {
@@ -281,18 +300,22 @@
     context.strokeStyle = bathymetryTexture ? '#D6EAF044' : '#A6C5E088';
     context.lineWidth = 0.45;
     context.stroke();
-    context.beginPath();
-    path(land);
-    context.fillStyle = bathymetryTexture
-      ? (dark ? '#789B80' : '#A0BA94')
-      : (dark ? '#A6B1C0' : '#CCCCCC');
-    context.fill();
-    context.strokeStyle = bathymetryTexture ? '#E0EAD480' : '#E8EDF480';
-    context.lineWidth = 0.6;
-    context.stroke();
+    // The composite already contains coastlines and terrestrial relief.
+    // Keep the original vector land only for the texture-loading fallback.
+    if (!landRelief) {
+      context.beginPath();
+      path(land);
+      context.fillStyle = bathymetryTexture
+        ? (dark ? '#789B80' : '#A0BA94')
+        : (dark ? '#A6B1C0' : '#CCCCCC');
+      context.fill();
+      context.strokeStyle = bathymetryTexture ? '#E0EAD480' : '#E8EDF480';
+      context.lineWidth = 0.6;
+      context.stroke();
+    }
     context.beginPath();
     path(borders);
-    context.strokeStyle = bathymetryTexture ? '#587B6799' : '#8796A8';
+    context.strokeStyle = landRelief ? '#46513B88' : bathymetryTexture ? '#587B6799' : '#8796A8';
     context.lineWidth = 0.5;
     context.stroke();
     const shading = context.createRadialGradient(

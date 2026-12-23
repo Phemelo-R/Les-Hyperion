@@ -465,6 +465,9 @@ const home = /* HTML */ `<div class="container">
           <div class="globe-depth-heading"><span>Ocean depth (km)</span><a href="https://doi.org/10.7289/V5C8276M" target="_blank" rel="noopener noreferrer">NOAA ETOPO1 · 0.25° grid</a></div>
           <div class="globe-depth-gradient" role="img" aria-label="Bathymetry: pale blue at sea level, progressively deeper blue, and purple at the deepest trenches."></div>
           <div class="globe-depth-ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>11</span></div>
+          <div id="globe-terrain-credit" hidden>
+            <div class="globe-depth-heading"><span>Land cover &amp; shaded relief</span><a href="https://www.naturalearthdata.com/downloads/50m-natural-earth-1/50m-natural-earth-i-with-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth I</a></div>
+          </div>
         </div>
         <div class="globe-bottom">
           <p class="globe-scope-note">
@@ -634,7 +637,7 @@ write(
       'assets/vendor/topojson.min.js',
       'assets/vendor/world.js',
       'js/landscapes.js',
-      'js/globe.js?v=etopo1',
+      'js/globe.js?v=earth-relief',
     ],
   }),
 );
