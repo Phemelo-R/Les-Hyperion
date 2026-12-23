@@ -157,8 +157,110 @@
         </header>
         <article
           class="research-entry"
+          id="benguela-thermal-dynamics"
+          data-research-date="2026-12-23"
+        >
+          <div class="research-year">2026</div>
+          <div>
+            <h2>
+              A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+              Upwelling System
+            </h2>
+            <p>
+              An independent research workflow examining sea surface
+              temperatures, marine heatwave exposure, the coastal–offshore
+              thermal contrast and wind-driven transport in the Benguela system,
+              with a statistical forecast through December 2030. Six executed R
+              notebooks document the methods, results, figures and
+              interpretation.
+            </p>
+
+            <details class="research-details">
+              <summary>Project details & notebook availability</summary>
+              <div class="research-details-body">
+                <div>
+                  <p class="research-context">Phemelo Rutlokoane</p>
+                  <ul>
+                    <li>
+                      <a href="notebooks/read/SST_timeseries.html"
+                        >Benguela I — Acquiring and preparing SST</a
+                      >
+                    </li>
+                    <li>
+                      <a href="notebooks/read/Heatwave_climatology.html"
+                        >Benguela II — Daily climatology and anomalies</a
+                      >
+                    </li>
+                    <li>
+                      <a href="notebooks/read/Marine_heatwave.html"
+                        >Benguela III — Marine heatwave detection</a
+                      >
+                    </li>
+                    <li>
+                      <a href="notebooks/read/Benguela_thermal_dynamics.html"
+                        >Benguela IV — Thermal trends and coastal upwelling</a
+                      >
+                    </li>
+                    <li>
+                      <a href="notebooks/read/Benguela_wind_forcing.html"
+                        >Benguela V — Wind stress and Ekman transport</a
+                      >
+                    </li>
+                    <li>
+                      <a href="notebooks/read/Benguela_forecast.html"
+                        >Benguela VI — Seasonal forecasting and evaluation</a
+                      >
+                    </li>
+                  </ul>
+                  <div class="research-full-text">
+                    <h2>Research objective and analytical order</h2>
+                    <p>
+                      The study examines whether coastal and offshore waters in
+                      the Benguela system have exhibited contrasting thermal
+                      trajectories between January 1982 and October 2026. It
+                      investigates how thermal exposure varies with the seasonal
+                      cycle and whether wind-driven offshore transport (ERA5,
+                      through December 2025) co-varies with the observed
+                      contrast.
+                    </p>
+                    <p>
+                      The series proceeds from data acquisition to climatology,
+                      heatwave detection, spatial trend analysis, an optional
+                      ERA5 extension and statistical forecasting. Download the R
+                      notebooks into one folder. The intermediate datasets are
+                      produced locally and shared between notebooks, so Parts
+                      1–4 should be run in order before Part 6. Part 5 requires
+                      separate Copernicus credentials.
+                    </p>
+                    <p>
+                      The six notebooks retain the original executed code,
+                      figures and interpretations. Part 6 presents statistical
+                      forecasts from November 2026 through December 2030, with
+                      historical model evaluation and uncertainty intervals.
+                      These are exploratory statistical forecasts, not climate
+                      projections or operational marine forecasts.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <aside class="research-aside">
+            <div>
+              <span class="research-status" data-status="complete"
+                >Completed project</span
+              ><span>Independent research workflow</span>
+            </div>
+            <div class="research-tags">
+              Benguela<br />Oceanography<br />NOAA OISST<br />Marine
+              heatwaves<br />Ekman transport<br />Forecasting
+            </div>
+          </aside>
+        </article>
+        <article
+          class="research-entry"
           id="bioscape-sdm"
-          data-research-date="2026"
+          data-research-date="2026-12"
         >
           <div class="research-year">2026</div>
           <div>
@@ -172,8 +274,18 @@
               mapping Silvertree populations across Table Mountain National
               Park.
             </p>
+            <p class="research-publication-links">
+              <a class="text-link" href="https://doi.org/10.1029/2026JG009964"
+                >Read the published paper</a
+              >
+              ·
+              <a
+                class="text-link"
+                href="https://doi.org/10.5281/zenodo.22312880"
+                >Research notebooks &amp; code (Zenodo)</a
+              >
+            </p>
 
-            <p class="research-publication-links"><a class="text-link" href="https://doi.org/10.1029/2026JG009964">Read the published paper</a> · <a class="text-link" href="https://doi.org/10.5281/zenodo.22312880">Research notebooks &amp; code (Zenodo)</a></p>
             <details class="research-details">
               <summary>Publication details</summary>
               <div class="research-details-body">
@@ -183,9 +295,13 @@
                     Blanchard
                   </p>
                   <p class="research-context">
-                    Honours fieldwork · 2025<br />Published · JGR: Biogeosciences, 2026
+                    Honours fieldwork · 2025<br />Published · JGR:
+                    Biogeosciences, 2026
                   </p>
-                  <p class="research-context">The peer-reviewed article and archived research notebooks are available via the DOI links above.</p>
+                  <p class="research-context">
+                    The peer-reviewed article and archived research notebooks
+                    are available via the DOI links above.
+                  </p>
                 </div>
               </div>
             </details>
@@ -194,9 +310,7 @@
             <div>
               <span class="research-status" data-status="published"
                 >Published</span
-              ><span
-                >JGR: Biogeosciences</span
-              >
+              ><span>JGR: Biogeosciences</span>
             </div>
             <div class="research-tags">
               BioSCape<br />Hyperspectral<br />LiDAR<br />Silvertree<br />Fynbos
@@ -222,6 +336,7 @@
               indicators, indicator-specific data collection methods, reporting
               structures, and institutional governance.
             </p>
+
             <a class="text-link" href="pages/protocol.html"
               >Read the full protocol
               <svg
@@ -276,6 +391,7 @@
               How krill life stages move through the water column: a 48-hour
               comparison of inshore and offshore stations in St Helena Bay.
             </p>
+
             <a class="text-link" href="pages/research/krill-research.html"
               >Read the research article
               <svg
@@ -295,7 +411,6 @@
               <div class="research-details-body">
                 <div>
                   <p class="research-context">Phemelo Rutlokoane</p>
-                  
                   <p class="research-context">
                     Read the full research article, including the original
                     figures, using the link above.
@@ -330,6 +445,7 @@
               evidence and the distinction between laboratory results and
               everyday use.
             </p>
+
             <a
               class="text-link"
               href="pages/research/science-pseudoscience.html"
@@ -370,7 +486,6 @@
             </div>
           </aside>
         </article>
-
       </div>
     </main>
     <footer class="site-footer">

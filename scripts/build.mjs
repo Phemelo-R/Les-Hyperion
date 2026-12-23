@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import prettier from 'prettier';
+import { marked } from 'marked';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
@@ -328,7 +329,7 @@ function notebookRow(notebook, index, short = false) {
     data-search="${escape([notebook.title, notebook.desc, ...notebook.keywords].join(' ').toLowerCase())}"
   >
     <span class="notebook-index"
-      >${String(notebook.part || index + 1).padStart(2, '0')}</span
+      >${notebook.part === null ? '—' : String(notebook.part || index + 1).padStart(2, '0')}</span
     >
     <div>
       <h3 class="notebook-title">
@@ -373,6 +374,12 @@ function scene(kind, caption, prefix = '', extra = '') {
     'notebook-Introduction_to_Machine_Learning': 'unique-ml',
     'notebook-Introduction_to_Spatial_Mapping999': 'unique-map',
     'notebook-Vector_Data_with_sf': 'unique-vector',
+    'notebook-SST_timeseries': 'silvi-benguela-sst',
+    'notebook-Heatwave_climatology': 'silvi-benguela-climatology',
+    'notebook-Marine_heatwave': 'silvi-benguela-heatwave',
+    'notebook-Benguela_thermal_dynamics': 'silvi-benguela-thermal',
+    'notebook-Benguela_wind_forcing': 'silvi-benguela-wind',
+    'notebook-Benguela_forecast': 'silvi-benguela-forecast',
   }[kind];
   if (!asset) throw new Error(`No Silvi illustration for ${kind}`);
   const underwater = ['marine', 'ocean', 'bazaruto', 'mnemba'].includes(kind);
@@ -999,10 +1006,6 @@ write(
   ),
 );
 // Pre-render original notebook cells and saved outputs. No scientific code is executed.
-const markedContext = { exports: {} };
-vm.createContext(markedContext);
-vm.runInContext(read('assets/vendor/marked.umd.js'), markedContext);
-const marked = markedContext.marked || markedContext.exports.marked;
 for (const writing of JSON.parse(read('data/json/research-writings.json'))) {
   const rendered = renderWriting({ root, writing, marked, escape });
   const body = `<div class="container writing-top"><a class="text-link" href="research.html#${writing.project}">${icon('back')} Research</a><button class="text-link print-button">Print / save PDF ${icon('external')}</button></div>
@@ -1060,6 +1063,12 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
     return materialiseImages(
       marked
         .parse(protectedSource, { gfm: true })
+        .replace(/href="(?:\.\/)?([A-Za-z0-9_]+)\.ipynb(#[^"]*)?"/g,
+          (match, file, anchor = '') =>
+            available.has(file) && NOTEBOOKS.some((entry) => entry.file === file)
+              ? `href="${file}.html${anchor}"`
+              : match,
+        )
         .replace(/LHMATHPLACEHOLDER(\d+)END/g, (_, index) =>
           escape(equations[Number(index)]),
         ),
@@ -1221,7 +1230,7 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
       <div class="reader-bar-inner">
         <a href="../../notebooks.html">${icon('back')} Notebooks</a
         ><span class="reader-crumb"
-          >${escape(notebook.category)} / Part ${notebook.part || '—'}</span
+          >${escape(notebook.series || notebook.category)} / Part ${notebook.part || '—'}</span
         ><a href="../${notebook.file}${sourceExtension}" download
           >${icon('download')} Download notebook</a
         >
@@ -1237,8 +1246,8 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
           </nav>
         </details>
         <div class="reader-tools">
-          <button id="toggle-outputs" aria-pressed="false">Collapse outputs</button
-          ><button class="print-button">Print notebook</button>
+          <button id="toggle-outputs" aria-pressed="false">Collapse outputs</button>
+          <button class="print-button">Print notebook</button>
         </div>
         <p>${sourceExtension === '.html' ? 'Jupyter HTML export' : 'Original code and saved outputs.'}<br />${cellCount} ${sourceExtension === '.html' ? 'code cells' : 'cells'}</p>
       </aside>

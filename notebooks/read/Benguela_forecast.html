@@ -1,0 +1,2252 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Benguela VI — Seasonal forecasting and evaluation — Les Hyperion
+    </title>
+    <meta
+      name="description"
+      content="Temporally structured hindcasts, model selection and monthly SST and thermal contrast forecasts through December 2030."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb">Benguela thermal dynamics / Part 6</span
+          ><a href="../Benguela_forecast.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-Benguela_forecast"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-benguela-forecast.png"
+                alt="Exploring Benguela VI — Seasonal forecasting and evaluation with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0"
+                >How might the Benguela’s thermal climate evolve by 2030?</a
+              ><a href="#section-1-2">Introduction</a
+              ><a href="#section-2-4"
+                >1. Preparing monthly observations and the forecast horizon</a
+              ><a href="#section-4-5">2. What does a forecasting model learn?</a
+              ><a href="#section-8-8"
+                >3. Evaluating accuracy, skill and uncertainty</a
+              ><a href="#section-14-13"
+                >4. Forecasting from November 2026 to December 2030</a
+              ><a href="#section-18-16"
+                >5. Translating monthly forecasts into complete annual means</a
+              ><a href="#section-20-17"
+                >Results — the Benguela&#39;s outlook to 2030</a
+              ><a href="#section-20-18"
+                >6. Preserving the outlook for future verification</a
+              ><a href="#section-22-19">References</a
+              ><a href="#section-22-20">Research sequence</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button id="toggle-outputs" aria-pressed="false">
+              Collapse outputs
+            </button>
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original code and saved outputs.<br />23 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Marine &amp; Environmental · 2026-12-23</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">
+              How might the Benguela’s thermal climate evolve by 2030?
+            </h1>
+            <h3 id="section-0-1">
+              <em
+                >What forty-five years of SST observations can — and cannot —
+                tell us about the future</em
+              >
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                <em
+                  >"Essentially, all models are wrong, but some are useful."</em
+                ><br />— George E. P. Box and Norman R. Draper,
+                <em>Empirical Model-Building and Response Surfaces</em> (1987),
+                p. 424
+              </p>
+            </blockquote>
+            <hr />
+            <p>
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              | Part 6 of 6
+            </p>
+            <p>
+              <a href="SST_timeseries.html">1. SST acquisition</a> ·
+              <a href="Heatwave_climatology.html">2. Climatology</a> ·
+              <a href="Marine_heatwave.html">3. Marine heatwaves</a> ·
+              <a href="Benguela_thermal_dynamics.html">4. Thermal dynamics</a> ·
+              <a href="Benguela_wind_forcing.html">5. Wind forcing</a> ·
+              <strong>6. Forecasting</strong>
+            </p>
+            <p>
+              The results presented and discussed in this notebook series are
+              from the
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              research paper completed December 2026, with SST observations
+              ending on 31 October 2026 and atmospheric forcing ending in
+              December 2025.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-2">Introduction</h2>
+            <p>
+              The previous chapters traced the Benguela's thermal history
+              through climatology, marine heatwaves, spatial trends and their
+              relationship with atmospheric forcing. The natural next question
+              is whether any of that history is predictive. Can we estimate how
+              the thermal climate might evolve through 2030?
+            </p>
+            <p>
+              A time-series model does not replicate the ocean; it abstracts the
+              recurring statistical structure of the observations. A model can
+              be useful even though it does not explicitly simulate physical
+              processes. But its value must be tested against unseen
+              observations and a simple alternative, not inferred from the
+              apparent complexity of its equations.
+            </p>
+            <p>
+              We forecast two quantities for each region: coastal SST and the
+              offshore-minus-coastal contrast. The first speaks to the coastal
+              thermal environment; the second describes the relative difference
+              between the two sampling bands. This is a conditional statistical
+              outlook based on historical SST, not a dynamical climate
+              projection or a prediction of individual future marine heatwaves.
+            </p>
+            <h3 id="section-1-3">What you will learn</h3>
+            <ul>
+              <li>
+                Construct seasonal monthly time series and define a multi-year
+                forecast horizon.
+              </li>
+              <li>Fit seasonal naïve, ETS and SARIMA models.</li>
+              <li>
+                Use rolling-origin historical forecasts to select models and
+                evaluate genuine out-of-sample skill.
+              </li>
+              <li>
+                Interpret forecast intervals, climatological anomalies and
+                annual projections without overstating their precision.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-2-4">
+              1. Preparing monthly observations and the forecast horizon
+            </h2>
+            <p>
+              The regional monthly table comes from Part 4. We arrange each
+              region–metric combination into a chronological series and verify
+              monthly continuity; <code>frequency = 12</code> later informs our
+              statistical models of the annual seasonal period.
+            </p>
+            <p>
+              The completed record comprises
+              <strong>538 monthly observations</strong> in each series, January
+              1982 to October 2026. Northern coastal SST averages approximately
+              16.1°C over the record, southern coastal SST approximately 16.2°C.
+              Their mean offshore-minus-coastal differences are 2.43°C and
+              2.04°C respectively. These are descriptive averages over the full
+              monthly record, not the fixed historical climatology.
+            </p>
+            <p>
+              The forecast origin is October 2026. November 2026 is the first
+              unobserved month and December 2030 is 50 steps ahead. November and
+              December 2026 are retained in the monthly predictions, but the
+              annual outlook contains only complete years (2027–2030). The
+              recorded data cutoff is fixed for this worked example, so the
+              results do not change merely because a reader accesses the
+              notebook at a later date.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-3">
+            <div class="code-toolbar">
+              <span>R · Cell 1 · In [1]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Install once, if not already installed:
+# install.packages(c("tidyverse", "lubridate", "forecast"))
+
+library(tidyverse)
+library(lubridate)
+library(forecast)
+
+workspace &lt;- path.expand(Sys.getenv("BENGUELA_WORKSPACE", "benguela_workflow"))
+processed &lt;- file.path(workspace, "processed")
+figures &lt;- file.path(workspace, "figures")
+
+settings_path &lt;- file.path(processed, "analysis_settings.rds")
+monthly_path &lt;- file.path(processed, "monthly_thermal_dynamics.rds")
+
+stopifnot(file.exists(settings_path), file.exists(monthly_path))
+
+settings &lt;- readRDS(settings_path)
+monthly &lt;- readRDS(monthly_path)
+
+# Colour palette
+zone_colours &lt;- c(Coastal = "#1554B5", Offshore = "#CD2854")
+region_colours &lt;- c(Northern = "#2359B7", Southern = "#B51E69")
+land_colour &lt;- "#CCCCCC"
+water_colour &lt;- "#9EBBD7"
+bathymetry_colours &lt;- c("#5E24D6", "#22496D", "#042F66",
+                       "#054780", "#1074A6", "#218EB7", "#48B5D2",
+                       "#72D0E1", "#9DDEE7", "#C6EDEC")
+temperature_colours &lt;- c("#173B90", "#347DD2", "#A6D9F3",
+                         "#FCFBF9", "#F9A6AF", "#E23B59", "#9D1641")
+
+# Common figure theme
+theme_hyperion &lt;- theme_minimal(base_size = 12, base_family = "sans") +
+  theme(
+    plot.title = element_text(family = "serif", face = "bold",
+                              size = 22, colour = "#17243D",
+                              margin = margin(b = 7)),
+    plot.subtitle = element_text(size = 11, colour = "#4C6079",
+                                 lineheight = 1.15, margin = margin(b = 14)),
+    plot.caption = element_text(size = 9, colour = "#53647B", hjust = 0,
+                                lineheight = 1.15, margin = margin(t = 12)),
+    plot.title.position = "plot", plot.caption.position = "plot",
+    panel.background = element_rect(fill = "#F7F9FC", colour = NA),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#DEE5EF", linewidth = 0.28),
+    axis.text = element_text(colour = "#43556E", size = 10),
+    axis.title = element_text(colour = "#263A55", face = "bold", size = 11),
+    strip.background = element_rect(fill = "#EAF0F8", colour = NA),
+    strip.text = element_text(family = "serif", face = "bold",
+                              size = 12, colour = "#192C49", margin = margin(8, 8, 8, 8)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", colour = "#263A55"),
+    legend.text = element_text(colour = "#43556E"),
+    panel.spacing = grid::unit(1.1, "lines"),
+    plot.margin = margin(18, 20, 15, 20),
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+# Export the same plot at publication resolution, plus a PDF for layout work.
+save_figure &lt;- function(figure, filename, width, height) {
+  ggsave(file.path(figures, paste0(filename, ".png")), figure,
+         width = width, height = height, dpi = 450, bg = "white")
+  ggsave(file.path(figures, paste0(filename, ".pdf")), figure,
+         width = width, height = height, bg = "white", device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
+}
+
+dir.create(figures, recursive = TRUE, showWarnings = FALSE)
+
+options(repr.plot.width = 13, repr.plot.height = 8, repr.plot.res = 180)
+
+cutoff_month &lt;- floor_date(as.Date(settings$end_date), "month")
+forecast_end &lt;- as.Date("2030-12-01")
+
+stopifnot(
+  cutoff_month == as.Date("2026-10-01"),
+  as.Date(settings$end_date) == as.Date("2026-10-31")
+)
+
+forecast_months &lt;- seq(
+  cutoff_month %m+% months(1), forecast_end, by = "month"
+)
+
+horizon &lt;- length(forecast_months)
+stopifnot(horizon == 50L)
+
+series_table &lt;- monthly |&gt;
+  select(region, month, Coastal, contrast) |&gt;
+  mutate(month = as.Date(month)) |&gt;
+  pivot_longer(
+    c(Coastal, contrast),
+    names_to = "metric", values_to = "value"
+  ) |&gt;
+  arrange(region, metric, month)
+
+expected_months &lt;- seq(
+  floor_date(as.Date(settings$start_date), "month"),
+  cutoff_month,
+  by = "month"
+)
+
+stopifnot(
+  setequal(series_table$region, c("Northern", "Southern")),
+  setequal(series_table$metric, c("Coastal", "contrast"))
+)
+
+series_groups &lt;- split(
+  series_table,
+  list(series_table$region, series_table$metric),
+  drop = TRUE
+)
+
+stopifnot(length(series_groups) == 4L)
+
+for (series in series_groups) {
+  stopifnot(
+    !anyNA(series$month),
+    !anyDuplicated(series$month),
+    length(series$month) == length(expected_months),
+    all(as.numeric(series$month) == as.numeric(expected_months)),
+    all(is.finite(series$value))
+  )
+}
+
+series_table |&gt;
+  group_by(region, metric) |&gt;
+  summarise(
+    first_month = min(month),
+    last_month = max(month),
+    n_months = n(),
+    mean = mean(value),
+    .groups = "drop"
+  ) |&gt;
+  print(n = Inf)
+
+cat("Forecast horizon:", horizon, "months
+")</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.0     ✔ readr     2.1.6
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text"># A tibble: 4 × 6
+  region   metric   first_month last_month n_months  mean
+  &lt;chr&gt;    &lt;chr&gt;    &lt;date&gt;      &lt;date&gt;        &lt;int&gt; &lt;dbl&gt;
+1 Northern Coastal  1982-01-01  2026-10-01      538 16.1 
+2 Northern contrast 1982-01-01  2026-10-01      538  2.43
+3 Southern Coastal  1982-01-01  2026-10-01      538 16.2 
+4 Southern contrast 1982-01-01  2026-10-01      538  2.04
+Forecast horizon: 50 months
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-4-5">2. What does a forecasting model learn?</h2>
+            <p>
+              Before fitting a complex model, ask what a very simple model would
+              predict. In a strongly seasonal ocean, the same month last year
+              may be a surprisingly useful starting point. A new model should
+              earn its complexity by improving on that expectation.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Statistical idea</th>
+                  <th>What it contributes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Seasonal naïve</td>
+                  <td>Repeat the latest 12-month cycle</td>
+                  <td>A transparent benchmark</td>
+                </tr>
+                <tr>
+                  <td>ETS</td>
+                  <td>
+                    Exponential smoothing of error, trend and seasonal
+                    components
+                  </td>
+                  <td>
+                    Evolving level and seasonal structure, with recent
+                    observations weighted more heavily
+                  </td>
+                </tr>
+                <tr>
+                  <td>SARIMA</td>
+                  <td>
+                    Seasonal autoregressive integrated moving-average structure
+                  </td>
+                  <td>
+                    Temporal dependence, differencing and lagged innovations
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The <code>forecast</code> package estimates candidate model forms.
+              ETS is restricted here to additive components, while
+              <code>auto.arima()</code> searches seasonal ARIMA specifications.
+              We are not specifying future wind observations as predictors;
+              doing so would require a separate forecast or scenario for the
+              wind forcing.
+            </p>
+            <h3 id="section-4-6">2.1 Constructing the historical experiment</h3>
+            <p>
+              The function <code>make_forecast()</code> accepts only the
+              training data available at a given date, generates the requested
+              50-month predictions, and returns their point values and 80%/95%
+              model-based prediction intervals. The same function is used for
+              historical tests and the final forecast.
+            </p>
+            <p>
+              We then define two sets of forecast origins, always in October to
+              match the seasonal position of the final origin:
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>October origins</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Development</td>
+                  <td>1998–2007</td>
+                  <td>Choose the model based on 50-month RMSE</td>
+                </tr>
+                <tr>
+                  <td>Held-out test</td>
+                  <td>2012–2021</td>
+                  <td>
+                    Evaluate the selected model and alternatives on later
+                    historical forecasts
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Development forecasts conclude before the first test forecast
+              window. The last test origin, October 2021, can be evaluated
+              through December 2025, leaving its entire horizon within the
+              observation record. The two stages separate model selection from
+              performance reporting.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-5">
+            <div class="code-toolbar">
+              <span>R · Cell 2 · In [2]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>model_names &lt;- c("Seasonal naive", "ETS", "SARIMA")
+
+make_forecast &lt;- function(training, model_name, forecast_horizon) {
+
+  training_series &lt;- ts(
+    training$value,
+    start = c(year(training$month[1]), month(training$month[1])),
+    frequency = 12
+  )
+
+  if (model_name == "Seasonal naive") {
+
+    model_forecast &lt;- forecast::snaive(
+      training_series,
+      h = forecast_horizon, level = c(80, 95)
+    )
+
+  } else if (model_name == "ETS") {
+
+    fitted_model &lt;- forecast::ets(
+      training_series,
+      additive.only = TRUE
+    )
+
+    model_forecast &lt;- forecast::forecast(
+      fitted_model,
+      h = forecast_horizon, level = c(80, 95)
+    )
+
+  } else if (model_name == "SARIMA") {
+
+    fitted_model &lt;- forecast::auto.arima(
+      training_series,
+      seasonal = TRUE, stepwise = TRUE,
+      approximation = FALSE
+    )
+
+    model_forecast &lt;- forecast::forecast(
+      fitted_model,
+      h = forecast_horizon, level = c(80, 95)
+    )
+
+  } else {
+
+    stop("Unrecognised model: ", model_name)
+  }
+
+  predictions &lt;- tibble(
+    month = seq(
+      max(training$month) %m+% months(1),
+      by = "month", length.out = forecast_horizon
+    ),
+    lead = seq_len(forecast_horizon),
+    prediction = as.numeric(model_forecast$mean),
+    lower80 = as.numeric(model_forecast$lower[, "80%"]),
+    upper80 = as.numeric(model_forecast$upper[, "80%"]),
+    lower95 = as.numeric(model_forecast$lower[, "95%"]),
+    upper95 = as.numeric(model_forecast$upper[, "95%"]),
+    specification = as.character(model_forecast$method)
+  )
+
+  stopifnot(
+    nrow(predictions) == forecast_horizon,
+    all(is.finite(as.matrix(predictions |&gt;
+      select(prediction, lower80, upper80, lower95, upper95)))),
+    all(predictions$lower95 &lt;= predictions$lower80),
+    all(predictions$lower80 &lt;= predictions$prediction),
+    all(predictions$prediction &lt;= predictions$upper80),
+    all(predictions$upper80 &lt;= predictions$upper95)
+  )
+
+  predictions
+}
+
+origin_table &lt;- bind_rows(
+  tibble(origin_year = 1998:2007, stage = "Development"),
+  tibble(origin_year = 2012:2021, stage = "Test")
+) |&gt;
+  mutate(origin = as.Date(paste0(origin_year, "-10-01")))
+
+origin_table</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 20 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">origin_year</th>
+                        <th scope="col">stage</th>
+                        <th scope="col">origin</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;date&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1998</td>
+                        <td>Development</td>
+                        <td>1998-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>1999</td>
+                        <td>Development</td>
+                        <td>1999-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2000</td>
+                        <td>Development</td>
+                        <td>2000-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2001</td>
+                        <td>Development</td>
+                        <td>2001-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2002</td>
+                        <td>Development</td>
+                        <td>2002-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2003</td>
+                        <td>Development</td>
+                        <td>2003-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2004</td>
+                        <td>Development</td>
+                        <td>2004-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2005</td>
+                        <td>Development</td>
+                        <td>2005-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2006</td>
+                        <td>Development</td>
+                        <td>2006-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2007</td>
+                        <td>Development</td>
+                        <td>2007-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2012</td>
+                        <td>Test</td>
+                        <td>2012-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2013</td>
+                        <td>Test</td>
+                        <td>2013-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2014</td>
+                        <td>Test</td>
+                        <td>2014-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2015</td>
+                        <td>Test</td>
+                        <td>2015-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2016</td>
+                        <td>Test</td>
+                        <td>2016-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2017</td>
+                        <td>Test</td>
+                        <td>2017-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2018</td>
+                        <td>Test</td>
+                        <td>2018-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2019</td>
+                        <td>Test</td>
+                        <td>2019-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2020</td>
+                        <td>Test</td>
+                        <td>2020-10-01</td>
+                      </tr>
+                      <tr>
+                        <td>2021</td>
+                        <td>Test</td>
+                        <td>2021-10-01</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-6-7">2.2 Rolling-origin forecasting</h3>
+            <p>
+              Imagine standing in October 1998 with only the observations
+              available up to that month. The model forecasts the next 50
+              months; we then compare those predictions with what actually
+              happened. We move the origin forward by a year and repeat. The
+              algorithm follows this principle for each series, model and
+              origin.
+            </p>
+            <p>
+              This differs from randomly splitting time-series rows into
+              training and testing subsets. Random splitting would allow
+              observations from the future to inform forecasts of the past.
+              Rolling-origin evaluation respects chronological availability.
+              Because successive forecast windows overlap, their errors are not
+              statistically independent — a qualification that remains relevant
+              when interpreting average errors and interval coverage.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-7">
+            <div class="code-toolbar">
+              <span>R · Cell 3 · In [3]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>hindcast_records &lt;- vector(
+  "list", length(series_groups) * nrow(origin_table) * length(model_names)
+)
+
+record_index &lt;- 1L
+
+for (series in series_groups) {
+
+  region_name &lt;- first(series$region)
+  metric_name &lt;- first(series$metric)
+
+  for (row in seq_len(nrow(origin_table))) {
+
+    origin &lt;- origin_table$origin[row]
+    stage_name &lt;- origin_table$stage[row]
+
+    training &lt;- series |&gt;
+      filter(month &lt;= origin)
+
+    target_months &lt;- seq(
+      origin %m+% months(1),
+      by = "month", length.out = horizon
+    )
+
+    observed &lt;- series |&gt;
+      filter(month %in% target_months) |&gt;
+      select(month, observed = value)
+
+    stopifnot(
+      nrow(observed) == horizon,
+      max(training$month) == origin,
+      min(observed$month) &gt; max(training$month)
+    )
+
+    for (model_name in model_names) {
+
+      hindcast_records[[record_index]] &lt;- make_forecast(
+        training, model_name, horizon
+      ) |&gt;
+        left_join(observed, by = "month") |&gt;
+        mutate(
+          region = region_name,
+          metric = metric_name,
+          stage = stage_name,
+          origin = origin,
+          model = model_name
+        )
+
+      record_index &lt;- record_index + 1L
+    }
+
+    message(region_name, " | ", metric_name,
+            " | ", format(origin, "%Y-%m"),
+            " | ", stage_name, " complete")
+  }
+}
+
+lead_labels &lt;- c("1–12", "13–24", "25–36", "37–50")
+
+hindcasts &lt;- bind_rows(hindcast_records) |&gt;
+  mutate(
+    lead_band = as.character(cut(
+      lead, breaks = c(0, 12, 24, 36, horizon),
+      labels = lead_labels
+    )),
+    error = observed - prediction
+  )
+
+stopifnot(
+  nrow(hindcasts) ==
+    length(series_groups) * nrow(origin_table) *
+    length(model_names) * horizon,
+
+  !anyNA(hindcasts$lead_band),
+  all(is.finite(hindcasts$observed)),
+  all(is.finite(hindcasts$prediction)),
+  !anyDuplicated(hindcasts[c("region", "metric", "model", "origin", "month")]),
+
+  max(hindcasts$month[hindcasts$stage == "Development"]) &lt;
+    min(hindcasts$month[hindcasts$stage == "Test"])
+)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">Northern | Coastal | 1998-10 | Development complete
+
+Northern | Coastal | 1999-10 | Development complete
+
+Northern | Coastal | 2000-10 | Development complete
+
+Northern | Coastal | 2001-10 | Development complete
+
+Northern | Coastal | 2002-10 | Development complete
+
+Northern | Coastal | 2003-10 | Development complete
+
+Northern | Coastal | 2004-10 | Development complete
+
+Northern | Coastal | 2005-10 | Development complete
+
+Northern | Coastal | 2006-10 | Development complete
+
+Northern | Coastal | 2007-10 | Development complete
+
+Northern | Coastal | 2012-10 | Test complete
+
+Northern | Coastal | 2013-10 | Test complete
+
+Northern | Coastal | 2014-10 | Test complete
+
+Northern | Coastal | 2015-10 | Test complete
+
+Northern | Coastal | 2016-10 | Test complete
+
+Northern | Coastal | 2017-10 | Test complete
+
+Northern | Coastal | 2018-10 | Test complete
+
+Northern | Coastal | 2019-10 | Test complete
+
+Northern | Coastal | 2020-10 | Test complete
+
+Northern | Coastal | 2021-10 | Test complete
+
+Southern | Coastal | 1998-10 | Development complete
+
+Southern | Coastal | 1999-10 | Development complete
+
+Southern | Coastal | 2000-10 | Development complete
+
+Southern | Coastal | 2001-10 | Development complete
+
+Southern | Coastal | 2002-10 | Development complete
+
+Southern | Coastal | 2003-10 | Development complete
+
+Southern | Coastal | 2004-10 | Development complete
+
+Southern | Coastal | 2005-10 | Development complete
+
+Southern | Coastal | 2006-10 | Development complete
+
+Southern | Coastal | 2007-10 | Development complete
+
+Southern | Coastal | 2012-10 | Test complete
+
+Southern | Coastal | 2013-10 | Test complete
+
+Southern | Coastal | 2014-10 | Test complete
+
+Southern | Coastal | 2015-10 | Test complete
+
+Southern | Coastal | 2016-10 | Test complete
+
+Southern | Coastal | 2017-10 | Test complete
+
+Southern | Coastal | 2018-10 | Test complete
+
+Southern | Coastal | 2019-10 | Test complete
+
+Southern | Coastal | 2020-10 | Test complete
+
+Southern | Coastal | 2021-10 | Test complete
+
+Northern | contrast | 1998-10 | Development complete
+
+Northern | contrast | 1999-10 | Development complete
+
+Northern | contrast | 2000-10 | Development complete
+
+Northern | contrast | 2001-10 | Development complete
+
+Northern | contrast | 2002-10 | Development complete
+
+Northern | contrast | 2003-10 | Development complete
+
+Northern | contrast | 2004-10 | Development complete
+
+Northern | contrast | 2005-10 | Development complete
+
+Northern | contrast | 2006-10 | Development complete
+
+Northern | contrast | 2007-10 | Development complete
+
+Northern | contrast | 2012-10 | Test complete
+
+Northern | contrast | 2013-10 | Test complete
+
+Northern | contrast | 2014-10 | Test complete
+
+Northern | contrast | 2015-10 | Test complete
+
+Northern | contrast | 2016-10 | Test complete
+
+Northern | contrast | 2017-10 | Test complete
+
+Northern | contrast | 2018-10 | Test complete
+
+Northern | contrast | 2019-10 | Test complete
+
+Northern | contrast | 2020-10 | Test complete
+
+Northern | contrast | 2021-10 | Test complete
+
+Southern | contrast | 1998-10 | Development complete
+
+Southern | contrast | 1999-10 | Development complete
+
+Southern | contrast | 2000-10 | Development complete
+
+Southern | contrast | 2001-10 | Development complete
+
+Southern | contrast | 2002-10 | Development complete
+
+Southern | contrast | 2003-10 | Development complete
+
+Southern | contrast | 2004-10 | Development complete
+
+Southern | contrast | 2005-10 | Development complete
+
+Southern | contrast | 2006-10 | Development complete
+
+Southern | contrast | 2007-10 | Development complete
+
+Southern | contrast | 2012-10 | Test complete
+
+Southern | contrast | 2013-10 | Test complete
+
+Southern | contrast | 2014-10 | Test complete
+
+Southern | contrast | 2015-10 | Test complete
+
+Southern | contrast | 2016-10 | Test complete
+
+Southern | contrast | 2017-10 | Test complete
+
+Southern | contrast | 2018-10 | Test complete
+
+Southern | contrast | 2019-10 | Test complete
+
+Southern | contrast | 2020-10 | Test complete
+
+Southern | contrast | 2021-10 | Test complete
+
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-8-8">
+              3. Evaluating accuracy, skill and uncertainty
+            </h2>
+            <p>
+              A model's point forecast can be wrong in magnitude, direction, or
+              timing. We summarise these errors through complementary metrics,
+              using observed-minus-predicted error $e_t$:
+            </p>
+            <p>
+              $$ \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{t=1}^{n}e_t^2},\qquad
+              \mathrm{MAE}=\frac{1}{n}\sum_{t=1}^{n}|e_t|. $$
+            </p>
+            <p>
+              RMSE penalises large errors more strongly than MAE. Bias is the
+              mean signed error; positive bias means the forecast tends to
+              underpredict, negative bias indicates overprediction. We
+              additionally compare the model's RMSE with the seasonal-naïve
+              benchmark:
+            </p>
+            <p>
+              $$
+              \mathrm{Skill}=1-\frac{\mathrm{RMSE}_{\mathrm{model}}}{\mathrm{RMSE}_{\mathrm{naive}}}.
+              $$
+            </p>
+            <p>
+              Positive skill means improvement, zero means parity, negative
+              skill means worse performance. We also calculate empirical
+              coverage: the fraction of observed target values lying within the
+              nominal 80% or 95% model-based prediction intervals. A confidence
+              interval for a fitted mean and a prediction interval for a future
+              observation are different concepts; this forecast uses the latter.
+            </p>
+            <p>
+              The model is selected using development-period RMSE over all 50
+              months. The held-out period evaluates that choice, including
+              separate lead bands of 1–12, 13–24, 25–36 and 37–50 months. This
+              prevents us from changing the selected model based on the same
+              observations used to assess its generalisation.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-9">
+            <div class="code-toolbar">
+              <span>R · Cell 4 · In [4]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Calculate errors both overall and by forecast lead band.
+accuracy_data &lt;- bind_rows(
+  hindcasts |&gt; mutate(lead_band = "All 50 months"),
+  hindcasts
+)
+
+accuracy &lt;- accuracy_data |&gt;
+  group_by(region, metric, stage, model, lead_band) |&gt;
+  summarise(
+    rmse = sqrt(mean(error^2)),
+    mae = mean(abs(error)),
+    bias = mean(error),
+    coverage80 = mean(between(observed, lower80, upper80)),
+    coverage95 = mean(between(observed, lower95, upper95)),
+    n_predictions = n(),
+    n_origins = n_distinct(origin),
+    n_target_months = n_distinct(month),
+    .groups = "drop"
+  )
+
+reference &lt;- accuracy |&gt;
+  filter(model == "Seasonal naive") |&gt;
+  select(region, metric, stage, lead_band, reference_rmse = rmse)
+
+accuracy &lt;- accuracy |&gt;
+  left_join(
+    reference,
+    by = c("region", "metric", "stage", "lead_band")
+  ) |&gt;
+  mutate(
+    skill = if_else(
+      reference_rmse &gt; 0,
+      1 - rmse / reference_rmse,
+      NA_real_
+    )
+  )
+
+selected &lt;- accuracy |&gt;
+  filter(stage == "Development", lead_band == "All 50 months") |&gt;
+  mutate(model_order = match(model, model_names)) |&gt;
+  group_by(region, metric) |&gt;
+  arrange(rmse, model_order, .by_group = TRUE) |&gt;
+  slice_head(n = 1) |&gt;
+  ungroup() |&gt;
+  select(
+    region, metric,
+    selected_model = model,
+    development_rmse = rmse
+  )
+
+stopifnot(nrow(selected) == 4L)
+
+test_results &lt;- accuracy |&gt;
+  filter(stage == "Test") |&gt;
+  left_join(selected, by = c("region", "metric")) |&gt;
+  mutate(selected_for_outlook = model == selected_model)
+
+model_review &lt;- test_results |&gt;
+  filter(selected_for_outlook, lead_band == "All 50 months") |&gt;
+  select(
+    region, metric, selected_model, development_rmse,
+    test_rmse = rmse, test_mae = mae, test_bias = bias,
+    test_skill = skill, coverage80, coverage95,
+    n_origins, n_target_months
+  )
+
+model_review |&gt;
+  mutate(across(where(is.double), ~ round(.x, 3))) |&gt;
+  print(n = Inf)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text"># A tibble: 4 × 12
+  region   metric   selected_model development_rmse test_rmse test_mae test_bias
+  &lt;chr&gt;    &lt;chr&gt;    &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 Northern Coastal  ETS                       0.603     0.639    0.501     0.126
+2 Northern contrast ETS                       0.406     0.41     0.315     0.083
+3 Southern Coastal  ETS                       0.656     0.651    0.522    -0.053
+4 Southern contrast ETS                       0.408     0.434    0.34      0.113
+# ℹ 5 more variables: test_skill &lt;dbl&gt;, coverage80 &lt;dbl&gt;, coverage95 &lt;dbl&gt;,
+#   n_origins &lt;int&gt;, n_target_months &lt;int&gt;
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h4 id="section-10-9">Auditing skill and interval coverage</h4>
+            <p>
+              The completed run's compact console table truncates later columns.
+              This additional view exposes the held-out skill, nominal interval
+              coverage and number of origins when the models are next evaluated.
+              Coverage can be compared with 0.80 and 0.95, noting the
+              overlapping forecast windows.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-11">
+            <div class="code-toolbar">
+              <span>R · Cell 5 · In [5]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>model_review |&gt;
+  select(region, metric, test_skill, coverage80, coverage95,
+         n_origins, n_target_months) |&gt;
+  mutate(across(c(test_skill, coverage80, coverage95), ~ round(.x, 3))) |&gt;
+  print(n = Inf, width = Inf)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text"># A tibble: 4 × 7
+  region   metric   test_skill coverage80 coverage95 n_origins n_target_months
+  &lt;chr&gt;    &lt;chr&gt;         &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;     &lt;int&gt;           &lt;int&gt;
+1 Northern Coastal       0.157      0.972      0.996        10             158
+2 Northern contrast      0.158      0.96       0.994        10             158
+3 Southern Coastal       0.183      0.956      0.99         10             158
+4 Southern contrast      0.14       0.904      0.978        10             158
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-12-10">Results — historical model selection</h3>
+            <p>
+              ETS was selected on development data for
+              <strong>all four regional series</strong>. The held-out error
+              estimates are:
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th>Metric</th>
+                  <th align="right">Development RMSE (°C)</th>
+                  <th align="right">Test RMSE (°C)</th>
+                  <th align="right">Test MAE (°C)</th>
+                  <th align="right">Test bias (°C)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Northern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">0.603</td>
+                  <td align="right">0.639</td>
+                  <td align="right">0.501</td>
+                  <td align="right">+0.126</td>
+                </tr>
+                <tr>
+                  <td>Northern</td>
+                  <td>Contrast</td>
+                  <td align="right">0.406</td>
+                  <td align="right">0.410</td>
+                  <td align="right">0.315</td>
+                  <td align="right">+0.083</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">0.656</td>
+                  <td align="right">0.651</td>
+                  <td align="right">0.522</td>
+                  <td align="right">−0.053</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Contrast</td>
+                  <td align="right">0.408</td>
+                  <td align="right">0.434</td>
+                  <td align="right">0.340</td>
+                  <td align="right">+0.113</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The contrast errors are smaller in absolute °C than the coastal
+              temperature errors, partly because the contrast has a different
+              variability scale. Positive bias in three series means those
+              forecasts tended to underpredict; the slight negative southern
+              coastal bias indicates weak overprediction. Read these as
+              empirical historical errors, not guaranteed future accuracy.
+            </p>
+            <h3 id="section-12-11">
+              3.1 Visualising held-out skill by forecast lead
+            </h3>
+            <p>
+              The subsequent figure compares RMSE across lead bands. Squares
+              denote the seasonal-naïve reference, diamonds ETS, triangles
+              SARIMA, and rings indicate the model selected on development data.
+              For each panel lower RMSE means better predictive accuracy;
+              comparison across panels should account for the separate vertical
+              scales.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-13">
+            <div class="code-toolbar">
+              <span>R · Cell 6 · In [6]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>metric_labels &lt;- c(
+  Coastal = "Coastal SST (°C)",
+  contrast = "Offshore − coastal SST (°C)"
+)
+
+model_colours &lt;- c(
+  "Seasonal naive" = "#78899F",
+  "ETS" = "#1554B5",
+  "SARIMA" = "#CD2854"
+)
+
+plot_accuracy &lt;- test_results |&gt;
+  filter(lead_band != "All 50 months") |&gt;
+  mutate(
+    lead_band = factor(lead_band, levels = lead_labels),
+    metric_label = factor(
+      unname(metric_labels[metric]), levels = unname(metric_labels)
+    )
+  )
+
+skill_figure &lt;- ggplot(
+  plot_accuracy, aes(lead_band, rmse, colour = model, group = model)
+) +
+  geom_line(linewidth = 0.8) +
+  geom_point(aes(shape = model), size = 3.1) +
+  scale_shape_manual(values = c("Seasonal naive" = 15, "ETS" = 18, "SARIMA" = 17),
+                     name = "Model") +
+  geom_point(
+    data = filter(plot_accuracy, selected_for_outlook),
+    shape = 1, size = 5.2, stroke = 1.1
+  ) +
+  facet_wrap(vars(metric_label, region), ncol = 2, scales = "free_y") +
+  scale_colour_manual(values = model_colours, name = "Model") +
+  labs(
+    title = "How well can the Benguela be predicted?",
+    subtitle = "Held-out 2012–2021 October origins | Rings identify models selected on development data",
+    x = "Forecast lead (months)",
+    y = "RMSE (°C)",
+    caption = "50-month rolling-origin tests. Overlapping forecast errors are not independent."
+  ) +
+  theme_hyperion +
+  theme(legend.position = "bottom")
+
+skill_figure
+
+save_figure(skill_figure, "06_forecast_skill_by_lead", 13, 8)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-forecast/benguela-forecast-figure-01.png"
+                    alt="Original figure output from code cell 6"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-14-12">Interpreting the skill figure</h3>
+            <p>
+              The ETS curves lie below the seasonal-naïve reference in all four
+              series across the plotted lead bands. The SARIMA curves also
+              improve on the naïve benchmark and outperform ETS in some
+              combinations of metric and lead. For example, southern contrast
+              predictions from SARIMA have smaller errors than ETS at several
+              longer leads. This does not justify switching models after seeing
+              the test results: ETS was selected using the earlier development
+              stage, and the later tests provide an honest evaluation of that
+              decision.
+            </p>
+            <p>
+              The model has historical skill relative to a simple
+              recurring-cycle benchmark, but the observed RMSE (roughly
+              0.41–0.65°C for the selected models across 50 months) is not
+              negligible compared with some of the projected annual departures.
+              Historical predictive performance is informative, not a guarantee
+              against future structural change.
+            </p>
+            <hr />
+            <h2 id="section-14-13">
+              4. Forecasting from November 2026 to December 2030
+            </h2>
+            <p>
+              The selected ETS model for each series is refitted to its full
+              observed history ending October 2026. We retain a seasonal-naïve
+              forecast alongside it and attach held-out performance measures by
+              lead band.
+            </p>
+            <p>
+              The 80% and 95% shaded intervals describe future monthly
+              observations conditional on the fitted model and its assumptions.
+              They do not incorporate all uncertainty about future external
+              forcing, model choice or shifts in the statistical structure of
+              the system. The forecasts may continue the seasonal cycle with
+              only small changes in the estimated level. That is a property of
+              what the model has learned, rather than a guarantee the real ocean
+              will be that stable.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-15">
+            <div class="code-toolbar">
+              <span>R · Cell 7 · In [7]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>outlook_records &lt;- vector("list", length(series_groups))
+
+for (index in seq_along(series_groups)) {
+
+  series &lt;- series_groups[[index]]
+
+  region_name &lt;- first(series$region)
+  metric_name &lt;- first(series$metric)
+
+  selected_model &lt;- selected |&gt;
+    filter(region == region_name, metric == metric_name) |&gt;
+    pull(selected_model)
+
+  stopifnot(length(selected_model) == 1L)
+
+  reference_prediction &lt;- make_forecast(
+    series, "Seasonal naive", horizon
+  ) |&gt;
+    select(month, reference = prediction)
+
+  outlook_records[[index]] &lt;- make_forecast(
+    series, selected_model, horizon
+  ) |&gt;
+    left_join(reference_prediction, by = "month") |&gt;
+    mutate(
+      region = region_name,
+      metric = metric_name,
+      model = selected_model,
+      training_end = as.Date(settings$end_date)
+    )
+}
+
+baseline_reference &lt;- series_table |&gt;
+  filter(
+    month &gt;= as.Date("1982-01-01"),
+    month &lt;= as.Date("2011-12-01")
+  ) |&gt;
+  mutate(calendar_month = month(month)) |&gt;
+  group_by(region, metric, calendar_month) |&gt;
+  summarise(
+    baseline_mean = mean(value),
+    n_baseline_years = n(),
+    .groups = "drop"
+  )
+
+stopifnot(
+  nrow(baseline_reference) == 4L * 12L,
+  all(baseline_reference$n_baseline_years == 30L)
+)
+
+lead_test &lt;- test_results |&gt;
+  filter(selected_for_outlook, lead_band != "All 50 months") |&gt;
+  select(
+    region, metric, lead_band,
+    test_rmse_at_lead = rmse,
+    test_skill_at_lead = skill,
+    test_coverage80_at_lead = coverage80,
+    test_coverage95_at_lead = coverage95
+  )
+
+outlook &lt;- bind_rows(outlook_records) |&gt;
+  mutate(
+    lead_band = as.character(cut(
+      lead, breaks = c(0, 12, 24, 36, horizon),
+      labels = lead_labels
+    )),
+    calendar_month = month(month)
+  ) |&gt;
+  left_join(
+    baseline_reference,
+    by = c("region", "metric", "calendar_month")
+  ) |&gt;
+  left_join(lead_test, by = c("region", "metric", "lead_band")) |&gt;
+  mutate(
+    anomaly = prediction - baseline_mean,
+    anomaly_lower80 = lower80 - baseline_mean,
+    anomaly_upper80 = upper80 - baseline_mean,
+    anomaly_lower95 = lower95 - baseline_mean,
+    anomaly_upper95 = upper95 - baseline_mean
+  ) |&gt;
+  arrange(region, metric, month)
+
+stopifnot(
+  nrow(outlook) == 4L * horizon,
+  !anyDuplicated(outlook[c("region", "metric", "month")]),
+  all(is.finite(outlook$baseline_mean)),
+  all(is.finite(outlook$reference)),
+  all(is.finite(outlook$test_rmse_at_lead)),
+  min(outlook$month) == min(forecast_months),
+  max(outlook$month) == forecast_end
+)
+
+outlook |&gt;
+  filter(month == forecast_end) |&gt;
+  select(
+    region, metric, model, month, prediction, lower95, upper95,
+    anomaly, test_rmse_at_lead, test_skill_at_lead
+  ) |&gt;
+  mutate(across(where(is.double), ~ round(.x, 3))) |&gt;
+  print(n = Inf)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text"># A tibble: 4 × 10
+  region   metric   model month      prediction lower95 upper95 anomaly
+  &lt;chr&gt;    &lt;chr&gt;    &lt;chr&gt; &lt;date&gt;          &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;
+1 Northern Coastal  ETS   2030-12-01      17.5   12.8     22.2    0.624
+2 Northern contrast ETS   2030-12-01       2.39  -0.017    4.80   0.213
+3 Southern Coastal  ETS   2030-12-01      17.6   13.9     21.4    0.085
+4 Southern contrast ETS   2030-12-01       2.21   0.112    4.31   0.748
+# ℹ 2 more variables: test_rmse_at_lead &lt;dbl&gt;, test_skill_at_lead &lt;dbl&gt;
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-16-14">
+              4.1 Reading the monthly outlook and the anomaly outlook
+            </h3>
+            <p>
+              The first figure draws the observed series in dark blue, the
+              selected forecast in crimson and the seasonal-naïve reference as a
+              dashed purple line. The vertical dotted line separates
+              observations from future values. The darker shaded region
+              represents the nominal 80% prediction interval, nested within the
+              lighter 95% interval.
+            </p>
+            <p>
+              Seasonality dominates the temperature graphs. To distinguish the
+              persistence of the annual cycle from departures from the
+              historical climate, the second figure subtracts the corresponding
+              1982–2011 calendar-month mean from the observations, forecasts and
+              interval bounds. No new model is fitted. The red line in this
+              second figure is therefore the same statistical prediction
+              expressed in a more interpretable coordinate system.
+            </p>
+            <h3 id="section-16-15">
+              Interpreting the December 2030 prediction
+            </h3>
+            <p>
+              The final forecast month illustrates both the central estimate and
+              the scale of uncertainty:
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th>Metric</th>
+                  <th align="right">December 2030 estimate (°C)</th>
+                  <th align="right">95% prediction interval (°C)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Northern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">17.5</td>
+                  <td align="right">12.8 to 22.2</td>
+                </tr>
+                <tr>
+                  <td>Northern</td>
+                  <td>Contrast</td>
+                  <td align="right">2.39</td>
+                  <td align="right">−0.017 to 4.80</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">17.6</td>
+                  <td align="right">13.9 to 21.4</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Contrast</td>
+                  <td align="right">2.21</td>
+                  <td align="right">0.112 to 4.31</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              These are monthly values, not annual averages. The predicted
+              northern coastal value exceeds its December reference by
+              approximately 0.62°C; the southern coastal departure is about
+              0.09°C. On the anomaly plot, the mean forecast stays above zero
+              while the shaded intervals widen across the horizon, spanning both
+              positive and negative departures in many months.
+            </p>
+            <p>
+              The red curves look smooth because they show conditional expected
+              values; individual realised months are likely to be less regular.
+              It would be an error to interpret the absence of pronounced spikes
+              in a point forecast as evidence that future marine heatwaves
+              cannot occur.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-17">
+            <div class="code-toolbar">
+              <span>R · Cell 8 · In [8]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>history_plot &lt;- series_table |&gt;
+  filter(month &gt;= as.Date("2021-01-01")) |&gt;
+  mutate(
+    metric_label = factor(
+      unname(metric_labels[metric]), levels = unname(metric_labels)
+    )
+  )
+
+outlook_plot &lt;- outlook |&gt;
+  mutate(
+    metric_label = factor(
+      unname(metric_labels[metric]), levels = unname(metric_labels)
+    )
+  )
+
+outlook_figure &lt;- ggplot() +
+  geom_ribbon(
+    data = outlook_plot,
+    aes(month, ymin = lower95, ymax = upper95, fill = "95% interval")
+  ) +
+  geom_ribbon(
+    data = outlook_plot,
+    aes(month, ymin = lower80, ymax = upper80, fill = "80% interval")
+  ) +
+  geom_line(
+    data = history_plot, aes(month, value, colour = "Observed"),
+    linewidth = 0.65
+  ) +
+  geom_line(
+    data = outlook_plot, aes(month, reference, colour = "Seasonal naive"),
+    linetype = "dashed", linewidth = 0.7
+  ) +
+  geom_line(
+    data = outlook_plot, aes(month, prediction, colour = "Selected forecast"),
+    linewidth = 1
+  ) +
+  geom_vline(
+    xintercept = min(forecast_months),
+    colour = "#73848C", linetype = "dotted", linewidth = 0.55
+  ) +
+  facet_wrap(vars(metric_label, region), ncol = 2, scales = "free_y") +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Observed" = "#1A2C4B",
+      "Selected forecast" = "#C91F53",
+      "Seasonal naive" = "#7652B0"
+    ),
+    breaks = c("Observed", "Selected forecast", "Seasonal naive")
+  ) +
+  scale_fill_manual(
+    name = NULL,
+    values = c("95% interval" = "#E1E8FA", "80% interval" = "#A4BBE9"),
+    breaks = c("80% interval", "95% interval")
+  ) +
+  labs(
+    title = "The Benguela: a thermal outlook to 2030",
+    subtitle = "Monthly statistical forecasts from November 2026 to December 2030",
+    x = NULL, y = NULL,
+    caption = paste(
+      "NOAA OISST v2.1 | Observations through October 2026.",
+      "Intervals are conditional on the selected model; see held-out forecast skill."
+    )
+  ) +
+  theme_hyperion +
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical",
+    panel.spacing = grid::unit(1, "lines")
+  )
+
+outlook_figure
+
+save_figure(outlook_figure, "06_monthly_outlook_to_2030", 15, 9)
+
+# Express the identical forecasts as departures from the 1982–2011
+# seasonal reference. Subtracting a fixed reference also shifts the bounds.
+history_anomaly &lt;- history_plot |&gt;
+  mutate(calendar_month = month(month)) |&gt;
+  left_join(baseline_reference, by = c("region", "metric", "calendar_month")) |&gt;
+  mutate(value = value - baseline_mean)
+
+outlook_anomaly &lt;- outlook_plot |&gt;
+  mutate(across(c(prediction, reference, lower80, upper80, lower95, upper95),
+                ~ .x - baseline_mean))
+
+anomaly_outlook_figure &lt;- ggplot() +
+  geom_hline(yintercept = 0, colour = "#7A8BA4", linewidth = 0.5) +
+  geom_ribbon(data = outlook_anomaly,
+              aes(month, ymin = lower95, ymax = upper95, fill = "95% interval")) +
+  geom_ribbon(data = outlook_anomaly,
+              aes(month, ymin = lower80, ymax = upper80, fill = "80% interval")) +
+  geom_line(data = history_anomaly, aes(month, value, colour = "Observed"), linewidth = 0.7) +
+  geom_line(data = outlook_anomaly, aes(month, reference, colour = "Seasonal naive"),
+            linewidth = 0.6, linetype = "dashed") +
+  geom_line(data = outlook_anomaly, aes(month, prediction, colour = "Selected forecast"),
+            linewidth = 1) +
+  geom_vline(xintercept = min(forecast_months), colour = "#66778D",
+             linetype = "dotted", linewidth = 0.65) +
+  facet_wrap(vars(metric_label, region), ncol = 2, scales = "free_y") +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  scale_colour_manual(values = c("Observed" = "#1A2C4B",
+                                 "Selected forecast" = "#C91F53",
+                                 "Seasonal naive" = "#7652B0"), name = NULL) +
+  scale_fill_manual(values = c("95% interval" = "#E1E8FA", "80% interval" = "#A4BBE9"),
+                    breaks = c("80% interval", "95% interval"), name = NULL) +
+  labs(title = "The forecast without its seasonal cycle",
+       subtitle = "The same monthly predictions, expressed relative to the 1982–2011 calendar-month climatology",
+       x = NULL, y = "Departure (°C)",
+       caption = "NOAA OISST v2.1 · Observations end October 2026. No new model is fitted.\nThe shading represents conditional prediction intervals shifted by the fixed climatology.") +
+  theme_hyperion + theme(legend.box = "vertical")
+anomaly_outlook_figure
+save_figure(anomaly_outlook_figure, "06_monthly_anomaly_outlook_to_2030", 15, 9)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-forecast/benguela-forecast-figure-02.png"
+                    alt="Original figure output from code cell 8"
+                  />
+                </figure>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-forecast/benguela-forecast-figure-03.png"
+                    alt="Original figure output from code cell 8"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-18-16">
+              5. Translating monthly forecasts into complete annual means
+            </h2>
+            <p>
+              Monthly predictions can be visually dominated by summer and winter
+              fluctuations. We aggregate the 12 forecast months in each complete
+              year using calendar-day weights:
+            </p>
+            <p>
+              $$ \bar T_y=\frac{\sum_{m=1}^{12}d_m\widehat T_{y,m}}
+              {\sum_{m=1}^{12}d_m}, $$
+            </p>
+            <p>
+              where $d_m$ is the number of days in that month's calendar.
+              Subtracting the equivalently weighted 1982–2011 reference provides
+              an annual departure. The observation-side annual series uses the
+              same procedure for 2012–2025. We omit 2026 as an incomplete
+              observed year so that its ten months cannot be mistaken for a
+              complete annual mean.
+            </p>
+            <p>
+              Importantly, we do not average the monthly upper and lower
+              prediction bounds to claim an annual prediction interval.
+              Successive monthly forecast errors are dependent; annual
+              uncertainty requires their joint distribution. The annual figure
+              therefore shows point estimates only.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-19">
+            <div class="code-toolbar">
+              <span>R · Cell 9 · In [9]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>annual_outlook &lt;- outlook |&gt;
+  filter(between(year(month), 2027, 2030)) |&gt;
+  mutate(
+    year = year(month),
+    month_days = days_in_month(month)
+  ) |&gt;
+  group_by(region, metric, model, year) |&gt;
+  summarise(
+    n_months = n(),
+    predicted_mean = weighted.mean(prediction, month_days),
+    baseline_mean = weighted.mean(baseline_mean, month_days),
+    reference_mean = weighted.mean(reference, month_days),
+    anomaly = weighted.mean(anomaly, month_days),
+    .groups = "drop"
+  )
+
+stopifnot(
+  nrow(annual_outlook) == 4L * 4L,
+  all(annual_outlook$n_months == 12L)
+)
+
+annual_outlook |&gt;
+  select(region, metric, year, model, predicted_mean, baseline_mean, anomaly) |&gt;
+  mutate(across(where(is.double), ~ round(.x, 3))) |&gt;
+  print(n = Inf)
+
+annual_history &lt;- series_table |&gt;
+  filter(between(year(month), 2012, 2025)) |&gt;
+  mutate(calendar_month = month(month)) |&gt;
+  left_join(
+    baseline_reference, by = c("region", "metric", "calendar_month")
+  ) |&gt;
+  mutate(
+    year = year(month),
+    month_days = days_in_month(month),
+    anomaly = value - baseline_mean
+  ) |&gt;
+  group_by(region, metric, year) |&gt;
+  summarise(
+    n_months = n(),
+    anomaly = weighted.mean(anomaly, month_days),
+    .groups = "drop"
+  ) |&gt;
+  filter(n_months == 12L)
+
+annual_plot_data &lt;- bind_rows(
+  annual_history |&gt; mutate(period = "Observed 2012–2025"),
+  annual_outlook |&gt; mutate(period = "Forecast 2027–2030") |&gt;
+    select(region, metric, year, anomaly, period)
+) |&gt;
+  mutate(
+    metric_label = factor(
+      unname(metric_labels[metric]), levels = unname(metric_labels)
+    )
+  )
+
+annual_figure &lt;- ggplot(
+  annual_plot_data, aes(year, anomaly, colour = period, group = period)
+) +
+  annotate("rect", xmin = 2026.5, xmax = 2030.5, ymin = -Inf, ymax = Inf,
+           fill = "#F0E9FA", alpha = 0.75) +
+  geom_hline(yintercept = 0, colour = "#788A92", linewidth = 0.5) +
+  geom_line(linewidth = 1) +
+  geom_point(aes(shape = period, fill = period), colour = "white",
+             size = 3.4, stroke = 0.6) +
+  facet_wrap(vars(metric_label, region), ncol = 2, scales = "free_y") +
+  scale_colour_manual(values = c("Observed 2012–2025" = "#1554B5",
+                                  "Forecast 2027–2030" = "#CD2854"), name = NULL) +
+  scale_fill_manual(values = c("Observed 2012–2025" = "#1554B5",
+                                "Forecast 2027–2030" = "#CD2854"), name = NULL) +
+  scale_shape_manual(values = c("Observed 2012–2025" = 22,
+                                 "Forecast 2027–2030" = 23), name = NULL) +
+  scale_x_continuous(breaks = c(2012, 2016, 2020, 2024, 2027, 2030),
+                     expand = expansion(mult = c(0.025, 0.025))) +
+  labs(title = "Annual departures from the historical thermal climate",
+       subtitle = "Day-weighted annual departures relative to 1982–2011 · shaded area denotes the forecast years",
+       x = NULL, y = "Departure (°C)",
+       caption = "2026 is omitted as an incomplete observed year. Forecasts are point estimates only; see monthly prediction intervals.") +
+  theme_hyperion
+
+annual_figure
+save_figure(annual_figure, "06_annual_outlook_2027_2030", 14, 8)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text"># A tibble: 16 × 7
+   region   metric    year model predicted_mean baseline_mean anomaly
+   &lt;chr&gt;    &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;          &lt;dbl&gt;         &lt;dbl&gt;   &lt;dbl&gt;
+ 1 Northern Coastal   2027 ETS            16.6          16.0    0.633
+ 2 Northern Coastal   2028 ETS            16.7          16.0    0.634
+ 3 Northern Coastal   2029 ETS            16.6          16.0    0.634
+ 4 Northern Coastal   2030 ETS            16.6          16.0    0.635
+ 5 Northern contrast  2027 ETS             2.69          2.39   0.3  
+ 6 Northern contrast  2028 ETS             2.66          2.40   0.267
+ 7 Northern contrast  2029 ETS             2.63          2.39   0.233
+ 8 Northern contrast  2030 ETS             2.59          2.39   0.199
+ 9 Southern Coastal   2027 ETS            16.3          16.1    0.109
+10 Southern Coastal   2028 ETS            16.3          16.2    0.109
+11 Southern Coastal   2029 ETS            16.3          16.1    0.109
+12 Southern Coastal   2030 ETS            16.3          16.1    0.109
+13 Southern contrast  2027 ETS             2.63          1.93   0.702
+14 Southern contrast  2028 ETS             2.63          1.93   0.702
+15 Southern contrast  2029 ETS             2.63          1.93   0.702
+16 Southern contrast  2030 ETS             2.63          1.93   0.702
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-forecast/benguela-forecast-figure-04.png"
+                    alt="Original figure output from code cell 9"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-20-17">Results — the Benguela's outlook to 2030</h2>
+            <p>
+              The day-weighted annual departures tell a different story from the
+              recurring seasonal curves:
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th>Metric</th>
+                  <th align="right">2027 departure (°C)</th>
+                  <th align="right">2028</th>
+                  <th align="right">2029</th>
+                  <th align="right">2030</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Northern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">+0.633</td>
+                  <td align="right">+0.634</td>
+                  <td align="right">+0.634</td>
+                  <td align="right">+0.635</td>
+                </tr>
+                <tr>
+                  <td>Northern</td>
+                  <td>Offshore − coastal contrast</td>
+                  <td align="right">+0.300</td>
+                  <td align="right">+0.267</td>
+                  <td align="right">+0.233</td>
+                  <td align="right">+0.199</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Coastal SST</td>
+                  <td align="right">+0.109</td>
+                  <td align="right">+0.109</td>
+                  <td align="right">+0.109</td>
+                  <td align="right">+0.109</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td>Offshore − coastal contrast</td>
+                  <td align="right">+0.702</td>
+                  <td align="right">+0.702</td>
+                  <td align="right">+0.702</td>
+                  <td align="right">+0.702</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              In the northern region, the coastal series is projected to remain
+              about 0.63°C warmer than its historical annual mean. The contrast
+              remains larger than its reference but its excess declines from
+              roughly 0.30°C in 2027 to 0.20°C in 2030. In the southern region
+              the coastal annual anomaly is comparatively small (about +0.11°C),
+              while the thermal contrast is projected to remain about 0.70°C
+              above its historical value. These are the outputs of the selected
+              model, not independent measurements of future upwelling.
+            </p>
+            <p>
+              Notice what the annual figure does <strong>not</strong> show: an
+              accelerating rise year on year. The nearly level forecasts
+              describe persistence of an altered thermal state conditional on
+              the fitted ETS models. They should not be interpreted as proof
+              that warming will cease in 2027; monthly uncertainties are
+              substantial and the annual figure contains no annual prediction
+              intervals. The southern projected contrast is larger than the
+              observed 2012–2025 annual departures shown, but that does not
+              establish that it will be realised.
+            </p>
+            <p>
+              The preceding research chapters give these estimates context.
+              Offshore marine heatwave exposure has increased more rapidly than
+              coastal exposure, spatial thermal trends include warming offshore
+              and localised cooling near the margin, and concurrent Ekman
+              transport is positively but modestly associated with the paired
+              contrast. Taken together, these findings are compatible with
+              spatially unequal thermal change, not a single uniform trajectory
+              of the whole Benguela.
+            </p>
+            <hr />
+            <h2 id="section-20-18">
+              6. Preserving the outlook for future verification
+            </h2>
+            <p>
+              Forecasting is an empirical claim about unobserved values and
+              becomes testable as those values arrive. We preserve the issue
+              date, historical accuracy, model specification, forecast lead,
+              monthly prediction intervals and annual point estimates in an
+              origin-labelled directory. A later forecast can be compared with
+              this one without silently replacing the earlier evidence.
+            </p>
+            <p>
+              The most useful future extension would be to evaluate these
+              predictions against subsequently observed temperatures and to
+              compare them with mechanistic or scenario-based models that
+              include future atmospheric forcing. Such a study would answer a
+              different question from the purely historical statistical outlook
+              presented here.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-21">
+            <div class="code-toolbar">
+              <span>R · Cell 10 · In [10]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>forecast_directory &lt;- file.path(
+  processed,
+  paste0("forecast_origin_", format(cutoff_month, "%Y-%m"))
+)
+
+dir.create(forecast_directory, recursive = TRUE, showWarnings = FALSE)
+
+write_csv(
+  hindcasts, file.path(forecast_directory, "forecast_hindcasts.csv")
+)
+
+write_csv(
+  filter(accuracy, lead_band == "All 50 months"),
+  file.path(forecast_directory, "forecast_validation.csv")
+)
+
+write_csv(
+  filter(accuracy, lead_band != "All 50 months"),
+  file.path(forecast_directory, "forecast_validation_by_lead.csv")
+)
+
+write_csv(
+  model_review, file.path(forecast_directory, "forecast_model_selection.csv")
+)
+
+write_csv(
+  outlook, file.path(forecast_directory, "forecast_monthly_to_2030.csv")
+)
+
+write_csv(
+  annual_outlook, file.path(forecast_directory, "forecast_annual_2027_2030.csv")
+)
+
+saveRDS(
+  list(
+    origin = cutoff_month,
+    training_end = as.Date(settings$end_date),
+    forecast_end = forecast_end,
+    selection = selected,
+    monthly = outlook,
+    annual = annual_outlook
+  ),
+  file.path(forecast_directory, "forecast_to_2030.rds")
+)
+
+writeLines(
+  capture.output(sessionInfo()),
+  file.path(workspace, "session_part06.txt")
+)
+
+cat("Forecast outputs:", normalizePath(forecast_directory), "\n")</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">Forecast outputs: benguela_workflow/processed/forecast_origin_2026-10 
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-22-19">References</h2>
+            <ul>
+              <li>
+                Hyndman, R. J. &amp; Athanasopoulos, G. (2021).
+                <em>Forecasting: Principles and Practice</em>, 3rd ed.
+                <a href="https://otexts.com/fpp3/tscv.html"
+                  >Time-series cross-validation</a
+                >;
+                <a href="https://otexts.com/fpp3/"
+                  >forecasting methods and interval interpretation</a
+                >.
+              </li>
+              <li>
+                Hyndman, R. J. &amp; Khandakar, Y. (2008). Automatic time series
+                forecasting: the forecast package for R.
+                <em>Journal of Statistical Software</em>, 27(3).
+                <a href="https://doi.org/10.18637/jss.v027.i03"
+                  >https://doi.org/10.18637/jss.v027.i03</a
+                >.
+              </li>
+              <li>
+                <a href="https://pkg.robjhyndman.com/forecast/"
+                  >forecast R package documentation</a
+                >, including
+                <a
+                  href="https://pkg.robjhyndman.com/forecast/reference/ets.html"
+                  >ETS</a
+                >
+                and
+                <a
+                  href="https://pkg.robjhyndman.com/forecast/reference/auto.arima.html"
+                  >automatic ARIMA</a
+                >.
+              </li>
+              <li>
+                NOAA National Centers for Environmental Information.
+                <a href="https://doi.org/10.25921/RE9P-PT57">Daily OISST v2.1</a
+                >.
+              </li>
+            </ul>
+            <h2 id="section-22-20">Research sequence</h2>
+            <p>
+              <a href="SST_timeseries.html">Return to Part 1</a> ·
+              <a href="Heatwave_climatology.html">Part 2</a> ·
+              <a href="Marine_heatwave.html">Part 3</a> ·
+              <a href="Benguela_thermal_dynamics.html">Part 4</a> ·
+              <a href="Benguela_wind_forcing.html">Part 5</a>
+            </p>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>

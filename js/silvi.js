@@ -163,6 +163,42 @@
       'Silvi checks a survey pole and triangular vector markers.',
       'survey-check',
     ],
+    'notebook-SST_timeseries': [
+      'silvi-benguela-sst.png',
+      'cutout',
+      'Silvi measures sea surface temperature with an oceanographic probe.',
+      'sensor-hover',
+    ],
+    'notebook-Heatwave_climatology': [
+      'silvi-benguela-climatology.png',
+      'cutout',
+      'Silvi studies a seasonal temperature curve and a historical threshold.',
+      'ruler-trace',
+    ],
+    'notebook-Marine_heatwave': [
+      'silvi-benguela-heatwave.png',
+      'cutout',
+      'Silvi investigates unusually warm seawater using a thermometer.',
+      'heatwave-alert',
+    ],
+    'notebook-Benguela_thermal_dynamics': [
+      'silvi-benguela-thermal.png',
+      'cutout',
+      'Silvi compares coastal and offshore temperatures on a Benguela map.',
+      'map-unfold',
+    ],
+    'notebook-Benguela_wind_forcing': [
+      'silvi-benguela-wind.png',
+      'cutout',
+      'Silvi measures the wind with an anemometer, her scarf fluttering.',
+      'wind-sway',
+    ],
+    'notebook-Benguela_forecast': [
+      'silvi-benguela-forecast.png',
+      'cutout',
+      'Silvi examines the historical and projected temperature curves on a forecast chart.',
+      'model-think',
+    ],
   };
 
   const syncTheme = () => {

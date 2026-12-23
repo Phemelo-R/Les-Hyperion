@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Benguela IV — Thermal trends and coastal upwelling — Les Hyperion
+    </title>
+    <meta
+      name="description"
+      content="Mapping SST trends, comparing matched coastal–offshore samples and visualising changes in thermal contrast."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb">Benguela thermal dynamics / Part 4</span
+          ><a href="../Benguela_thermal_dynamics.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-Benguela_thermal_dynamics"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-benguela-thermal.png"
+                alt="Exploring Benguela IV — Thermal trends and coastal upwelling with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0">Thermal trends and coastal upwelling</a
+              ><a href="#section-1-2">Introduction</a
+              ><a href="#section-1-4"
+                >1. From daily temperatures to monthly and annual series</a
+              ><a href="#section-3-5"
+                >2. Mapping the geography of warming and cooling</a
+              ><a href="#section-5-7"
+                >3. The latitude–time structure of the cooling contrast</a
+              ><a href="#section-7-9"
+                >4. Has the seasonal distribution of contrast changed?</a
+              ><a href="#section-11-13"
+                >5. Preparing the bridge to physical forcing and forecasting</a
+              ><a href="#section-13-14">References</a
+              ><a href="#section-14-15">Continue the research workflow</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button id="toggle-outputs" aria-pressed="false">
+              Collapse outputs
+            </button>
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original code and saved outputs.<br />15 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Marine &amp; Environmental · 2026-12-23</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">Thermal trends and coastal upwelling</h1>
+            <h3 id="section-0-1">
+              <em
+                >Distinguishing coastal cooling, offshore warming and spatial
+                change</em
+              >
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                <em>"A map is not the territory it represents"</em><br />—
+                Alfred Korzybski, <em>Science and Sanity</em> (1933), p. 58
+              </p>
+            </blockquote>
+            <hr />
+            <p>
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              | Part 4 of 6
+            </p>
+            <p>
+              <a href="SST_timeseries.html">1. SST acquisition</a> ·
+              <a href="Heatwave_climatology.html">2. Climatology</a> ·
+              <a href="Marine_heatwave.html">3. Marine heatwaves</a> ·
+              <strong>4. Thermal dynamics</strong> ·
+              <a href="Benguela_wind_forcing.html">5. Wind forcing</a> ·
+              <a href="Benguela_forecast.html">6. Forecasting</a>
+            </p>
+            <p>
+              The results presented and discussed in this notebook series are
+              from the
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              research paper completed December 2026, with SST observations
+              ending on 31 October 2026 and atmospheric forcing ending in
+              December 2025.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-2">Introduction</h2>
+            <p>
+              In Part 3, the offshore Southern Benguela exhibited a much larger
+              estimated increase in marine heatwave days than its coastal
+              counterpart. That observation invites a physical interpretation,
+              but heatwave exposure alone cannot tell us whether the pattern
+              arises from coastal cooling, offshore warming, or a combination of
+              both.
+            </p>
+            <p>
+              The conceptual distinction is easiest to understand through a
+              hypothetical example. If offshore temperature rises from 18°C to
+              20°C, while coastal temperature rises from 15°C to 16°C, the
+              coastal–offshore difference grows from 3°C to 4°C. Both water
+              masses have warmed. A larger cooling <em>contrast</em> therefore
+              does not imply a cooler coastal ocean in absolute terms.
+            </p>
+            <p>
+              We will separate the two temperature series and their paired
+              difference within a spatially explicit analysis.
+            </p>
+            <h3 id="section-1-3">What you will learn</h3>
+            <ul>
+              <li>
+                Calculate spatial SST trend estimates and interpret a diverging
+                colour scale.
+              </li>
+              <li>
+                Construct a Hovmöller diagram to relate latitude to long-term
+                variability.
+              </li>
+              <li>
+                Compare the seasonal distribution of a thermal contrast between
+                historical periods.
+              </li>
+              <li>
+                Interpret paired linear trends and autocorrelation-adjusted
+                confidence intervals.
+              </li>
+            </ul>
+            <hr />
+            <h2 id="section-1-4">
+              1. From daily temperatures to monthly and annual series
+            </h2>
+            <p>
+              We inherit the fixed sampling mask and daily series from Part 1.
+              Monthly and annual regional values are calculated from days with
+              finite paired temperatures, subject to the 90% completeness rule.
+              Full-calendar annual summaries stop in 2025; the monthly
+              observations extend to October 2026 for forecasting.
+            </p>
+            <p>
+              The regional aggregation preserves coastal SST, offshore SST and
+              $\Delta T=T_{\mathrm{offshore}}-T_{\mathrm{coastal}}$. The latter
+              is not an independent third temperature — it is a paired
+              difference, which is why both series must be sampled over the same
+              strips and days.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-2">
+            <div class="code-toolbar">
+              <span>R · Cell 1 · In [1]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>library(tidyverse)
+library(lubridate)
+workspace &lt;- path.expand(Sys.getenv("BENGUELA_WORKSPACE", "benguela_workflow"))
+settings_path &lt;- file.path(workspace, "processed", "analysis_settings.rds")
+stopifnot(file.exists(settings_path))
+settings &lt;- readRDS(settings_path)
+processed &lt;- file.path(workspace, "processed")
+figures &lt;- file.path(workspace, "figures")
+# Colour palette
+zone_colours &lt;- c(Coastal = "#1554B5", Offshore = "#CD2854")
+region_colours &lt;- c(Northern = "#2359B7", Southern = "#B51E69")
+land_colour &lt;- "#CCCCCC"
+water_colour &lt;- "#9EBBD7"
+bathymetry_colours &lt;- c("#5E24D6", "#22496D", "#042F66",
+                       "#054780", "#1074A6", "#218EB7", "#48B5D2",
+                       "#72D0E1", "#9DDEE7", "#C6EDEC")
+temperature_colours &lt;- c("#173B90", "#347DD2", "#A6D9F3",
+                         "#FCFBF9", "#F9A6AF", "#E23B59", "#9D1641")
+
+# Common figure theme
+theme_hyperion &lt;- theme_minimal(base_size = 12, base_family = "sans") +
+  theme(
+    plot.title = element_text(family = "serif", face = "bold",
+                              size = 22, colour = "#17243D",
+                              margin = margin(b = 7)),
+    plot.subtitle = element_text(size = 11, colour = "#4C6079",
+                                 lineheight = 1.15, margin = margin(b = 14)),
+    plot.caption = element_text(size = 9, colour = "#53647B", hjust = 0,
+                                lineheight = 1.15, margin = margin(t = 12)),
+    plot.title.position = "plot", plot.caption.position = "plot",
+    panel.background = element_rect(fill = "#F7F9FC", colour = NA),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#DEE5EF", linewidth = 0.28),
+    axis.text = element_text(colour = "#43556E", size = 10),
+    axis.title = element_text(colour = "#263A55", face = "bold", size = 11),
+    strip.background = element_rect(fill = "#EAF0F8", colour = NA),
+    strip.text = element_text(family = "serif", face = "bold",
+                              size = 12, colour = "#192C49", margin = margin(8, 8, 8, 8)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", colour = "#263A55"),
+    legend.text = element_text(colour = "#43556E"),
+    panel.spacing = grid::unit(1.1, "lines"),
+    plot.margin = margin(18, 20, 15, 20),
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+# Export the same plot at publication resolution, plus a PDF for layout work.
+save_figure &lt;- function(figure, filename, width, height) {
+  ggsave(file.path(figures, paste0(filename, ".png")), figure,
+         width = width, height = height, dpi = 450, bg = "white")
+  ggsave(file.path(figures, paste0(filename, ".pdf")), figure,
+         width = width, height = height, bg = "white", device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
+}
+
+
+library(sf)
+
+options(repr.plot.width = 13, repr.plot.height = 7.5, repr.plot.res = 180)
+
+domain &lt;- readRDS(file.path(processed, "sampling_domain.rds"))
+mainland &lt;- readRDS(file.path(processed, "mainland.rds"))
+region_daily &lt;- readRDS(file.path(processed, "region_daily.rds"))
+strip_daily &lt;- readRDS(file.path(processed, "strip_daily.rds"))
+pixel_monthly &lt;- readRDS(file.path(processed, "pixel_monthly.rds"))
+
+monthly &lt;- region_daily |&gt;
+  mutate(month = floor_date(date, "month")) |&gt;
+  group_by(region, month) |&gt;
+  summarise(
+    n_valid = sum(is.finite(contrast)),
+    Coastal = mean(Coastal, na.rm = TRUE),
+    Offshore = mean(Offshore, na.rm = TRUE),
+    contrast = mean(contrast, na.rm = TRUE),
+    .groups = "drop"
+  ) |&gt;
+  filter(n_valid &gt;= 0.90 * days_in_month(month))
+
+annual &lt;- region_daily |&gt;
+  mutate(year = year(date)) |&gt;
+  group_by(region, year) |&gt;
+  summarise(
+    valid_days = sum(is.finite(contrast)),
+    Coastal = mean(Coastal, na.rm = TRUE),
+    Offshore = mean(Offshore, na.rm = TRUE),
+    contrast = mean(contrast, na.rm = TRUE),
+    .groups = "drop"
+  ) |&gt;
+  filter(year &lt; year(settings$end_date),
+         valid_days &gt;= 0.90 * if_else(leap_year(year), 366, 365))
+
+stopifnot(all(is.finite(monthly$contrast)), all(is.finite(annual$contrast)))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.0     ✔ readr     2.1.6
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+Linking to GEOS 3.14.1, GDAL 3.12.0, PROJ 9.7.1; sf_use_s2() is TRUE
+
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-3-5">
+              2. Mapping the geography of warming and cooling
+            </h2>
+            <p>
+              Rather than fit one regression to the whole Benguela, we estimate
+              a linear trend for every eligible SST grid centre. A monthly mean
+              is weighted by the number of days in that month to obtain an
+              annual mean; only years with all twelve valid monthly values and
+              centres with a full 1982–2025 annual record enter the map.
+            </p>
+            <p>For each cell the descriptive slope is</p>
+            <p>
+              $$ T_y=\alpha+\beta y+\varepsilon_y, \qquad \text{decadal
+              trend}=10\beta. $$
+            </p>
+            <p>
+              A positive slope denotes warming, a negative slope cooling; zero
+              is the neutral centre of the diverging colour scale. Thus red and
+              blue now represent measured thermal change, not the sampling bands
+              identified by those colours in Part 1.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-4">
+            <div class="code-toolbar">
+              <span>R · Cell 2 · In [2]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>pixel_annual &lt;- pixel_monthly |&gt;
+  mutate(year = year(month), month_days = days_in_month(month)) |&gt;
+  filter(year &lt; year(settings$end_date)) |&gt;
+  group_by(longitude, latitude, year) |&gt;
+  summarise(n_months = sum(is.finite(sst)),
+            sst = weighted.mean(sst, month_days, na.rm = TRUE),
+            .groups = "drop") |&gt;
+  filter(n_months == 12, is.finite(sst))
+
+n_expected_years &lt;- year(settings$end_date) - year(settings$start_date)
+
+pixel_trends &lt;- pixel_annual |&gt;
+  group_by(longitude, latitude) |&gt;
+  filter(n() == n_expected_years) |&gt;
+  summarise(trend = 10 * coef(lm(sst ~ year))[["year"]],
+            n_years = n(), .groups = "drop")
+stopifnot(nrow(pixel_trends) &gt; 0)
+
+# Detailed Natural Earth coastlines for display only.
+# Optional: install rnaturalearthhires from the rOpenSci R-universe.
+display_land &lt;- tryCatch(
+  rnaturalearth::ne_countries(scale = 10, country = c("Angola", "Namibia", "South Africa"), returnclass = "sf"),
+  error = function(error) {
+    message("Using Natural Earth 1:50m coastlines; install rnaturalearthhires for 1:10m.")
+    rnaturalearth::ne_countries(scale = 50, country = c("Angola", "Namibia", "South Africa"), returnclass = "sf")
+  }
+) |&gt;
+  sf::st_transform(4326) |&gt;
+  sf::st_make_valid()
+
+map_theme &lt;- theme_hyperion +
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.grid.major = element_line(colour = "#FFFFFF", linetype = "dotted",
+                                        linewidth = 0.35),
+        panel.border = element_rect(fill = NA, colour = "#829BB6", linewidth = 0.4))
+
+
+# A continental locator provides geographic context without changing the analysis.
+# install.packages("patchwork")  # Run once if absent.
+stopifnot(requireNamespace("patchwork", quietly = TRUE))
+
+africa &lt;- rnaturalearth::ne_countries(
+  scale = 50, continent = "Africa", returnclass = "sf"
+) |&gt;
+  sf::st_transform(4326)
+
+location_map &lt;- ggplot() +
+  geom_sf(data = africa, fill = land_colour, colour = "#768497",
+          linewidth = 0.15) +
+  annotate("rect", xmin = settings$longitude_range[1], xmax = settings$longitude_range[2],
+           ymin = settings$latitude_range[1], ymax = settings$latitude_range[2],
+           fill = "#CD2854", alpha = 0.18, colour = "#B71849", linewidth = 0.85) +
+  annotate("rect", xmin = settings$longitude_range[1], xmax = settings$longitude_range[2],
+           ymin = settings$latitude_range[1], ymax = settings$latitude_range[2],
+           fill = NA, colour = "#B71849", linewidth = 0.75) +
+  annotate("text", x = 19, y = 13, label = "AFRICA",
+           size = 2.6, fontface = "bold", colour = "#263A55") +
+  coord_sf(xlim = c(-20, 55), ylim = c(-37, 38),
+           crs = sf::st_crs(4326), default_crs = sf::st_crs(4326), expand = FALSE) +
+  theme_void() +
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.border = element_rect(fill = NA, colour = "#53647B", linewidth = 0.5),
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.margin = margin(1, 1, 1, 1))
+
+# Label countries inside the plotted domain rather than placing a label at
+# the centroid of a country whose geometry extends outside the map.
+country_labels &lt;- tibble(country = c("Namibia", "South\nAfrica"),
+                         longitude = c(17.4, 18.7),
+                         latitude = c(-24.2, -30.7))
+
+# Interpolate a DISPLAY copy of the original trends. The disaggregated
+# mask prevents the interpolation from inventing new analysed ocean cells.
+trend_limit &lt;- max(abs(pixel_trends$trend), 0.01, na.rm = TRUE)
+trend_raster &lt;- terra::rast(as.data.frame(select(pixel_trends, longitude, latitude, trend)),
+                            type = "xyz", crs = "EPSG:4326")
+native_mask &lt;- terra::ifel(is.na(trend_raster), NA, 1)
+display_raster &lt;- terra::disagg(trend_raster, fact = 6, method = "bilinear")
+display_mask &lt;- terra::disagg(native_mask, fact = 6, method = "near")
+display_raster &lt;- terra::mask(display_raster, display_mask)
+names(display_raster) &lt;- "trend"
+display_trends &lt;- as.data.frame(display_raster, xy = TRUE, na.rm = TRUE)
+
+spatial_figure &lt;- ggplot() +
+  geom_raster(data = display_trends, aes(x, y, fill = trend), interpolate = TRUE) +
+  geom_sf(data = display_land, fill = land_colour,
+          colour = "#67788B", linewidth = 0.35) +
+  geom_hline(yintercept = -27, colour = "#344963",
+             linewidth = 0.4, linetype = "dashed") +
+  geom_text(data = country_labels, aes(longitude, latitude, label = country),
+            inherit.aes = FALSE, colour = "#344359", fontface = "bold",
+            size = 3.5, lineheight = 0.95) +
+  coord_sf(xlim = settings$longitude_range, ylim = settings$latitude_range,
+           crs = sf::st_crs(4326), default_crs = sf::st_crs(4326), expand = FALSE) +
+  scale_fill_gradientn(colours = temperature_colours,
+                       limits = c(-trend_limit, trend_limit),
+                       name = "SST change (°C per decade)") +
+  labs(title = "Where is the Benguela warming or cooling?",
+       subtitle = "Linear trends in complete annual SST series, 1982–2025",
+       x = NULL, y = NULL,
+       caption = "NOAA OISST v2.1 · Natural Earth") +
+  map_theme +
+  theme(legend.key.width = grid::unit(2.1, "cm"))
+spatial_figure &lt;- spatial_figure +
+  patchwork::inset_element(location_map, left = 0.7, bottom = 0.73,
+                           right = 0.985, top = 0.985, align_to = "panel")
+spatial_figure
+save_figure(spatial_figure, "04_spatial_sst_trend", 10, 11)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">`geom_raster()` only works with linear coordinate systems, not `coord_sf()`.
+ℹ Falling back to drawing as `geom_rect()`.
+`geom_raster()` only works with linear coordinate systems, not `coord_sf()`.
+ℹ Falling back to drawing as `geom_rect()`.
+`geom_raster()` only works with linear coordinate systems, not `coord_sf()`.
+ℹ Falling back to drawing as `geom_rect()`.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-thermal-dynamics/benguela-thermal-dynamics-figure-01.png"
+                    alt="Original figure output from code cell 2"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-5-6">Interpreting the spatial trend map</h3>
+            <p>
+              The pattern is spatially heterogeneous. Most offshore waters
+              exhibit positive SST slopes; the displayed colour scale and the
+              interpolation suggest warming of approximately 0.1–0.3°C per
+              decade across broad areas. Conversely, narrow bands of negative
+              slope appear close to the margin around 26–27°S and again further
+              south near 32–33°S. These are geographically localised
+              observations, not cooling of the entire coastal band.
+            </p>
+            <p>
+              The figure provides a physical context for Part 3: regions with
+              increasing offshore SST can plausibly experience more frequent
+              exceedances of a fixed heatwave threshold. Yet the coloured map is
+              descriptive; it cannot establish that each blue patch is
+              significantly cooling, or attribute the pattern to wind stress
+              alone.
+            </p>
+            <hr />
+            <h2 id="section-5-7">
+              3. The latitude–time structure of the cooling contrast
+            </h2>
+            <p>
+              A Hovmöller diagram places time on one axis and a spatial
+              coordinate on the other. Here the horizontal axis is year, while
+              the vertical axis represents latitude strips. We first form annual
+              paired contrasts and subtract the mean contrast of that same strip
+              over 1982–2011:
+            </p>
+            <p>
+              $$ A_{\Delta T}(s,y) = \Delta T(s,y)-\overline{\Delta
+              T(s,1982\!:\!2011)}. $$
+            </p>
+            <p>
+              This removes persistent differences in background climate between
+              latitudes. A blue cell now means the offshore-minus-coastal gap is
+              <strong>larger than its historical value</strong>; a red cell
+              means it is smaller. Do not read the colours as direct
+              warming/cooling, since they refer to a difference of temperatures.
+              The one-degree strips and annual cells are deliberate units of
+              analysis, not unwanted raster artefacts.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-6">
+            <div class="code-toolbar">
+              <span>R · Cell 3 · In [3]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>strip_annual &lt;- strip_daily |&gt;
+  select(date, region, strip, zone, sst) |&gt;
+  pivot_wider(names_from = zone, values_from = sst) |&gt;
+  mutate(year = year(date), contrast = Offshore - Coastal) |&gt;
+  filter(year &lt; year(settings$end_date)) |&gt;
+  group_by(region, strip, year) |&gt;
+  summarise(valid_days = sum(is.finite(contrast)),
+            contrast = mean(contrast, na.rm = TRUE), .groups = "drop") |&gt;
+  filter(valid_days &gt;= 0.90 * if_else(leap_year(year), 366, 365))
+
+strip_baseline &lt;- strip_annual |&gt;
+  filter(between(year, 1982, 2011)) |&gt;
+  group_by(region, strip) |&gt;
+  summarise(n_baseline_years = n(), baseline = mean(contrast),
+            .groups = "drop") |&gt;
+  filter(n_baseline_years == 30)
+
+hovmoller &lt;- inner_join(strip_annual, strip_baseline,
+                       by = c("region", "strip")) |&gt;
+  mutate(anomaly = contrast - baseline)
+
+contrast_limit &lt;- max(abs(hovmoller$anomaly), 0.01, na.rm = TRUE)
+
+hovmoller_figure &lt;- ggplot(hovmoller, aes(year, strip, fill = anomaly)) +
+  geom_tile(width = 1, height = 1) +
+  geom_hline(yintercept = -27, linetype = "dashed",
+             colour = "#22344B", linewidth = 0.65) +
+  scale_fill_gradientn(colours = rev(temperature_colours),
+                       limits = c(-contrast_limit, contrast_limit),
+                       name = "Contrast anomaly (°C)") +
+  scale_y_continuous(breaks = seq(-34, -18, 2),
+                     labels = function(x) paste0(abs(x), "°S")) +
+  scale_x_continuous(breaks = seq(1985, 2025, 5), expand = c(0, 0)) +
+  labs(title = "How the coastal cooling contrast has shifted",
+       subtitle = "Latitude-by-year departures from the 1982–2011 offshore-minus-coastal SST difference",
+       x = NULL, y = "Latitude",
+       caption = "Blue: larger thermal contrast; crimson: smaller thermal contrast. Dashed line: 27°S regional division.\nA thermal contrast is not a direct measurement of upwelling transport.") +
+  theme_hyperion +
+  theme(panel.grid = element_blank(), legend.key.width = grid::unit(2.2, "cm"))
+hovmoller_figure
+save_figure(hovmoller_figure, "04_hovmoller_contrast", 13, 7)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-thermal-dynamics/benguela-thermal-dynamics-figure-02.png"
+                    alt="Original figure output from code cell 3"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-7-8">Interpreting the Hovmöller diagram</h3>
+            <p>
+              The 1995 column contains conspicuous negative contrast anomalies
+              across much of the domain, while persistent positive departures
+              become visible after roughly 2014 around 26–27°S and in several
+              southern strips, notably 31–34°S. Farther north, annual departures
+              are more intermittent, including periods of weaker contrast in the
+              2000s and early 2010s. These are patterns seen in the plotted
+              record, not a formal breakpoint analysis.
+            </p>
+            <p>
+              A positive anomaly near 33°S means the difference between offshore
+              and coastal SST there was greater than that strip's historical
+              annual mean. It cannot tell us which component changed. The
+              spatial SST map and the regional trend comparison are needed to
+              disentangle them.
+            </p>
+            <hr />
+            <h2 id="section-7-9">
+              4. Has the seasonal distribution of contrast changed?
+            </h2>
+            <p>
+              We compare the historical 1982–2011 and recent 2012–2025 monthly
+              values using violin–box plots. A violin is a smoothed density
+              representation; its width indicates the concentration of observed
+              monthly values, not the number of observations. The central box
+              spans the interquartile range and the middle line is the median.
+            </p>
+            <p>
+              The two periods have different sample sizes (30 versus 14 complete
+              years). This is not a test of a difference in medians. The figure
+              is an exploratory way to see whether the whole distribution shifts
+              or whether only certain months account for change.
+            </p>
+            <p>
+              We also fit a decadal linear slope separately to the coastal SST,
+              offshore SST and paired contrast, using the same complete years
+              and approximate 95% HAC intervals with a three-year lag. The
+              paired trend estimates the
+              <em>change in the difference</em> directly. This is more
+              informative than observing whether one SST slope appears larger
+              than another without accounting for their shared variability.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-8">
+            <div class="code-toolbar">
+              <span>R · Cell 4 · In [4]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>seasonal &lt;- monthly |&gt;
+  filter(year(month) &lt; year(settings$end_date)) |&gt;
+  mutate(period = if_else(year(month) &lt;= 2011, "1982–2011", "2012–2025"),
+         calendar_month = month(month, label = TRUE, abbr = TRUE))
+
+period_colours &lt;- c("1982–2011" = "#3979CF", "2012–2025" = "#C93B83")
+
+seasonal_figure &lt;- ggplot(seasonal, aes(calendar_month, contrast, fill = period)) +
+  geom_violin(position = position_dodge(width = 0.84), scale = "width",
+              trim = TRUE, alpha = 0.53, colour = NA) +
+  geom_boxplot(position = position_dodge(width = 0.84), width = 0.18,
+               colour = "#34435B", linewidth = 0.4, outlier.shape = NA) +
+  facet_wrap(~ region, ncol = 1) +
+  scale_fill_manual(values = period_colours) +
+  labs(title = "Has the seasonal cooling contrast changed?",
+       subtitle = "Monthly distributions in the historical and recent periods",
+       x = NULL, y = "Offshore − coastal SST (°C)", fill = NULL,
+       caption = "Violin width indicates the distribution of monthly means; inner boxes show median and interquartile range.") +
+  theme_hyperion
+seasonal_figure
+
+regional_long &lt;- annual |&gt;
+  pivot_longer(c(Coastal, Offshore, contrast), names_to = "metric",
+               values_to = "value")
+
+regional_trends &lt;- regional_long |&gt;
+  group_by(region, metric) |&gt;
+  group_modify(~ {
+    model &lt;- lm(value ~ year, data = .x)
+    slope &lt;- 10 * coef(model)[["year"]]
+    standard_error &lt;- 10 * sqrt(sandwich::NeweyWest(
+      model, lag = 3, prewhite = FALSE
+    )["year", "year"])
+    tibble(trend = slope, lower = slope - 1.96 * standard_error,
+           upper = slope + 1.96 * standard_error, n_years = nrow(.x))
+  }) |&gt;
+  ungroup()
+
+metric_colours &lt;- c(Coastal = "#1554B5", Offshore = "#CD2854", contrast = "#7236A8")
+metric_shapes &lt;- c(Coastal = 22, Offshore = 24, contrast = 23)
+metric_names &lt;- c(Coastal = "Coastal SST", Offshore = "Offshore SST",
+                  contrast = "Offshore − coastal")
+
+trend_plot &lt;- regional_trends |&gt;
+  mutate(metric = factor(metric, levels = c("contrast", "Offshore", "Coastal")))
+
+regional_figure &lt;- ggplot(trend_plot, aes(trend, metric, colour = metric)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "#64748B", linewidth = 0.6) +
+  geom_segment(aes(x = 0, xend = trend, yend = metric), linewidth = 1.2, alpha = 0.25) +
+  geom_errorbar(aes(xmin = lower, xmax = upper), orientation = "y",
+                width = 0.15, linewidth = 0.8) +
+  geom_point(aes(fill = metric, shape = metric), size = 4, colour = "white", stroke = 0.8) +
+  facet_wrap(~ region, ncol = 1) +
+  scale_y_discrete(labels = metric_names) +
+  scale_colour_manual(values = metric_colours, guide = "none") +
+  scale_fill_manual(values = metric_colours, guide = "none") +
+  scale_shape_manual(values = metric_shapes, guide = "none") +
+  labs(title = "Coastal, offshore and paired thermal trends",
+       subtitle = "Temperature change per decade with approximate 95% HAC confidence intervals",
+       x = "Temperature change (°C per decade)", y = NULL,
+       caption = "A positive SST slope means warming. A positive contrast slope means the offshore–coastal gap has widened.\nIntervals crossing zero do not provide clear evidence of a non-zero linear trend.") +
+  theme_hyperion
+regional_figure
+
+save_figure(seasonal_figure, "04_seasonality", 13, 8)
+save_figure(regional_figure, "04_paired_trends", 11, 8)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-thermal-dynamics/benguela-thermal-dynamics-figure-03.png"
+                    alt="Original figure output from code cell 4"
+                  />
+                </figure>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-thermal-dynamics/benguela-thermal-dynamics-figure-04.png"
+                    alt="Original figure output from code cell 4"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h4 id="section-9-10">
+              Numerical estimates behind the trend figure
+            </h4>
+            <p>
+              The same fitted slopes and confidence limits can be inspected in
+              tabular form; this does not refit the models.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-10">
+            <div class="code-toolbar">
+              <span>R · Cell 5 · In [5]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>regional_trends |&gt;
+  mutate(across(c(trend, lower, upper), ~ round(.x, 3)))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 6 × 6
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">region</th>
+                        <th scope="col">metric</th>
+                        <th scope="col">trend</th>
+                        <th scope="col">lower</th>
+                        <th scope="col">upper</th>
+                        <th scope="col">n_years</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>0.155</td>
+                        <td>0.083</td>
+                        <td>0.226</td>
+                        <td>44</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Offshore</td>
+                        <td>0.155</td>
+                        <td>0.101</td>
+                        <td>0.209</td>
+                        <td>44</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>contrast</td>
+                        <td>0.000</td>
+                        <td>-0.061</td>
+                        <td>0.062</td>
+                        <td>44</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>Coastal</td>
+                        <td>0.081</td>
+                        <td>-0.016</td>
+                        <td>0.178</td>
+                        <td>44</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>Offshore</td>
+                        <td>0.162</td>
+                        <td>0.106</td>
+                        <td>0.218</td>
+                        <td>44</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>contrast</td>
+                        <td>0.082</td>
+                        <td>-0.008</td>
+                        <td>0.171</td>
+                        <td>44</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-11-11">Interpreting the seasonal distributions</h3>
+            <p>
+              In both regions, the offshore-minus-coastal difference is larger
+              during late summer and autumn and smaller in spring. The recent
+              southern distributions are generally displaced upwards across much
+              of the annual cycle — most apparent from February to June and in
+              several late-year months. In the northern region the changes are
+              mixed: February–March and December show upward displacement, while
+              several winter distributions overlap substantially or shift in the
+              opposite direction. The figure therefore supports a spatially and
+              seasonally unequal response, rather than one system-wide change.
+              The widths of the violins do not measure confidence in their
+              medians.
+            </p>
+            <h3 id="section-11-12">
+              Interpreting the paired thermal trend figure
+            </h3>
+            <p>
+              The point represents the estimated rate in °C per decade and the
+              horizontal line its approximate 95% HAC confidence interval. The
+              dashed vertical line marks zero. The following values are
+              approximate readings from the executed figure (the accompanying
+              numerical table prints the full model-derived estimates on
+              rerunning):
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th align="right">Coastal SST</th>
+                  <th align="right">Offshore SST</th>
+                  <th align="right">Offshore − coastal contrast</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Northern</td>
+                  <td align="right">+0.15</td>
+                  <td align="right">+0.15</td>
+                  <td align="right">approximately 0.00</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td align="right">+0.08</td>
+                  <td align="right">+0.16</td>
+                  <td align="right">+0.08</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Northern coastal and offshore SST both exhibit positive slopes
+              whose intervals exclude zero, but the interval around the paired
+              northern contrast crosses zero. The two bands have warmed at
+              similar estimated rates. In the southern region, offshore warming
+              has an interval that excludes zero; the coastal and paired
+              contrast intervals cross zero. Thus the southern point estimates
+              favour a larger offshore–coastal difference, but they do
+              <strong>not</strong> establish a non-zero linear change in that
+              difference at the approximate 95% level.
+            </p>
+            <p>
+              It is tempting to read the southern result as unequivocal evidence
+              that upwelling has strengthened. That conclusion would overreach:
+              the offshore waters appear to warm faster, but the coastal
+              estimate is also positive, and the uncertainty of the paired slope
+              matters.
+            </p>
+            <hr />
+            <h2 id="section-11-13">
+              5. Preparing the bridge to physical forcing and forecasting
+            </h2>
+            <p>
+              The monthly paired temperature and contrast table is stored for
+              Parts 5 and 6. The next chapter approaches the mechanism using
+              ERA5 wind stress and idealised Ekman transport. Part 6 uses the
+              observed thermal series to estimate a statistically conditional
+              outlook — a separate task from explaining the physical cause of
+              past variability.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-12">
+            <div class="code-toolbar">
+              <span>R · Cell 6 · In [6]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>saveRDS(monthly, file.path(processed, "monthly_thermal_dynamics.rds"))
+write_csv(monthly, file.path(processed, "monthly_thermal_dynamics.csv"))
+write_csv(regional_trends, file.path(processed, "regional_sst_trends.csv"))
+write_csv(pixel_trends, file.path(processed, "pixel_sst_trends.csv"))
+write_csv(hovmoller, file.path(processed, "contrast_hovmoller.csv"))
+writeLines(capture.output(sessionInfo()), file.path(workspace, "session_part04.txt"))</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-13-14">References</h2>
+            <ul>
+              <li>
+                Santos et al. (2012).
+                <a href="https://doi.org/10.1016/j.csr.2011.12.004"
+                  >Differences in coastal and oceanic SST trends due to the
+                  strengthening of coastal upwelling along the Benguela current
+                  system</a
+                >.
+              </li>
+              <li>
+                Newey, W. K. &amp; West, K. D. (1987). A simple, positive
+                semi-definite, heteroskedasticity and autocorrelation consistent
+                covariance matrix.
+                <a href="https://doi.org/10.2307/1913610">Econometrica</a>.
+              </li>
+              <li>
+                NOAA NCEI.
+                <a href="https://doi.org/10.25921/RE9P-PT57">OISST v2.1</a>.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-14-15">Continue the research workflow</h2>
+            <!-- prettier-ignore -->
+            <pre><code>1. [Acquiring and preparing Benguela SST](SST_timeseries.ipynb)
+</code></pre>
+            <ol start="2">
+              <li>
+                <p>
+                  <a href="Heatwave_climatology.html"
+                    >Daily climatology and temperature anomalies</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Marine_heatwave.html"
+                    >Marine heatwave detection and characterisation</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_wind_forcing.html"
+                    >Wind stress and Ekman transport</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_forecast.html"
+                    >Seasonal forecasting and model evaluation</a
+                  >
+                </p>
+                <p>
+                  <a href="../../notebooks.html"
+                    >Return to the Les Hyperion notebook collection</a
+                  >
+                  ·
+                  <a href="../../research.html#benguela-thermal-dynamics"
+                    >Research overview</a
+                  >
+                </p>
+              </li>
+            </ol>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>

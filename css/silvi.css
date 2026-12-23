@@ -777,3 +777,18 @@
     display: none !important;
   }
 }
+
+/* Benguela notebook cutouts: motion only, no painted or CSS background. */
+[data-silvi-scene^='notebook-'][data-habitat='cutout'] .silvi-stage {
+  background: transparent;
+}
+@keyframes heatwave-alert {
+  0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+  30% { transform: translateY(-3px) rotate(1deg); }
+  60% { transform: translateY(0) rotate(-0.5deg); }
+}
+@keyframes wind-sway {
+  0%, 100% { transform: translateX(-3px) rotate(-1.3deg); }
+  40% { transform: translateX(3px) rotate(1.3deg); }
+  70% { transform: translateX(0) rotate(0); }
+}

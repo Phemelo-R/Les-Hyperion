@@ -1,0 +1,1643 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Benguela V — Wind stress and Ekman transport — Les Hyperion</title>
+    <meta
+      name="description"
+      content="Optional ERA5 extension: offshore Ekman transport, coastline orientation and thermal anomaly associations."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb">Benguela thermal dynamics / Part 5</span
+          ><a href="../Benguela_wind_forcing.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-Benguela_wind_forcing"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-benguela-wind.png"
+                alt="Exploring Benguela V — Wind stress and Ekman transport with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0">Wind stress and Ekman transport</a
+              ><a href="#section-1-2">Introduction</a
+              ><a href="#section-1-4">1. Preparing the atmospheric data</a
+              ><a href="#section-3-5"
+                >2. Estimating the local coastline orientation</a
+              ><a href="#section-5-6"
+                >3. Reading the stress fields and deriving offshore transport</a
+              ><a href="#section-9-9"
+                >4. Mapping the seasonal stress field and idealised Ekman
+                transport</a
+              ><a href="#section-11-11"
+                >5. Does the atmospheric forcing track the thermal contrast?</a
+              ><a href="#section-14-13">References</a
+              ><a href="#section-15-14">Continue the research workflow</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button id="toggle-outputs" aria-pressed="false">
+              Collapse outputs
+            </button>
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original code and saved outputs.<br />16 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Marine &amp; Environmental · 2026-12-23</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">Wind stress and Ekman transport</h1>
+            <h3 id="section-0-1">
+              <em>From atmospheric momentum to the coastal ocean response</em>
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                <em
+                  >"The great tragedy of Science—the slaying of a beautiful
+                  hypothesis by an ugly fact."</em
+                ><br />— T. H. Huxley,
+                <em>Biogenesis and Abiogenesis</em> (1870)
+              </p>
+            </blockquote>
+            <hr />
+            <p>
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              | Part 5 of 6
+            </p>
+            <p>
+              <a href="SST_timeseries.html">1. SST acquisition</a> ·
+              <a href="Heatwave_climatology.html">2. Climatology</a> ·
+              <a href="Marine_heatwave.html">3. Marine heatwaves</a> ·
+              <a href="Benguela_thermal_dynamics.html">4. Thermal dynamics</a> ·
+              <strong>5. Wind forcing</strong> ·
+              <a href="Benguela_forecast.html">6. Forecasting</a>
+            </p>
+            <p>
+              The results presented and discussed in this notebook series are
+              from the
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              research paper completed December 2026, with SST observations
+              ending on 31 October 2026 and atmospheric forcing ending in
+              December 2025.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-2">Introduction</h2>
+            <p>
+              We have now observed patterns in marine heatwave exposure and the
+              thermal difference between coastal and offshore waters. These are
+              surface expressions of the ocean's thermal state, but they are not
+              direct observations of the process that replenishes coastal
+              waters. To investigate the physical mechanism, we must move from
+              temperature to momentum.
+            </p>
+            <p>
+              When wind blows over the sea, friction transfers momentum to its
+              surface. The Earth's rotation modifies the resulting motion. In
+              the Southern Hemisphere, the idealised depth-integrated Ekman
+              transport is directed 90° to the left of the applied stress. Along
+              a predominantly north–south west coast, equatorward stress can
+              therefore drive offshore transport. Water removed from the surface
+              layer may be replaced from below. This fundamental mechanism
+              provides the conceptual connection between atmospheric forcing and
+              coastal cooling.
+            </p>
+            <p>
+              We use ERA5 monthly mean turbulent surface stress rather than
+              computing stress from monthly mean wind speed. Stress is a
+              nonlinear function of instantaneous wind, so these two approaches
+              are not equivalent. ERA5 is a reanalysis — a model-based
+              reconstruction constrained by observations — rather than a direct
+              measurement at every location.
+            </p>
+            <h3 id="section-1-3">What you will learn</h3>
+            <ul>
+              <li>
+                Acquire and interpret ERA5 stress components and NetCDF
+                metadata.
+              </li>
+              <li>
+                Derive a local coastline normal and project Ekman transport onto
+                it.
+              </li>
+              <li>
+                Interpret seasonal vector maps and distinguish stress from
+                transport.
+              </li>
+              <li>
+                Remove shared seasonality before examining the statistical
+                association with SST contrast.
+              </li>
+            </ul>
+            <hr />
+            <h2 id="section-1-4">1. Preparing the atmospheric data</h2>
+            <p>
+              The two ERA5 variables are mean eastward and northward turbulent
+              surface stress, in N m⁻². We request the study area from January
+              1982 to December 2025 in five consecutive blocks. The download
+              uses the official Copernicus CDS client through
+              <code>reticulate</code>; all subsequent calculations use R. An
+              account, locally configured personal access token
+              (<code>ecmwfr_PAT</code>) and acceptance of the
+              <a
+                href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means?tab=download"
+                >dataset terms</a
+              >
+              are required for new downloads.
+            </p>
+            <p>
+              The completed retrieval table records all five files as available.
+              The 44 complete years give 528 monthly observations. The
+              additional 2026 SST observations are not part of this joint
+              forcing analysis.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-2">
+            <div class="code-toolbar">
+              <span>R · Cell 1 · In [1]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>library(tidyverse)
+library(lubridate)
+workspace &lt;- path.expand(Sys.getenv("BENGUELA_WORKSPACE", "benguela_workflow"))
+settings_path &lt;- file.path(workspace, "processed", "analysis_settings.rds")
+stopifnot(file.exists(settings_path))
+settings &lt;- readRDS(settings_path)
+processed &lt;- file.path(workspace, "processed")
+figures &lt;- file.path(workspace, "figures")
+
+# Colour palettes
+zone_colours &lt;- c(Coastal = "#1554B5", Offshore = "#CD2854")
+region_colours &lt;- c(Northern = "#2359B7", Southern = "#B51E69")
+land_colour &lt;- "#CCCCCC"
+water_colour &lt;- "#9EBBD7"
+bathymetry_colours &lt;- c("#5E24D6", "#22496D", "#042F66",
+                       "#054780", "#1074A6", "#218EB7", "#48B5D2",
+                       "#72D0E1", "#9DDEE7", "#C6EDEC")
+temperature_colours &lt;- c("#173B90", "#347DD2", "#A6D9F3",
+                         "#FCFBF9", "#F9A6AF", "#E23B59", "#9D1641")
+
+# Common figure theme
+theme_hyperion &lt;- theme_minimal(base_size = 12, base_family = "sans") +
+  theme(
+    plot.title = element_text(family = "serif", face = "bold",
+                              size = 22, colour = "#17243D",
+                              margin = margin(b = 7)),
+    plot.subtitle = element_text(size = 11, colour = "#4C6079",
+                                 lineheight = 1.15, margin = margin(b = 14)),
+    plot.caption = element_text(size = 9, colour = "#53647B", hjust = 0,
+                                lineheight = 1.15, margin = margin(t = 12)),
+    plot.title.position = "plot", plot.caption.position = "plot",
+    panel.background = element_rect(fill = "#F7F9FC", colour = NA),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#DEE5EF", linewidth = 0.28),
+    axis.text = element_text(colour = "#43556E", size = 10),
+    axis.title = element_text(colour = "#263A55", face = "bold", size = 11),
+    strip.background = element_rect(fill = "#EAF0F8", colour = NA),
+    strip.text = element_text(family = "serif", face = "bold",
+                              size = 12, colour = "#192C49",
+                              margin = margin(8, 8, 8, 8)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", colour = "#263A55"),
+    legend.text = element_text(colour = "#43556E"),
+    panel.spacing = grid::unit(1.1, "lines"),
+    plot.margin = margin(18, 20, 15, 20),
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+# Export the same plot at publication resolution, plus a PDF for layout work.
+save_figure &lt;- function(figure, filename, width, height) {
+  ggsave(file.path(figures, paste0(filename, ".png")), figure,
+         width = width, height = height, dpi = 450, bg = "white")
+  ggsave(file.path(figures, paste0(filename, ".pdf")), figure,
+         width = width, height = height, bg = "white",
+         device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
+}
+
+library(reticulate)
+library(terra)
+library(sf)
+library(ncdf4)
+
+options(repr.plot.width = 13, repr.plot.height = 7.5, repr.plot.res = 180)
+options(timeout = 7200)
+
+dir.create(figures, recursive = TRUE, showWarnings = FALSE)
+
+era5_directory &lt;- file.path(workspace, "raw", "era5")
+dir.create(era5_directory, recursive = TRUE, showWarnings = FALSE)
+
+# Initialise the official CDS API client only when data are missing.
+# install.packages("reticulate")
+
+readRenviron(path.expand("~/.Renviron"))
+
+client &lt;- NULL
+
+year_blocks &lt;- split(1982:2025, ceiling(seq_along(1982:2025) / 10))
+era5_files &lt;- character()
+
+for (years in year_blocks) {
+  target &lt;- paste0("era5_stress_", min(years), "_", max(years), ".nc")
+  local_file &lt;- file.path(era5_directory, target)
+
+  if (!file.exists(local_file)) {
+
+    if (is.null(client)) {
+      Sys.setenv(RETICULATE_USE_MANAGED_VENV = "yes")
+      reticulate::py_require("cdsapi&gt;=0.7.7")
+
+      stopifnot(nzchar(Sys.getenv("ecmwfr_PAT")))
+
+      cdsapi &lt;- reticulate::import("cdsapi")
+      client &lt;- cdsapi$Client(
+        url = "https://cds.climate.copernicus.eu/api",
+        key = Sys.getenv("ecmwfr_PAT")
+      )
+    }
+
+    request &lt;- list(
+      product_type = list("monthly_averaged_reanalysis"),
+      variable = list("mean_eastward_turbulent_surface_stress",
+                      "mean_northward_turbulent_surface_stress"),
+      year = as.list(as.character(years)),
+      month = as.list(sprintf("%02d", 1:12)),
+      time = list("00:00"),
+      area = list(-17.5, 4.5, -34.5, 20.5),
+      data_format = "netcdf",
+      download_format = "unarchived"
+    )
+
+    message("Downloading ERA5: ", min(years), "–", max(years))
+
+    temporary_file &lt;- paste0(local_file, ".part")
+
+    invisible(client$retrieve(
+      "reanalysis-era5-single-levels-monthly-means",
+      request, temporary_file
+    ))
+
+    # Verify the NetCDF file and its stress variables before caching.
+    metadata &lt;- ncdf4::nc_open(temporary_file)
+    available_variables &lt;- names(metadata$var)
+    ncdf4::nc_close(metadata)
+
+    stopifnot(all(c("avg_iews", "avg_inss") %in% available_variables))
+    stopifnot(file.rename(temporary_file, local_file))
+  }
+
+  stopifnot(file.exists(local_file))
+  era5_files &lt;- c(era5_files, local_file)
+  message("Available: ", target)
+}
+
+era5_summary &lt;- tibble(
+  filename = basename(era5_files),
+  available = file.exists(era5_files),
+  size_MB = round(file.info(era5_files)$size / 1024^2, 2)
+)
+
+era5_summary</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.0     ✔ readr     2.1.6
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+terra 1.8.93
+
+
+Attaching package: ‘terra’
+
+
+The following object is masked from ‘package:tidyr’:
+
+    extract
+
+
+Linking to GEOS 3.14.1, GDAL 3.12.0, PROJ 9.7.1; sf_use_s2() is TRUE
+
+Available: era5_stress_1982_1991.nc
+
+Available: era5_stress_1992_2001.nc
+
+Available: era5_stress_2002_2011.nc
+
+Available: era5_stress_2012_2021.nc
+
+Available: era5_stress_2022_2025.nc
+
+</pre>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 5 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">filename</th>
+                        <th scope="col">available</th>
+                        <th scope="col">size_MB</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;lgl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>era5_stress_1982_1991.nc</td>
+                        <td>TRUE</td>
+                        <td>1.69</td>
+                      </tr>
+                      <tr>
+                        <td>era5_stress_1992_2001.nc</td>
+                        <td>TRUE</td>
+                        <td>1.69</td>
+                      </tr>
+                      <tr>
+                        <td>era5_stress_2002_2011.nc</td>
+                        <td>TRUE</td>
+                        <td>1.69</td>
+                      </tr>
+                      <tr>
+                        <td>era5_stress_2012_2021.nc</td>
+                        <td>TRUE</td>
+                        <td>1.71</td>
+                      </tr>
+                      <tr>
+                        <td>era5_stress_2022_2025.nc</td>
+                        <td>TRUE</td>
+                        <td>0.70</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-3-5">
+              2. Estimating the local coastline orientation
+            </h2>
+            <p>
+              A regional mean northward wind is an imperfect indicator of
+              offshore transport because the coastline bends. A vector has two
+              components, and the direction relevant to coastal upwelling is
+              relative to the local margin rather than to an arbitrary longitude
+              axis.
+            </p>
+            <p>
+              We approximate the northward tangent of the mainland coastline
+              within each latitude strip using the median longitude of the
+              western mainland grid boundary, then estimate its change with
+              latitude. The cosine correction accounts for the reduction of
+              zonal distance per degree of longitude. The tangent is normalised
+              to length one, then rotated anticlockwise to construct the seaward
+              normal $\mathbf n=(n_e,n_n)$.
+            </p>
+            <p>
+              This construction is deliberately regional: it describes the broad
+              direction of the margin and not individual bays, headlands or
+              local circulation. The coastal sampling locations inherit the
+              normal corresponding to their own latitude strip.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-4">
+            <div class="code-toolbar">
+              <span>R · Cell 2 · In [2]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>domain &lt;- readRDS(file.path(processed, "sampling_domain.rds"))
+matched_strips &lt;- readRDS(file.path(processed, "matched_strips.rds"))
+monthly &lt;- readRDS(file.path(processed, "monthly_thermal_dynamics.rds"))
+
+orientations &lt;- domain |&gt;
+  distinct(strip, latitude, west_land_lon) |&gt;
+  group_by(strip) |&gt;
+  summarise(coast_lon = median(west_land_lon), .groups = "drop") |&gt;
+  arrange(strip) |&gt;
+  mutate(
+    east_gradient = (lead(coast_lon) - lag(coast_lon)) *
+      cos(strip * pi / 180) / (lead(strip) - lag(strip)),
+    east_gradient = coalesce(
+      east_gradient,
+      (lead(coast_lon) - coast_lon) * cos(strip * pi / 180) /
+        (lead(strip) - strip),
+      (coast_lon - lag(coast_lon)) * cos(strip * pi / 180) /
+        (strip - lag(strip))
+    ),
+    tangent_east = east_gradient / sqrt(1 + east_gradient^2),
+    tangent_north = 1 / sqrt(1 + east_gradient^2),
+    normal_east = -tangent_north,
+    normal_north = tangent_east
+  )
+
+coastal_sites &lt;- domain |&gt;
+  filter(zone == "Coastal") |&gt;
+  semi_join(matched_strips, by = c("strip", "region")) |&gt;
+  left_join(orientations, by = "strip")
+
+stopifnot(all(is.finite(coastal_sites$normal_east)),
+          all(is.finite(coastal_sites$normal_north)))
+
+coastal_points &lt;- terra::vect(coastal_sites, geom = c("longitude", "latitude"),
+                              crs = "EPSG:4326")</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-5-6">
+              3. Reading the stress fields and deriving offshore transport
+            </h2>
+            <p>
+              The two ERA5 stress variables are stored as
+              <code>avg_iews</code> and <code>avg_inss</code>. Their units are
+              inspected explicitly before calculation. Because they are mean
+              stresses (N m⁻²), not time-integrated stress accumulations, we do
+              not divide them by the number of seconds in a month.
+            </p>
+            <p>
+              The next small cell identifies the variables in the file. The
+              completed output also includes <code>number</code> and
+              <code>expver</code>; these are metadata-associated variables and
+              not additional stress components.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-6">
+            <div class="code-toolbar">
+              <span>R · Cell 3 · In [3]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>metadata &lt;- ncdf4::nc_open(era5_files[1])
+
+names(metadata$var)
+
+ncdf4::nc_close(metadata)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <ol class="list-inline">
+                    <li>'number'</li>
+                    <li>'expver'</li>
+                    <li>'avg_iews'</li>
+                    <li>'avg_inss'</li>
+                  </ol>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-7-7">3.1 From momentum flux to Ekman transport</h3>
+            <p>
+              Let $\tau_e$ and $\tau_n$ be eastward and northward surface
+              stress, $\rho_w=1025\ \mathrm{kg\,m^{-3}}$ the assumed seawater
+              density, and $f=2\Omega\sin\phi$ the Coriolis parameter at
+              latitude $\phi$.
+            </p>
+            <p>
+              $$ M_e=\frac{\tau_n}{\rho_w f},\qquad M_n=-\frac{\tau_e}{\rho_w
+              f}. $$
+            </p>
+            <p>
+              The sign of $f$ is negative in the Southern Hemisphere. With
+              northward stress, $M_e$ is therefore negative (westward),
+              consistent with an offshore component on a west coast. Taking the
+              dot product with the local seaward normal gives
+            </p>
+            <p>$$ M_{\mathrm{off}}=M_e n_e + M_n n_n. $$</p>
+            <p>
+              These transport components are in m² s⁻¹. Positive projection
+              means offshore, negative means onshore. In the main loop we decode
+              time, order the stress arrays as longitude–latitude–time,
+              construct a matching geographic grid with
+              <code>expand.grid()</code>, then extract the closest ERA5 cell for
+              each coastal sampling point. The same strip weights and matched
+              strips preserve comparability with SST. Separately, paired
+              component sums and counts are accumulated for seasonal vector
+              figures. The regional transport average is retained only when
+              every expected latitude strip has valid coverage.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-8">
+            <div class="code-toolbar">
+              <span>R · Cell 4 · In [4]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>rho_water &lt;- 1025
+earth_rotation &lt;- 7.292115e-5
+
+# Calculate the Coriolis parameter at each coastal latitude.
+coriolis &lt;- 2 * earth_rotation * sin(coastal_sites$latitude * pi / 180)
+
+transport_blocks &lt;- vector("list", length(era5_files))
+stress_map_blocks &lt;- vector("list", length(era5_files))
+
+for (index in seq_along(era5_files)) {
+
+  filename &lt;- era5_files[index]
+  metadata &lt;- ncdf4::nc_open(filename)
+
+  # Inspect the available variables and their units.
+  stopifnot(all(c("avg_iews", "avg_inss") %in% names(metadata$var)))
+
+  unit_text &lt;- c(east = metadata$var$avg_iews$units,
+                north = metadata$var$avg_inss$units)
+
+  standard_units &lt;- gsub("[[:space:]^*]", "", unit_text)
+
+  stopifnot(all(standard_units %in% c("Nm-2", "N/m2", "Pa")))
+
+  # Identify the dimensions and their ordering.
+  dimensions &lt;- metadata$var$avg_iews$dim
+
+  dimension_names &lt;- vapply(
+    dimensions, function(dimension) dimension$name, character(1)
+  )
+
+  print(dimension_names)
+
+  longitude_name &lt;- intersect(c("longitude", "lon"), dimension_names)
+  latitude_name &lt;- intersect(c("latitude", "lat"), dimension_names)
+  time_name &lt;- intersect(c("valid_time", "time"), dimension_names)
+
+  stopifnot(length(longitude_name) == 1,
+            length(latitude_name) == 1,
+            length(time_name) == 1)
+
+  # Extract the geographical and temporal coordinates.
+  longitude &lt;- as.numeric(ncdf4::ncvar_get(metadata, longitude_name))
+  latitude &lt;- as.numeric(ncdf4::ncvar_get(metadata, latitude_name))
+  time_values &lt;- ncdf4::ncvar_get(metadata, time_name)
+  time_units &lt;- ncdf4::ncatt_get(metadata, time_name, "units")$value
+
+  print(time_units)
+
+  # Convert the NetCDF time coordinate into calendar dates.
+  time_components &lt;- strsplit(time_units, " since ", fixed = TRUE)[[1]]
+
+  stopifnot(length(time_components) == 2)
+
+  seconds_per_unit &lt;- switch(
+    time_components[1],
+    seconds = 1,
+    minutes = 60,
+    hours = 3600,
+    days = 86400,
+    stop("Unsupported time units: ", time_units)
+  )
+
+  time_origin &lt;- as.POSIXct(
+    sub("T", " ", time_components[2], fixed = TRUE), tz = "UTC"
+  )
+
+  months &lt;- floor_date(
+    as.Date(time_origin + time_values * seconds_per_unit, tz = "UTC"),
+    "month"
+  )
+
+  stopifnot(!anyNA(months), !anyDuplicated(months))
+
+  # Confirm that both stress variables share the same dimensions.
+  north_dimensions &lt;- vapply(
+    metadata$var$avg_inss$dim,
+    function(dimension) dimension$name, character(1)
+  )
+
+  stopifnot(identical(unname(dimension_names), unname(north_dimensions)))
+
+  # Read the eastward and northward surface stress arrays.
+  east_stress &lt;- ncdf4::ncvar_get(
+    metadata, "avg_iews", collapse_degen = FALSE
+  )
+
+  north_stress &lt;- ncdf4::ncvar_get(
+    metadata, "avg_inss", collapse_degen = FALSE
+  )
+
+  ncdf4::nc_close(metadata)
+
+  # Arrange the arrays as longitude, latitude and time.
+  required_dimensions &lt;- c(longitude_name, latitude_name, time_name)
+  extra_dimensions &lt;- setdiff(dimension_names, required_dimensions)
+
+  stopifnot(
+    all(dim(east_stress)[match(extra_dimensions, dimension_names)] == 1),
+    identical(dim(east_stress), dim(north_stress))
+  )
+
+  dimension_order &lt;- match(
+    c(required_dimensions, extra_dimensions), dimension_names
+  )
+
+  east_stress &lt;- aperm(east_stress, dimension_order)
+  north_stress &lt;- aperm(north_stress, dimension_order)
+
+  # Construct the spatial grid independently of the stress matrices.
+  # Longitude varies fastest, matching the ordering of the NetCDF arrays.
+  grid_coordinates &lt;- expand.grid(
+    longitude = longitude,
+    latitude = latitude,
+    KEEP.OUT.ATTRS = FALSE
+  ) |&gt;
+    as_tibble()
+
+  number_of_cells &lt;- length(longitude) * length(latitude)
+
+  stopifnot(nrow(grid_coordinates) == number_of_cells,
+            length(east_stress) == number_of_cells * length(months),
+            length(north_stress) == number_of_cells * length(months))
+
+  # Locate the nearest ERA5 grid cell to each coastal sampling point.
+  longitude_index &lt;- vapply(
+    coastal_sites$longitude,
+    function(value) which.min(abs(longitude - value)), integer(1)
+  )
+
+  latitude_index &lt;- vapply(
+    coastal_sites$latitude,
+    function(value) which.min(abs(latitude - value)), integer(1)
+  )
+
+  # Confirm that sampling points fall within the downloaded grid.
+  stopifnot(
+    all(abs(longitude[longitude_index] - coastal_sites$longitude) &lt;=
+          max(abs(diff(longitude))) / 2 + 1e-6),
+    all(abs(latitude[latitude_index] - coastal_sites$latitude) &lt;=
+          max(abs(diff(latitude))) / 2 + 1e-6)
+  )
+
+  # Transform the spatial arrays into grid-cell-by-month matrices.
+  east_matrix &lt;- matrix(
+    east_stress, nrow = number_of_cells, ncol = length(months)
+  )
+
+  north_matrix &lt;- matrix(
+    north_stress, nrow = number_of_cells, ncol = length(months)
+  )
+
+  # Accumulate paired stress observations for the seasonal vector maps.
+  stress_map_blocks[[index]] &lt;- map_dfr(c("DJF", "JJA"), function(season_name) {
+
+    season_months &lt;- if (season_name == "DJF") c(12, 1, 2) else c(6, 7, 8)
+    columns &lt;- which(lubridate::month(months) %in% season_months)
+
+    east_values &lt;- east_matrix[, columns, drop = FALSE]
+    north_values &lt;- north_matrix[, columns, drop = FALSE]
+
+    valid &lt;- is.finite(east_values) &amp; is.finite(north_values)
+
+    east_values[!valid] &lt;- 0
+    north_values[!valid] &lt;- 0
+
+    grid_coordinates |&gt;
+      mutate(season = season_name,
+             east_sum = rowSums(east_values),
+             north_sum = rowSums(north_values),
+             n_valid = rowSums(valid))
+  })
+
+  # Locate the corresponding rows for each coastal sampling point.
+  cell_index &lt;- longitude_index +
+    (latitude_index - 1L) * length(longitude)
+
+  stress_east &lt;- east_matrix[cell_index, , drop = FALSE]
+  stress_north &lt;- north_matrix[cell_index, , drop = FALSE]
+
+  stopifnot(nrow(stress_east) == nrow(coastal_sites),
+            ncol(stress_east) == length(months),
+            identical(dim(stress_east), dim(stress_north)))
+
+  # Calculate the eastward and northward Ekman transport components.
+  transport_east &lt;- sweep(stress_north, 1, rho_water * coriolis, "/")
+  transport_north &lt;- -sweep(stress_east, 1, rho_water * coriolis, "/")
+
+  # Project Ekman transport onto the offshore direction.
+  offshore_transport &lt;- sweep(
+    transport_east, 1, coastal_sites$normal_east, "*"
+  ) + sweep(
+    transport_north, 1, coastal_sites$normal_north, "*"
+  )
+
+  # Calculate area-weighted transport for each latitude strip.
+  transport_blocks[[index]] &lt;- map_dfr(seq_along(months), function(column) {
+    coastal_sites |&gt;
+      mutate(month = months[column],
+             transport = offshore_transport[, column]) |&gt;
+      group_by(region, strip, month) |&gt;
+      summarise(
+        coverage = sum(area_weight[is.finite(transport)]) / sum(area_weight),
+        transport = weighted.mean(transport, area_weight, na.rm = TRUE),
+        .groups = "drop"
+      ) |&gt;
+      mutate(transport = if_else(coverage &gt;= 0.90, transport, NA_real_))
+  })
+
+  message("Completed: ", basename(filename), " | ", length(months), " months")
+}
+
+# Combine all temporal blocks.
+strip_transport &lt;- bind_rows(transport_blocks)
+
+stopifnot(!anyDuplicated(strip_transport[c("region", "strip", "month")]))
+
+# Determine the expected number of strips per region.
+expected_strips &lt;- count(matched_strips, region, name = "expected")
+
+# Calculate monthly regional offshore Ekman transport.
+regional_transport &lt;- strip_transport |&gt;
+  group_by(region, month) |&gt;
+  summarise(valid_strips = sum(is.finite(transport)),
+            transport = mean(transport, na.rm = TRUE),
+            .groups = "drop") |&gt;
+  left_join(expected_strips, by = "region") |&gt;
+  filter(valid_strips == expected)
+
+head(regional_transport)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "longitude"  "latitude"   "valid_time"
+[1] "seconds since 1970-01-01"
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">Completed: era5_stress_1982_1991.nc | 120 months
+
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "longitude"  "latitude"   "valid_time"
+[1] "seconds since 1970-01-01"
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">Completed: era5_stress_1992_2001.nc | 120 months
+
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "longitude"  "latitude"   "valid_time"
+[1] "seconds since 1970-01-01"
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">Completed: era5_stress_2002_2011.nc | 120 months
+
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "longitude"  "latitude"   "valid_time"
+[1] "seconds since 1970-01-01"
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">Completed: era5_stress_2012_2021.nc | 120 months
+
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "longitude"  "latitude"   "valid_time"
+[1] "seconds since 1970-01-01"
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">Completed: era5_stress_2022_2025.nc | 48 months
+
+</pre>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 6 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">region</th>
+                        <th scope="col">month</th>
+                        <th scope="col">valid_strips</th>
+                        <th scope="col">transport</th>
+                        <th scope="col">expected</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;date&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-01-01</td>
+                        <td>9</td>
+                        <td>1.503806</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-02-01</td>
+                        <td>9</td>
+                        <td>1.289511</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-03-01</td>
+                        <td>9</td>
+                        <td>1.371300</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-04-01</td>
+                        <td>9</td>
+                        <td>1.325310</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-05-01</td>
+                        <td>9</td>
+                        <td>1.223319</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>1982-06-01</td>
+                        <td>9</td>
+                        <td>1.291420</td>
+                        <td>9</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-9-8">Interpretation of the transport extraction</h3>
+            <p>
+              The NetCDF checks in the completed run show longitude, latitude
+              and valid time dimensions, with time stored in seconds since 1
+              January 1970. All five blocks were read: four of 120 months and
+              one of 48 months. The printed January 1982 northern regional value
+              is approximately 1.50 m² s⁻¹, obtained from all nine expected
+              northern strips. This is a positive offshore
+              <strong>depth-integrated transport per unit width</strong>, not
+              the speed of a water parcel or the vertical upwelling velocity.
+            </p>
+            <hr />
+            <h2 id="section-9-9">
+              4. Mapping the seasonal stress field and idealised Ekman transport
+            </h2>
+            <p>
+              An arrow is a compact representation of a vector; its direction is
+              just as important as its magnitude. We average the eastward and
+              northward stress components separately across all
+              December–February (DJF) and June–August (JJA) monthly
+              observations, then derive the idealised transport vectors from
+              those seasonal mean components. This is the magnitude of the mean
+              vector, not the average magnitude of all individual vectors.
+            </p>
+            <p>
+              The first figure depicts the surface stress exerted by the
+              atmosphere on the water. The second depicts the depth-integrated
+              Ekman response. Their units differ; observe the colourbar rather
+              than directly comparing arrow lengths between quantities.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-10">
+            <div class="code-toolbar">
+              <span>R · Cell 5 · In [5]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Detailed Natural Earth coastlines for display only.
+# Optional: install rnaturalearthhires from the rOpenSci R-universe.
+display_land &lt;- tryCatch(
+  rnaturalearth::ne_countries(scale = 10, country = c("Angola", "Namibia", "South Africa"), returnclass = "sf"),
+  error = function(error) {
+    message("Using Natural Earth 1:50m coastlines; install rnaturalearthhires for 1:10m.")
+    rnaturalearth::ne_countries(scale = 50, country = c("Angola", "Namibia", "South Africa"), returnclass = "sf")
+  }
+) |&gt;
+  sf::st_transform(4326) |&gt;
+  sf::st_make_valid()
+
+map_theme &lt;- theme_hyperion +
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.grid.major = element_line(colour = "#FFFFFF", linetype = "dotted",
+                                        linewidth = 0.35),
+        panel.border = element_rect(fill = NA, colour = "#829BB6", linewidth = 0.4))
+
+
+# A continental locator provides geographic context without changing the analysis.
+# install.packages("patchwork")  # Run once if absent.
+stopifnot(requireNamespace("patchwork", quietly = TRUE))
+
+africa &lt;- rnaturalearth::ne_countries(
+  scale = 50, continent = "Africa", returnclass = "sf"
+) |&gt;
+  sf::st_transform(4326)
+
+location_map &lt;- ggplot() +
+  geom_sf(data = africa, fill = land_colour, colour = "#768497",
+          linewidth = 0.15) +
+  annotate("rect", xmin = settings$longitude_range[1], xmax = settings$longitude_range[2],
+           ymin = settings$latitude_range[1], ymax = settings$latitude_range[2],
+           fill = "#CD2854", alpha = 0.18, colour = "#B71849", linewidth = 0.85) +
+  annotate("rect", xmin = settings$longitude_range[1], xmax = settings$longitude_range[2],
+           ymin = settings$latitude_range[1], ymax = settings$latitude_range[2],
+           fill = NA, colour = "#B71849", linewidth = 0.75) +
+  annotate("text", x = 19, y = 13, label = "AFRICA",
+           size = 2.6, fontface = "bold", colour = "#263A55") +
+  coord_sf(xlim = c(-20, 55), ylim = c(-37, 38),
+           crs = sf::st_crs(4326), default_crs = sf::st_crs(4326), expand = FALSE) +
+  theme_void() +
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.border = element_rect(fill = NA, colour = "#53647B", linewidth = 0.5),
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.margin = margin(1, 1, 1, 1))
+
+# Label countries inside the plotted domain rather than placing a label at
+# the centroid of a country whose geometry extends outside the map.
+country_labels &lt;- tibble(country = c("Namibia", "South\nAfrica"),
+                         longitude = c(17.4, 18.7),
+                         latitude = c(-24.2, -30.7))
+
+# Average component sums over all available months in each season.
+seasonal_stress &lt;- bind_rows(stress_map_blocks) |&gt;
+  group_by(season, longitude, latitude) |&gt;
+  summarise(east_sum = sum(east_sum), north_sum = sum(north_sum),
+            n_valid = sum(n_valid), .groups = "drop") |&gt;
+  filter(n_valid &gt; 0) |&gt;
+  mutate(stress_east = east_sum / n_valid,
+         stress_north = north_sum / n_valid,
+         season = factor(season, levels = c("DJF", "JJA"),
+                         labels = c("Austral summer · DJF", "Austral winter · JJA")))
+
+# Subsample at approximately 1° to keep the vectors legible.
+# Locations are still original ERA5 grid centres.
+vector_grid &lt;- seasonal_stress |&gt;
+  filter(near(longitude, round(longitude)), near(latitude, round(latitude))) |&gt;
+  sf::st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE)
+vector_grid &lt;- vector_grid[lengths(sf::st_intersects(vector_grid, display_land)) == 0, ] |&gt;
+  sf::st_drop_geometry()
+stopifnot(nrow(vector_grid) &gt; 0)
+
+vector_grid &lt;- vector_grid |&gt;
+  mutate(
+    stress_magnitude = sqrt(stress_east^2 + stress_north^2),
+    coriolis_grid = 2 * earth_rotation * sin(latitude * pi / 180),
+    ekman_east = stress_north / (rho_water * coriolis_grid),
+    ekman_north = -stress_east / (rho_water * coriolis_grid),
+    ekman_magnitude = sqrt(ekman_east^2 + ekman_north^2)
+  )
+
+# Scale vector lengths within each quantity across BOTH seasons.
+# Longitude distance decreases with latitude, so correct eastward offsets.
+stress_scale &lt;- 0.75 / max(vector_grid$stress_magnitude, 1e-6)
+ekman_scale &lt;- 0.75 / max(vector_grid$ekman_magnitude, 1e-6)
+vector_grid &lt;- vector_grid |&gt;
+  mutate(
+    stress_xend = longitude + stress_scale * stress_east / cos(latitude * pi / 180),
+    stress_yend = latitude + stress_scale * stress_north,
+    ekman_xend = longitude + ekman_scale * ekman_east / cos(latitude * pi / 180),
+    ekman_yend = latitude + ekman_scale * ekman_north
+  )
+
+stress_figure &lt;- ggplot() +
+  geom_sf(data = display_land, fill = land_colour, colour = "#748295", linewidth = 0.3) +
+  geom_segment(data = vector_grid,
+               aes(longitude, latitude, xend = stress_xend, yend = stress_yend,
+                   colour = stress_magnitude),
+               linewidth = 0.65, lineend = "round",
+               arrow = grid::arrow(length = grid::unit(0.09, "inches"), type = "closed")) +
+  geom_text(data = country_labels, aes(longitude, latitude, label = country),
+            inherit.aes = FALSE, colour = "#344359", fontface = "bold",
+            size = 3.0, lineheight = 0.95) +
+  facet_wrap(~ season) +
+  coord_sf(crs = sf::st_crs(4326), default_crs = sf::st_crs(4326),
+           xlim = settings$longitude_range, ylim = settings$latitude_range, expand = FALSE) +
+  scale_colour_gradientn(colours = c("#14588A", "#4F2D9E", "#B61E68", "#A41634"),
+                         name = "Mean stress magnitude (N m⁻²)", limits = c(0, max(vector_grid$stress_magnitude)),
+                         guide = guide_colourbar(barwidth = grid::unit(6, "cm"))) +
+  labs(title = "The seasonal wind stress field",
+       subtitle = "Direction and magnitude of the mean surface stress during austral summer and winter",
+       x = NULL, y = NULL,
+       caption = "ERA5 1982–2025 · Arrows show the direction of mean surface stress, not wind velocity.\nArrow length is proportional to magnitude; one common scale across seasons. Inset: study extent.") +
+  map_theme
+stress_figure &lt;- stress_figure +
+  patchwork::inset_element(location_map, left = 0.83, bottom = 0.73,
+                           right = 0.985, top = 0.985, align_to = "panel")
+stress_figure
+
+ekman_figure &lt;- ggplot() +
+  geom_sf(data = display_land, fill = land_colour, colour = "#748295", linewidth = 0.3) +
+  geom_segment(data = vector_grid,
+               aes(longitude, latitude, xend = ekman_xend, yend = ekman_yend,
+                   colour = ekman_magnitude),
+               linewidth = 0.65, lineend = "round",
+               arrow = grid::arrow(length = grid::unit(0.09, "inches"), type = "closed")) +
+  geom_text(data = country_labels, aes(longitude, latitude, label = country),
+            inherit.aes = FALSE, colour = "#344359", fontface = "bold",
+            size = 3.0, lineheight = 0.95) +
+  facet_wrap(~ season) +
+  coord_sf(crs = sf::st_crs(4326), default_crs = sf::st_crs(4326),
+           xlim = settings$longitude_range, ylim = settings$latitude_range, expand = FALSE) +
+  scale_colour_gradientn(colours = c("#155A9D", "#2350B0", "#6F2AA5", "#B31760"),
+                         name = "Mean Ekman transport magnitude (m² s⁻¹)",
+                         limits = c(0, max(vector_grid$ekman_magnitude)),
+                         guide = guide_colourbar(barwidth = grid::unit(6, "cm"))) +
+  labs(title = "Where does the surface ocean transport water?",
+       subtitle = "Ekman transport inferred from the same seasonal mean wind stress field",
+       x = NULL, y = NULL,
+       caption = "ERA5 1982–2025 · Southern Hemisphere: idealised Ekman transport turns left of the stress.\nVector length shows depth-integrated transport, not ocean current speed. Common scale within this map. Inset: study extent.") +
+  map_theme
+ekman_figure &lt;- ekman_figure +
+  patchwork::inset_element(location_map, left = 0.83, bottom = 0.73,
+                           right = 0.985, top = 0.985, align_to = "panel")
+ekman_figure
+
+save_figure(stress_figure, "05_seasonal_wind_stress", 13, 9)
+save_figure(ekman_figure, "05_seasonal_ekman_transport", 13, 9)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-wind-forcing/benguela-wind-forcing-figure-01.png"
+                    alt="Original figure output from code cell 5"
+                  />
+                </figure>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-wind-forcing/benguela-wind-forcing-figure-02.png"
+                    alt="Original figure output from code cell 5"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-11-10">
+              Interpreting the wind stress and Ekman maps
+            </h3>
+            <p>
+              The two seasonal fields are strikingly different. In austral
+              summer, stronger equatorward stress is evident along portions of
+              the central and southern margin. The corresponding Ekman vectors
+              turn predominantly westward or southwestward, away from much of
+              the coast, with comparatively large transport magnitudes around
+              26–30°S. In winter, strong stress shifts towards the northern
+              offshore part of the plotted region; the southern vectors are
+              generally weaker and some have distinctly different directions.
+              The Ekman response likewise changes its spatial organisation.
+            </p>
+            <p>
+              This is consistent with seasonally shifting upwelling-favourable
+              atmospheric forcing. It does not establish actual water-parcel
+              trajectories or vertical velocity. Local topography,
+              stratification, wind-stress curl, horizontal advection and
+              time-dependent dynamics can alter the response.
+            </p>
+            <hr />
+            <h2 id="section-11-11">
+              5. Does the atmospheric forcing track the thermal contrast?
+            </h2>
+            <p>
+              Two time series can correlate for reasons that have little to do
+              with the process of interest. Coastal temperature and wind forcing
+              both respond to a seasonal climate. If we correlate their raw
+              monthly values, shared seasonality alone may account for part of
+              the relationship. We remove the baseline mean of each calendar
+              month in each region, using 1982–2011 as before.
+            </p>
+            <p>Define the two departures:</p>
+            <p>
+              $$ A_M(t)=M_{\mathrm{off}}(t)-\overline M_{\mathrm{off}}(m),
+              \qquad A_{\Delta T}(t)=\Delta T(t)-\overline{\Delta T}(m). $$
+            </p>
+            <p>
+              A positive transport anomaly describes stronger-than-usual
+              offshore forcing for that calendar month; a positive contrast
+              anomaly describes a larger-than-usual offshore-minus-coastal
+              thermal difference. The upper-right quadrant of the scatterplot
+              combines both conditions. Points above and to the left illustrate
+              why we should not expect a perfect relationship: the surface ocean
+              can exhibit a stronger thermal contrast even when the concurrent
+              transport departure is negative.
+            </p>
+            <p>
+              Spearman's rank correlation ($\rho$) measures the direction and
+              strength of a monotonic association. We draw a descriptive linear
+              fit as a visual reference, not as the rank-correlation estimator.
+              We do not claim statistical independence of consecutive months,
+              and no formal inference about the difference between regions is
+              performed.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-12">
+            <div class="code-toolbar">
+              <span>R · Cell 6 · In [6]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>joint &lt;- inner_join(regional_transport, select(monthly, region, month, contrast),
+                    by = c("region", "month")) |&gt;
+  mutate(calendar_month = month(month))
+
+monthly_reference &lt;- joint |&gt;
+  filter(between(year(month), 1982, 2011)) |&gt;
+  group_by(region, calendar_month) |&gt;
+  summarise(n = n(), transport_reference = mean(transport),
+            contrast_reference = mean(contrast), .groups = "drop") |&gt;
+  filter(n == 30)
+
+departure &lt;- inner_join(joint, monthly_reference,
+                        by = c("region", "calendar_month")) |&gt;
+  mutate(transport_anomaly = transport - transport_reference,
+         contrast_anomaly = contrast - contrast_reference)
+
+associations &lt;- departure |&gt;
+  group_by(region) |&gt;
+  summarise(rho = cor(transport_anomaly, contrast_anomaly, method = "spearman"),
+            n_months = n(), .groups = "drop")
+associations
+
+association_panels &lt;- associations |&gt;
+  mutate(panel = paste0(region, " · Spearman ρ = ", sprintf("%.2f", rho),
+                       "\n", n_months, " paired monthly observations"))
+departure_plot &lt;- departure |&gt; left_join(select(association_panels, region, panel), by = "region")
+
+wind_figure &lt;- ggplot(departure_plot, aes(transport_anomaly, contrast_anomaly)) +
+  geom_hline(yintercept = 0, colour = "#7689A2", linetype = "dashed", linewidth = 0.5) +
+  geom_vline(xintercept = 0, colour = "#7689A2", linetype = "dashed", linewidth = 0.5) +
+  geom_point(aes(colour = region, shape = region), alpha = 0.53, size = 1.85) +
+  geom_smooth(aes(colour = region), method = "lm", formula = y ~ x,
+              se = FALSE, linewidth = 1.05) +
+  facet_wrap(~ panel) +
+  scale_colour_manual(values = region_colours, guide = "none") +
+  scale_shape_manual(values = c(Northern = 17, Southern = 18), guide = "none") +
+  labs(title = "Does wind-driven transport track the thermal contrast?",
+       subtitle = "Concurrent monthly departures after removing each calendar month's historical mean",
+       x = "Offshore Ekman transport anomaly (m² s⁻¹)",
+       y = "Thermal contrast anomaly (°C)",
+       caption = "ERA5 · NOAA OISST · Line: descriptive linear fit; ρ: rank correlation.\nA positive association does not establish causality or resolve lagged responses.") +
+  theme_hyperion
+wind_figure
+save_figure(wind_figure, "05_ekman_vs_thermal_contrast", 13, 7)
+
+write_csv(regional_transport, file.path(processed, "monthly_ekman_transport.csv"))
+write_csv(associations, file.path(processed, "wind_temperature_association.csv"))
+writeLines(capture.output(sessionInfo()), file.path(workspace, "session_part05.txt"))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 2 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">region</th>
+                        <th scope="col">rho</th>
+                        <th scope="col">n_months</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Northern</td>
+                        <td>0.2345854</td>
+                        <td>528</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>0.2725089</td>
+                        <td>528</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/benguela-wind-forcing/benguela-wind-forcing-figure-03.png"
+                    alt="Original figure output from code cell 6"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-13-12">
+              Results — atmospheric forcing explains part of the thermal pattern
+            </h3>
+            <p>
+              The two regions show positive but modest concurrent associations:
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th align="right">Spearman $\rho$</th>
+                  <th align="right">Paired months</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Northern</td>
+                  <td align="right">0.235</td>
+                  <td align="right">528</td>
+                </tr>
+                <tr>
+                  <td>Southern</td>
+                  <td align="right">0.273</td>
+                  <td align="right">528</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The direction is consistent with the proposed mechanism: months
+              with greater offshore transport departures tend to have larger
+              thermal contrasts. The scatter is substantial, however. Many
+              months have near-zero or opposite-signed departures; we cannot
+              infer the magnitude of thermal cooling reliably from the transport
+              anomaly alone. The southern coefficient is only slightly larger
+              than the northern coefficient, and the difference has not been
+              formally tested.
+            </p>
+            <p>
+              This is where the distinction between a physical hypothesis and
+              empirical evidence matters. We have estimated a plausible forcing
+              mechanism and found a positive association, but these correlations
+              are neither causal effects nor proof that stronger winds caused
+              the observed long-term contrast pattern. A more complete
+              mechanistic study might examine lagged responses, stratification,
+              heat fluxes, advection and wind-stress curl while accounting for
+              temporal dependence. The present analysis provides the groundwork
+              for such research.
+            </p>
+            <p>
+              The forecasting chapter that follows has a different objective: to
+              evaluate how much predictive skill is available from the observed
+              thermal history itself. It does not assume knowledge of future
+              atmospheric observations.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-14-13">References</h2>
+            <ul>
+              <li>
+                Hersbach et al. (2020). The ERA5 global reanalysis.
+                <a href="https://doi.org/10.1002/qj.3803"
+                  >Quarterly Journal of the Royal Meteorological Society</a
+                >.
+              </li>
+              <li>
+                Copernicus Climate Data Store.
+                <a
+                  href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means"
+                  >ERA5 monthly averaged data on single levels</a
+                >.
+              </li>
+              <li>
+                <a
+                  href="https://confluence.ecmwf.int/display/CKB/ERA5+data+documentation"
+                  >ECMWF ERA5 data documentation</a
+                >, including the variable names and stress units.
+              </li>
+              <li>
+                <a href="https://bluegreen-labs.github.io/ecmwfr/"
+                  >ecmwfr documentation</a
+                >.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-15-14">Continue the research workflow</h2>
+            <!-- prettier-ignore -->
+            <pre><code>1. [Acquiring and preparing Benguela SST](SST_timeseries.ipynb)
+</code></pre>
+            <ol start="2">
+              <li>
+                <p>
+                  <a href="Heatwave_climatology.html"
+                    >Daily climatology and temperature anomalies</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Marine_heatwave.html"
+                    >Marine heatwave detection and characterisation</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_thermal_dynamics.html"
+                    >Thermal trends and coastal upwelling</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_forecast.html"
+                    >Seasonal forecasting and model evaluation</a
+                  >
+                </p>
+                <p>
+                  <a href="../../notebooks.html"
+                    >Return to the Les Hyperion notebook collection</a
+                  >
+                  ·
+                  <a href="../../research.html#benguela-thermal-dynamics"
+                    >Research overview</a
+                  >
+                </p>
+              </li>
+            </ol>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>

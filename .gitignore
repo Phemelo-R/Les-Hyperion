@@ -1,2 +1,7 @@
 node_modules/
 .DS_Store
+
+# Locally generated research inputs, outputs and credentials
+benguela_workflow/
+.Rhistory
+.Renviron

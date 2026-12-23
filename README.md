@@ -20,6 +20,10 @@ The homepage includes an interactive globe for the landscapes associated with th
 
 The carbon tracker runs in the browser. It records flight and electric-motorcycle activity locally, calculates project-defined emissions estimates, and supports JSON backup/import and Excel workbook export. Records are stored in browser storage and are not sent to a project server.
 
+## Benguela research workflow
+
+The Marine & Environmental notebook collection includes a six-part independent research workflow, **A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System** It documents R-based data acquisition, fixed historical climatology, marine heatwave analysis, coastal–offshore thermal trends, optional ERA5 wind stress and monthly statistical forecasts through December 2030. See [the workflow guide](notebooks/Benguela_README.md) for dependencies, analytical order and local data storage. The executed notebooks preserve the R code, figures, results and interpretation, alongside six topic-specific transparent Silvi PNG animations. The forecasts are statistical outlooks, not long-term climate projections.
+
 ## Website pages
 
 | Page                                        | What it contains                                                                                                   |
@@ -165,7 +169,7 @@ Images, typography, local browser libraries and source photography:
 - Research figures: `assets/research/fec36b56d9d078bd5e51.png`, `0a6e87789aefd53f51d1.png` and `7a9f96bd1544321b6c3b.png` are extracted figure attachments from the written research notebooks.
 - Protocol visuals: `assets/papers/protocol/cover.jpg`, `author-page.jpg`, `toc-bg.jpg`, `abbr-bg.jpg`, `section1.jpg`, `section2.jpg`, `section3.png`, `section4.jpg`, `section5.jpg`, `section6.jpg`, `fig1-langebaan.png`, `fig2-cba-map.png`, `fig3-invasives.png`, `fig4-fire.png` and `fig5-dpsir.png` are the document cover, page backgrounds, section images and figures.
 - Original photographs: `assets/images/portrait.JPG`; `grootbos/grootbos-1.JPG`; `fieldwork/fieldwork-1.JPG` through `fieldwork-4.HEIC`; `berg-river/berg-river-1.jpeg` through `berg-river-3.jpeg`; `cape-flats/cape-flats-1.JPG` through `cape-flats-8.JPG`/`.HEIC`; and `practicals/practicals-1.HEIC`, `practicals-2.heic`, `practicals-3.HEIC` and `practicals-4.JPG` are source portfolio images. Web-ready derivatives in `assets/web/` are `portrait.jpg`, `grootbos-1.jpg`, `fieldwork-1.jpg` through `fieldwork-4.jpg`, `berg-river-1.jpg` through `berg-river-3.jpg`, `cape-flats-1.jpg` through `cape-flats-8.jpg`, and `practicals-1.jpg` through `practicals-4.jpg`; page templates use these smaller files for display.
-- Browser bundles at the root of `assets/vendor/`: `chart.min.js` powers tracker charts; `d3.min.js` and `topojson.min.js` draw the globe; `world.js` provides bundled globe geography; `marked.umd.js` renders Markdown during generation. `mathjax/` contains MathJax's TeX/MathML input, CommonHTML/SVG output, fonts and accessibility modules.
+- Browser bundles at the root of `assets/vendor/`: `chart.min.js` powers tracker charts; `d3.min.js` and `topojson.min.js` draw the globe; `world.js` provides bundled globe geography; the pinned `marked` npm dependency renders Markdown during generation. `mathjax/` contains MathJax's TeX/MathML input, CommonHTML/SVG output, fonts and accessibility modules.
 
 ### `notebooks/`
 

@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Benguela II — Daily climatology and anomalies — Les Hyperion</title>
+    <meta
+      name="description"
+      content="Construction of a fixed 1982–2011 seasonal reference and 90th-percentile threshold."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb">Benguela thermal dynamics / Part 2</span
+          ><a href="../Heatwave_climatology.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-Heatwave_climatology"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-benguela-climatology.png"
+                alt="Exploring Benguela II — Daily climatology and anomalies with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0"
+                >Daily climatology and temperature anomalies</a
+              ><a href="#section-1-2">Introduction</a
+              ><a href="#section-1-4">1. Preparing the time series</a
+              ><a href="#section-3-5"
+                >2. Constructing the daily seasonal climate</a
+              ><a href="#section-5-6"
+                >3. Visualising the seasonal cycle and thermal departures</a
+              ><a href="#section-7-11">4. Saving the historical reference</a
+              ><a href="#section-9-12">References</a
+              ><a href="#section-10-13">Continue the research workflow</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button id="toggle-outputs" aria-pressed="false">
+              Collapse outputs
+            </button>
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original code and saved outputs.<br />11 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Marine &amp; Environmental · 2026-12-23</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">
+              Daily climatology and temperature anomalies
+            </h1>
+            <h3 id="section-0-1">
+              <em
+                >Distinguishing the seasonal cycle from anomalous ocean
+                temperatures</em
+              >
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                <em>"What's past is prologue."</em><br />— William Shakespeare,
+                <em>The Tempest</em>, Act II, Scene I
+              </p>
+            </blockquote>
+            <hr />
+            <p>
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              | Part 2 of 6
+            </p>
+            <p>
+              <a href="SST_timeseries.html">1. SST acquisition</a> ·
+              <strong>2. Climatology</strong> ·
+              <a href="Marine_heatwave.html">3. Marine heatwaves</a> ·
+              <a href="Benguela_thermal_dynamics.html">4. Thermal dynamics</a> ·
+              <a href="Benguela_wind_forcing.html">5. Wind forcing</a> ·
+              <a href="Benguela_forecast.html">6. Forecasting</a>
+            </p>
+            <p>
+              The results presented and discussed in this notebook series are
+              from the
+              <strong
+                >A Tale of Two Waters: Changing Thermal Dynamics in the Benguela
+                Upwelling System</strong
+              >
+              research paper completed December 2026, with SST observations
+              ending on 31 October 2026 and atmospheric forcing ending in
+              December 2025.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-2">Introduction</h2>
+            <p>
+              Consider a daily SST measurement of 18°C in the northern Benguela.
+              During late summer it may represent a fairly ordinary coastal
+              temperature; during winter it could be an unusually warm
+              observation. The thermometer gives us the same value in both
+              cases, but the oceanographic meaning is different. Before we can
+              call a day unusually warm, we must decide what we would normally
+              expect at that time of year.
+            </p>
+            <p>
+              This is the distinction between
+              <strong>weather-like variability and climatology</strong>. A
+              climatology describes the recurring seasonal expectation derived
+              from a historical reference period. It does not describe the
+              temperature in every year, and it is not a forecast. For this
+              series we use the fixed 1982–2011 reference established in Part 1,
+              separately for the Northern and Southern Benguela and for both
+              distance bands.
+            </p>
+            <h3 id="section-1-3">What you will learn</h3>
+            <ul>
+              <li>
+                Construct a smoothed daily climatology and a seasonally varying
+                percentile threshold.
+              </li>
+              <li>
+                Distinguish absolute SST, anomalies and threshold exceedances.
+              </li>
+              <li>
+                Interpret seasonal curves and calendar heatmaps in a changing
+                ocean.
+              </li>
+            </ul>
+            <hr />
+            <h2 id="section-1-4">1. Preparing the time series</h2>
+            <p>
+              The <code>region_daily</code> table from Part 1 contains separate
+              coastal and offshore SST columns.
+              <code>pivot_longer()</code> transforms them into a common
+              temperature column with a band identifier. There are four series
+              in all. The accompanying quality checks verify that each contains
+              a complete and unique daily record.
+            </p>
+            <p>
+              Why do we care about missing days? The heatwave definition in the
+              next chapter depends on consecutive dates. An apparent five-day
+              event is not five consecutive observed days if two dates were
+              absent. The completed run contains
+              <strong
+                >16,375 observations per time series, no missing values and no
+                duplicate dates</strong
+              >. We can therefore estimate the seasonal climate and detect
+              events on a consistent temporal support.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-2">
+            <div class="code-toolbar">
+              <span>R · Cell 1 · In [1]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>library(tidyverse)
+library(lubridate)
+workspace &lt;- path.expand(Sys.getenv("BENGUELA_WORKSPACE", "benguela_workflow"))
+settings_path &lt;- file.path(workspace, "processed", "analysis_settings.rds")
+stopifnot(file.exists(settings_path))
+settings &lt;- readRDS(settings_path)
+processed &lt;- file.path(workspace, "processed")
+figures &lt;- file.path(workspace, "figures")
+#Colour Palettes
+zone_colours &lt;- c(Coastal = "#1554B5", Offshore = "#CD2854")
+region_colours &lt;- c(Northern = "#2359B7", Southern = "#B51E69")
+land_colour &lt;- "#CCCCCC"
+water_colour &lt;- "#9EBBD7"
+bathymetry_colours &lt;- c("#5E24D6", "#22496D", "#042F66",
+                       "#054780", "#1074A6", "#218EB7", "#48B5D2",
+                       "#72D0E1", "#9DDEE7", "#C6EDEC")
+temperature_colours &lt;- c("#173B90", "#347DD2", "#A6D9F3",
+                         "#FCFBF9", "#F9A6AF", "#E23B59", "#9D1641")
+
+# Common figure theme
+theme_hyperion &lt;- theme_minimal(base_size = 12, base_family = "sans") +
+  theme(
+    plot.title = element_text(family = "serif", face = "bold",
+                              size = 22, colour = "#17243D",
+                              margin = margin(b = 7)),
+    plot.subtitle = element_text(size = 11, colour = "#4C6079",
+                                 lineheight = 1.15, margin = margin(b = 14)),
+    plot.caption = element_text(size = 9, colour = "#53647B", hjust = 0,
+                                lineheight = 1.15, margin = margin(t = 12)),
+    plot.title.position = "plot", plot.caption.position = "plot",
+    panel.background = element_rect(fill = "#F7F9FC", colour = NA),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "#DEE5EF", linewidth = 0.28),
+    axis.text = element_text(colour = "#43556E", size = 10),
+    axis.title = element_text(colour = "#263A55", face = "bold", size = 11),
+    strip.background = element_rect(fill = "#EAF0F8", colour = NA),
+    strip.text = element_text(family = "serif", face = "bold",
+                              size = 12, colour = "#192C49", margin = margin(8, 8, 8, 8)),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", colour = "#263A55"),
+    legend.text = element_text(colour = "#43556E"),
+    panel.spacing = grid::unit(1.1, "lines"),
+    plot.margin = margin(18, 20, 15, 20),
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+# Export the same plot at publication resolution, plus a PDF for layout work.
+save_figure &lt;- function(figure, filename, width, height) {
+  ggsave(file.path(figures, paste0(filename, ".png")), figure,
+         width = width, height = height, dpi = 450, bg = "white")
+  ggsave(file.path(figures, paste0(filename, ".pdf")), figure,
+         width = width, height = height, bg = "white", device = if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf)
+}
+
+
+library(heatwaveR)
+
+options(repr.plot.width = 13, repr.plot.height = 7.5, repr.plot.res = 180)
+
+region_daily &lt;- readRDS(file.path(processed, "region_daily.rds"))
+temperature &lt;- region_daily |&gt;
+  select(date, region, Coastal, Offshore) |&gt;
+  pivot_longer(c(Coastal, Offshore), names_to = "zone", values_to = "temp") |&gt;
+  arrange(region, zone, date)
+
+quality &lt;- temperature |&gt;
+  group_by(region, zone) |&gt;
+  summarise(n_days = n(), missing = sum(!is.finite(temp)),
+            duplicate_dates = anyDuplicated(date), .groups = "drop")
+quality
+
+# Deliberately stop if a series is incomplete: missing days must be
+# investigated in Part 1 before an event-based analysis is performed.
+stopifnot(all(quality$missing == 0), all(quality$duplicate_dates == 0),
+          all(quality$n_days == length(seq(settings$start_date,
+                                            settings$end_date, by = "day"))))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.0     ✔ readr     2.1.6
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.2     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+</pre>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 4 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">region</th>
+                        <th scope="col">zone</th>
+                        <th scope="col">n_days</th>
+                        <th scope="col">missing</th>
+                        <th scope="col">duplicate_dates</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>16375</td>
+                        <td>0</td>
+                        <td>0</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Offshore</td>
+                        <td>16375</td>
+                        <td>0</td>
+                        <td>0</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>Coastal</td>
+                        <td>16375</td>
+                        <td>0</td>
+                        <td>0</td>
+                      </tr>
+                      <tr>
+                        <td>Southern</td>
+                        <td>Offshore</td>
+                        <td>16375</td>
+                        <td>0</td>
+                        <td>0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-3-5">2. Constructing the daily seasonal climate</h2>
+            <p>
+              The climatology is calculated using
+              <code>heatwaveR::ts2clm()</code> (Schlegel &amp; Smit, 2018),
+              following Hobday et al. (2016). For each calendar day, the
+              algorithm pools observations within an eleven-day window centred
+              on that day across the baseline years. It calculates the
+              historical mean and the 90th percentile and applies a 31-day
+              smoothing window. This procedure reduces sampling noise while
+              retaining the annual thermal cycle, including the package's
+              treatment of leap days.
+            </p>
+            <p>Three values matter:</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Quantity</th>
+                  <th>Symbol</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Observed temperature</td>
+                  <td>$T(t)$</td>
+                  <td>Daily regional SST</td>
+                </tr>
+                <tr>
+                  <td>Seasonal climatology</td>
+                  <td>$C(d)$</td>
+                  <td>Historical mean for calendar day $d$</td>
+                </tr>
+                <tr>
+                  <td>Threshold</td>
+                  <td>$P_{90}(d)$</td>
+                  <td>Historical 90th percentile for that calendar day</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The daily anomaly is $A(t)=T(t)-C(d)$. A warm anomaly is simply a
+              temperature above expectation — it is not automatically a marine
+              heatwave. The anomaly must exceed the corresponding percentile
+              margin for sufficient time before it becomes an event.
+            </p>
+            <p>
+              The <code>group_modify()</code> operation applies exactly the same
+              definition to each region–band combination, rather than allowing
+              one region's seasonal conditions to determine the threshold of
+              another. Notice that the result retains the original observation
+              as well as its seasonal reference.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-4">
+            <div class="code-toolbar">
+              <span>R · Cell 2 · In [2]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>climatology &lt;- temperature |&gt;
+  group_by(region, zone) |&gt;
+  group_modify(~ {
+    daily_series &lt;- transmute(.x, t = date, temp = temp)
+    heatwaveR::ts2clm(
+      daily_series, climatologyPeriod = settings$baseline,
+      windowHalfWidth = 5, pctile = 90, smoothPercentileWidth = 31
+    ) |&gt;
+      as_tibble() |&gt;
+      mutate(anomaly = temp - seas)
+  }) |&gt;
+  ungroup()
+
+stopifnot(all(is.finite(climatology$seas)),
+          all(is.finite(climatology$thresh)))
+head(climatology)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 6 × 8
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">region</th>
+                        <th scope="col">zone</th>
+                        <th scope="col">doy</th>
+                        <th scope="col">t</th>
+                        <th scope="col">temp</th>
+                        <th scope="col">seas</th>
+                        <th scope="col">thresh</th>
+                        <th scope="col">anomaly</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;date&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>1</td>
+                        <td>1982-01-01</td>
+                        <td>16.08668</td>
+                        <td>17.3986</td>
+                        <td>18.6576</td>
+                        <td>-1.3119176</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>2</td>
+                        <td>1982-01-02</td>
+                        <td>16.19339</td>
+                        <td>17.4255</td>
+                        <td>18.6796</td>
+                        <td>-1.2321124</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>3</td>
+                        <td>1982-01-03</td>
+                        <td>16.65740</td>
+                        <td>17.4518</td>
+                        <td>18.6981</td>
+                        <td>-0.7944046</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>4</td>
+                        <td>1982-01-04</td>
+                        <td>16.87763</td>
+                        <td>17.4773</td>
+                        <td>18.7153</td>
+                        <td>-0.5996664</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>5</td>
+                        <td>1982-01-05</td>
+                        <td>16.89380</td>
+                        <td>17.5017</td>
+                        <td>18.7334</td>
+                        <td>-0.6079039</td>
+                      </tr>
+                      <tr>
+                        <td>Northern</td>
+                        <td>Coastal</td>
+                        <td>6</td>
+                        <td>1982-01-06</td>
+                        <td>16.44301</td>
+                        <td>17.5253</td>
+                        <td>18.7540</td>
+                        <td>-1.0822903</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-5-6">
+              3. Visualising the seasonal cycle and thermal departures
+            </h2>
+            <p>
+              Two complementary figures emerge from the same climatological
+              table.
+            </p>
+            <h3 id="section-5-7">3.1 The seasonal thermal background</h3>
+            <p>
+              In the first figure, solid lines are climatological means and
+              dashed lines are 90th-percentile thresholds. Coastal SST is shown
+              in blue and offshore SST in crimson. The coloured ribbon
+              represents the distance between the historical mean and the
+              threshold —
+              <strong>not a confidence interval around the mean</strong>. A wide
+              ribbon indicates that historically unusually warm temperatures lie
+              farther from the seasonal expectation.
+            </p>
+            <h3 id="section-5-8">
+              3.2 Departures from the historical thermal climate
+            </h3>
+            <p>
+              The second figure deliberately removes the annual cycle. Daily
+              anomalies are aggregated into monthly means, then arranged as a
+              calendar: years run from left to right, months from January to
+              December, and the four region–band combinations occupy separate
+              panels. Blue cells are colder than expected; red cells are warmer
+              than expected. Zero is shared across all four panels, as is the
+              colour scale. A cell is a monthly observation, not a spatial
+              pixel.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-6">
+            <div class="code-toolbar">
+              <span>R · Cell 3 · In [3]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>seasonal &lt;- climatology |&gt;
+  distinct(region, zone, doy, seas, thresh)
+
+seasonal_figure &lt;- ggplot(seasonal, aes(doy, colour = zone, fill = zone)) +
+  geom_ribbon(aes(ymin = seas, ymax = thresh), alpha = 0.19, colour = NA) +
+  geom_line(aes(y = seas, linetype = "Seasonal mean"), linewidth = 1.15) +
+  geom_line(aes(y = thresh, linetype = "90th percentile"), linewidth = 0.85) +
+  facet_wrap(~ region, ncol = 1) +
+  scale_colour_manual(values = zone_colours, name = "Sampling band") +
+  scale_fill_manual(values = zone_colours, guide = "none") +
+  scale_linetype_manual(values = c("Seasonal mean" = "solid",
+                                    "90th percentile" = "42"), name = NULL) +
+  scale_x_continuous(breaks = c(1, 60, 121, 183, 244, 305, 366),
+                     labels = c("Jan", "Mar", "May", "Jul", "Sep", "Nov", "Dec"),
+                     expand = expansion(mult = c(0.01, 0.01))) +
+  labs(title = "The Benguela's seasonal thermal background",
+       subtitle = "The shaded envelopes separate the seasonal mean from its heatwave threshold",
+       x = NULL, y = "Sea surface temperature (°C)",
+       caption = "NOAA OISST v2.1 · Fixed reference: 1982–2011") +
+  theme_hyperion +
+  theme(legend.box = "vertical")
+seasonal_figure
+
+monthly_anomaly &lt;- climatology |&gt;
+  mutate(month = floor_date(t, "month")) |&gt;
+  group_by(region, zone, month) |&gt;
+  summarise(anomaly = mean(anomaly), .groups = "drop")
+
+anomaly_calendar &lt;- monthly_anomaly |&gt;
+  mutate(year = year(month), calendar_month = month(month))
+anomaly_limit &lt;- max(abs(anomaly_calendar$anomaly), 0.01, na.rm = TRUE)
+
+anomaly_figure &lt;- ggplot(anomaly_calendar, aes(year, calendar_month, fill = anomaly)) +
+  geom_tile(width = 0.98, height = 0.98) +
+  facet_grid(region ~ zone) +
+  scale_fill_gradientn(colours = temperature_colours,
+                       limits = c(-anomaly_limit, anomaly_limit),
+                       name = "SST anomaly (°C)", na.value = "#D6DCE5") +
+  scale_y_reverse(breaks = 1:12, labels = month.abb, expand = c(0, 0)) +
+  scale_x_continuous(breaks = seq(1985, 2025, 10), expand = c(0, 0)) +
+  labs(title = "Departures from the historical thermal climate",
+       subtitle = "Each calendar cell is a monthly mean anomaly relative to the 1982–2011 seasonal cycle",
+       x = NULL, y = NULL,
+       caption = "NOAA OISST v2.1 · Blue: cooler than expected; crimson: warmer than expected. 2026 is incomplete.") +
+  theme_hyperion +
+  theme(panel.grid = element_blank(),
+        legend.key.width = grid::unit(2.2, "cm"))
+anomaly_figure
+
+save_figure(seasonal_figure, "02_baseline_seasonality", 11, 8)
+save_figure(anomaly_figure, "02_monthly_anomalies", 14, 8)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/heatwave-climatology/heatwave-climatology-figure-01.png"
+                    alt="Original figure output from code cell 3"
+                  />
+                </figure>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/heatwave-climatology/heatwave-climatology-figure-02.png"
+                    alt="Original figure output from code cell 3"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-7-9">Interpreting the seasonal curves</h3>
+            <p>
+              The two regions have recognisable seasonal cycles: the warmest
+              climatological conditions occur in late austral summer and the
+              coldest during late winter to early spring. From the plotted
+              curves, northern offshore SST reaches roughly 21°C in
+              February–March, compared with about 18.5°C in the coastal band. By
+              late winter those means approach 16°C and 14°C, respectively. In
+              the southern Benguela the curves likewise decline towards winter,
+              with offshore values remaining above coastal values. These are
+              approximate readings from the figure, not separate fitted trend
+              estimates.
+            </p>
+            <p>
+              The coastal and offshore seasonal means are not interchangeable.
+              The northern coastal threshold also sits relatively far above its
+              mean around late summer, illustrating that thermal variability
+              influences how unusual an observation must be before it exceeds
+              the heatwave threshold. An offshore temperature cannot be
+              classified by applying the coastal threshold.
+            </p>
+            <h3 id="section-7-10">Interpreting the anomaly calendars</h3>
+            <p>
+              There is a striking difference between the earlier and later
+              portions of the offshore panels. Positive anomalies become
+              comparatively frequent and persistent in recent years, most
+              visibly in the Southern Benguela; coastal panels retain more
+              alternating warm and cool episodes. The northern coastal series
+              also contains isolated strong warm departures in earlier decades,
+              including the mid-1990s. The record is not a smooth monotonic
+              progression.
+            </p>
+            <p>
+              A fixed baseline makes this historical displacement visible. A red
+              January cell means that January was warmer than January's expected
+              climate, not simply that January is warmer than August. Nor does
+              the area of red cells quantify marine heatwave days: monthly
+              averaging can conceal brief events or combine warm and cool days.
+              The final two months of 2026 are absent because the observational
+              record terminates in October.
+            </p>
+            <p>
+              These figures suggest long-term thermal change with spatially
+              unequal expression; they do not yet quantify the slopes or
+              distinguish wind forcing from other processes. Parts 3 and 4 take
+              precisely those next steps.
+            </p>
+            <hr />
+            <h2 id="section-7-11">4. Saving the historical reference</h2>
+            <p>
+              The daily table preserves the seasonal mean, threshold, anomaly
+              and observed SST for every series. Part 3 reads this table
+              directly in order to detect events against the exact same
+              historical reference. We also retain the monthly anomalies for
+              applications where daily timing is not required.
+            </p>
+            <p>
+              Think of the climatology as our ruler. We do not change the ruler
+              when the ocean changes.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-8">
+            <div class="code-toolbar">
+              <span>R · Cell 4 · In [4]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code>saveRDS(climatology, file.path(processed, "daily_climatology.rds"))
+saveRDS(monthly_anomaly, file.path(processed, "monthly_anomaly.rds"))
+write_csv(monthly_anomaly, file.path(processed, "monthly_anomaly.csv"))
+writeLines(capture.output(sessionInfo()), file.path(workspace, "session_part02.txt"))</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-9-12">References</h2>
+            <ul>
+              <li>
+                Hobday et al. (2016). A hierarchical approach to defining marine
+                heatwaves.
+                <a href="https://doi.org/10.1016/j.pocean.2015.12.014"
+                  >Progress in Oceanography</a
+                >.
+              </li>
+              <li>
+                Schlegel, R. W. &amp; Smit, A. J. (2018). heatwaveR: A central
+                algorithm for the detection of heatwaves and cold-spells.
+                <a href="https://doi.org/10.21105/joss.00821"
+                  >Journal of Open Source Software</a
+                >.
+              </li>
+              <li>
+                <a
+                  href="https://robwschlegel.github.io/heatwaveR/reference/ts2clm.html"
+                  >heatwaveR climatology documentation</a
+                >.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-10-13">Continue the research workflow</h2>
+            <!-- prettier-ignore -->
+            <pre><code>1. [Acquiring and preparing Benguela SST](SST_timeseries.ipynb)
+</code></pre>
+            <ol start="3">
+              <li>
+                <p>
+                  <a href="Marine_heatwave.html"
+                    >Marine heatwave detection and characterisation</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_thermal_dynamics.html"
+                    >Thermal trends and coastal upwelling</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_wind_forcing.html"
+                    >Wind stress and Ekman transport</a
+                  >
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="Benguela_forecast.html"
+                    >Seasonal forecasting and model evaluation</a
+                  >
+                </p>
+                <p>
+                  <a href="../../notebooks.html"
+                    >Return to the Les Hyperion notebook collection</a
+                  >
+                  ·
+                  <a href="../../research.html#benguela-thermal-dynamics"
+                    >Research overview</a
+                  >
+                </p>
+              </li>
+            </ol>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>
