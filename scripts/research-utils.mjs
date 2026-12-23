@@ -33,6 +33,7 @@ export function researchStatus(status) {
     'in-progress': 'In preparation',
     draft: 'In preparation',
     'under-review': 'Under review',
+    reviewed: 'Reviewed',
     published: 'Published',
     complete: 'Completed project',
   };

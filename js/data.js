@@ -229,7 +229,7 @@ const NOTEBOOKS = [
 
 // ---- Research ----
 // date controls newest-first ordering; use YYYY, YYYY-MM or YYYY-MM-DD.
-// Status: in-progress (writing), under-review, published, or complete (project).
+// Status: in-progress (writing), under-review, reviewed, published, or complete (project).
 // year remains the original project year; date may describe a later manuscript milestone.
 // `notebooks` array = file names (without .ipynb) that link from research to the notebook viewer.
 // `content` is the full paper text shown in the modal.
@@ -242,7 +242,7 @@ const RESEARCH = [
     title: 'A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System',
     venue: 'Research during MSc · University of the Western Cape',
     authors: 'Phemelo Rutlokoane',
-    status: 'in-progress',
+    status: 'reviewed',
     desc: 'Undertaken alongside my MSc at the University of the Western Cape, this research examines sea surface temperatures, marine heatwave exposure, the coastal–offshore thermal contrast and wind-driven transport in the Benguela system, with a statistical forecast through December 2030. Six executed R notebooks document the methods, results, figures and interpretation.',
     tags: ['Benguela', 'Oceanography', 'NOAA OISST', 'Marine heatwaves', 'Ekman transport', 'Forecasting'],
     color: 'var(--accent3)',
