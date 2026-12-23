@@ -1,8 +1,10 @@
 # A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System
 
+Phemelo Rutlokoane · Research undertaken alongside MSc studies, University of the Western Cape.
+
 A six-part R research workflow exploring coastal and offshore thermal variability in the Benguela system (1982–October 2026), marine heatwaves, wind-driven transport and monthly statistical forecasts through December 2030.
 
-The supplied executed notebooks include analytical source code, figures, interpretations and references. The study is independent and exploratory; the final notebook evaluates historical model performance and presents forecasts with uncertainty.
+The supplied executed notebooks include analytical source code, figures, interpretations and references. These notebooks document the analytical workflow for this research; the final notebook evaluates historical model performance and presents forecasts with uncertainty.
 
 ## Run the sequence
 

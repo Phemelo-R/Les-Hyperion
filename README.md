@@ -22,7 +22,7 @@ The carbon tracker runs in the browser. It records flight and electric-motorcycl
 
 ## Benguela research workflow
 
-The Marine & Environmental notebook collection includes a six-part independent research workflow, **A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System** It documents R-based data acquisition, fixed historical climatology, marine heatwave analysis, coastal–offshore thermal trends, optional ERA5 wind stress and monthly statistical forecasts through December 2030. See [the workflow guide](notebooks/Benguela_README.md) for dependencies, analytical order and local data storage. The executed notebooks preserve the R code, figures, results and interpretation, alongside six topic-specific transparent Silvi PNG animations. The forecasts are statistical outlooks, not long-term climate projections.
+The Marine & Environmental notebook collection includes a six-part workflow for research undertaken alongside Phemelo Rutlokoane’s MSc at the University of the Western Cape, **A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System**. It documents R-based data acquisition, fixed historical climatology, marine heatwave analysis, coastal–offshore thermal trends, optional ERA5 wind stress and monthly statistical forecasts through December 2030. See [the workflow guide](notebooks/Benguela_README.md) for dependencies, analytical order and local data storage. The executed notebooks preserve the R code, figures, results and interpretation, alongside six topic-specific transparent Silvi PNG animations. The forecasts are statistical outlooks, not long-term climate projections.
 
 ## Website pages
 

@@ -19,7 +19,7 @@ const CATEGORIES = {
   },
   'Marine & Environmental': {
     color: 'var(--accent3)',
-    blurb: 'A Tale of Two Waters — a six-part Benguela research workflow, followed by independent marine notebooks.',
+    blurb: 'A Tale of Two Waters — a six-part research workflow developed alongside my MSc at the University of the Western Cape, followed by independent marine notebooks.',
     order: 3,
   },
   'Machine Learning': {
@@ -240,10 +240,10 @@ const RESEARCH = [
     year: '2026',
     scene: 'notebook-SST_timeseries',
     title: 'A Tale of Two Waters: Changing Thermal Dynamics in the Benguela Upwelling System',
-    venue: 'Independent research workflow',
+    venue: 'Research during MSc · University of the Western Cape',
     authors: 'Phemelo Rutlokoane',
-    status: 'complete',
-    desc: 'An independent research workflow examining sea surface temperatures, marine heatwave exposure, the coastal–offshore thermal contrast and wind-driven transport in the Benguela system, with a statistical forecast through December 2030. Six executed R notebooks document the methods, results, figures and interpretation.',
+    status: 'in-progress',
+    desc: 'Undertaken alongside my MSc at the University of the Western Cape, this research examines sea surface temperatures, marine heatwave exposure, the coastal–offshore thermal contrast and wind-driven transport in the Benguela system, with a statistical forecast through December 2030. Six executed R notebooks document the methods, results, figures and interpretation.',
     tags: ['Benguela', 'Oceanography', 'NOAA OISST', 'Marine heatwaves', 'Ekman transport', 'Forecasting'],
     color: 'var(--accent3)',
     notebooks: ['SST_timeseries', 'Heatwave_climatology', 'Marine_heatwave', 'Benguela_thermal_dynamics', 'Benguela_wind_forcing', 'Benguela_forecast'],
