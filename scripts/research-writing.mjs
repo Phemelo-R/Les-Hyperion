@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { sanitizeNotebookHtml } from './sanitize-notebook.mjs';
+import { sanitizeNotebookHtml, notebookHeadingText } from './sanitize-notebook.mjs';
 
 // These supplied notebooks contain written research, not executable lessons.
 // Preserve the source files and render every markdown cell and embedded figure.
@@ -53,7 +53,7 @@ export function renderWriting({ root, writing, marked, escape }) {
           return '';
         }
         const id = 'article-section-' + headings.length;
-        const label = text.replace(/<[^>]*>/g, '');
+        const label = notebookHeadingText(text);
         headings.push({ id, label });
         return `<h${level} id="${id}">${text}</h${level}>`;
       });

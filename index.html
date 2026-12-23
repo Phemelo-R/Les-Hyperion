@@ -18,7 +18,7 @@
     <link rel="icon" sizes="192x192" href="assets/brand/favicon-192.png" />
     <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
     <script src="js/theme-init.js"></script>
-    <link rel="stylesheet" href="css/site.css" />
+    <link rel="stylesheet" href="css/site.css?v=etopo1" />
     <link rel="stylesheet" href="css/silvi.css" />
     <link rel="stylesheet" href="css/revision.css" />
     <link rel="stylesheet" href="css/refinement.css" />
@@ -205,6 +205,11 @@
                 ><span id="globe-country">South Africa</span>
               </div>
             </div>
+            <div class="globe-depth" id="globe-bathymetry-legend" hidden>
+          <div class="globe-depth-heading"><span>Ocean depth (km)</span><a href="https://doi.org/10.7289/V5C8276M" target="_blank" rel="noopener noreferrer">NOAA ETOPO1 · 0.25° grid</a></div>
+          <div class="globe-depth-gradient" role="img" aria-label="Bathymetry: pale blue at sea level, progressively deeper blue, and purple at the deepest trenches."></div>
+          <div class="globe-depth-ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>11</span></div>
+        </div>
             <div class="globe-bottom">
               <p class="globe-scope-note">
                 The landscapes connected by my work in ecology, data and
@@ -672,6 +677,6 @@
     <script src="assets/vendor/topojson.min.js"></script>
     <script src="assets/vendor/world.js"></script>
     <script src="js/landscapes.js"></script>
-    <script src="js/globe.js"></script>
+    <script src="js/globe.js?v=etopo1"></script>
   </body>
 </html>

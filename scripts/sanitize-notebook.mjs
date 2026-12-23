@@ -58,3 +58,15 @@ export function sanitizeNotebookHtml(html) {
   clean(fragment);
   return serialize(fragment);
 }
+
+// Read heading labels as text nodes, never by removing HTML tags with a
+// regular expression. The HTML parser also decodes character references.
+// Callers escape this plain text at the point it is written to HTML.
+export function notebookHeadingText(html) {
+  const fragment = parseFragment(sanitizeNotebookHtml(html));
+  const readText = (node) =>
+    node.nodeName === '#text'
+      ? node.value
+      : (node.childNodes || []).map(readText).join('');
+  return readText(fragment);
+}

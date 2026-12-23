@@ -8,7 +8,7 @@ import { parse as parseHtml, serialize as serializeHtml } from 'parse5';
 import { fileURLToPath } from 'node:url';
 import { sortResearch, researchStatus } from './research-utils.mjs';
 import { renderWriting } from './research-writing.mjs';
-import { sanitizeNotebookHtml } from './sanitize-notebook.mjs';
+import { sanitizeNotebookHtml, notebookHeadingText } from './sanitize-notebook.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 // Format generated pages before saving, so rebuilding keeps the HTML readable.
@@ -246,7 +246,7 @@ function shell(
           href="${prefix}assets/brand/apple-touch-icon.png"
         />
         <script src="${prefix}js/theme-init.js"></script>
-        <link rel="stylesheet" href="${prefix}css/site.css" />
+        <link rel="stylesheet" href="${prefix}css/site.css${nav === 'index' ? '?v=etopo1' : ''}" />
         <link rel="stylesheet" href="${prefix}css/silvi.css" />
         <link rel="stylesheet" href="${prefix}css/revision.css" />
         <link rel="stylesheet" href="${prefix}css/refinement.css" />
@@ -461,6 +461,11 @@ const home = /* HTML */ `<div class="container">
             ><span id="globe-country">South Africa</span>
           </div>
         </div>
+        <div class="globe-depth" id="globe-bathymetry-legend" hidden>
+          <div class="globe-depth-heading"><span>Ocean depth (km)</span><a href="https://doi.org/10.7289/V5C8276M" target="_blank" rel="noopener noreferrer">NOAA ETOPO1 · 0.25° grid</a></div>
+          <div class="globe-depth-gradient" role="img" aria-label="Bathymetry: pale blue at sea level, progressively deeper blue, and purple at the deepest trenches."></div>
+          <div class="globe-depth-ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>11</span></div>
+        </div>
         <div class="globe-bottom">
           <p class="globe-scope-note">
             The landscapes connected by my work in ecology, data and conservation.
@@ -629,7 +634,7 @@ write(
       'assets/vendor/topojson.min.js',
       'assets/vendor/world.js',
       'js/landscapes.js',
-      'js/globe.js',
+      'js/globe.js?v=etopo1',
     ],
   }),
 );
@@ -1147,22 +1152,7 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
         let output = renderMarkdown(source).replace(
           /<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/g,
           (_, level, attributes, content) => {
-            const label = content
-              .replace(/<[^>]+>/g, '')
-              .replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, number) =>
-                String.fromCodePoint(
-                  number[0].toLowerCase() === 'x'
-                    ? parseInt(number.slice(1), 16)
-                    : Number(number),
-                ),
-              )
-              .replace(
-                /&(amp|quot|apos|lt|gt|nbsp);/g,
-                (_, entity) =>
-                  ({ amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' })[
-                    entity
-                  ],
-              );
+            const label = notebookHeadingText(content);
             const id = `section-${index}-${headingNumber++}`;
             if (Number(level) <= 2) headings.push({ id, label });
             return /* HTML */ `<h${level} id="${id}">${content}</h${level}>`;

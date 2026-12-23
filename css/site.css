@@ -1432,3 +1432,43 @@ p + p {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ETOPO1 depth legend uses the same elevation stops as the source texture. */
+.globe-depth {
+  margin: 0 0 0.9rem;
+  padding: 0.65rem 0.1rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+.globe-depth-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.globe-depth-heading a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.globe-depth-gradient {
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(to right,
+    #C6EDEC 0%, #9DDEE7 4.545%, #72D0E1 13.636%,
+    #48B5D2 22.727%, #218EB7 31.818%, #1074A6 40.909%,
+    #054780 50%, #042F66 59.091%, #22496D 72.727%, #5E24D6 100%);
+}
+.globe-depth-ticks {
+  position: relative;
+  height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.globe-depth-ticks span { position: absolute; transform: translateX(-50%); }
+.globe-depth-ticks span:nth-child(1) { left: 0; transform: none; }
+.globe-depth-ticks span:nth-child(2) { left: 18.182%; }
+.globe-depth-ticks span:nth-child(3) { left: 36.364%; }
+.globe-depth-ticks span:nth-child(4) { left: 54.545%; }
+.globe-depth-ticks span:nth-child(5) { left: 72.727%; }
+.globe-depth-ticks span:nth-child(6) { right: 0; transform: none; }
