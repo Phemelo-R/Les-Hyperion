@@ -383,7 +383,7 @@
 }
 .calendar-days [aria-pressed='true'] {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--on-accent);
 }
 .calendar-footer {
   display: flex;

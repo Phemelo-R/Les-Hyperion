@@ -210,7 +210,7 @@
   }
   body {
     background: #fff !important;
-    color: #0f2d3a !important;
+    color: #172B46 !important;
     font:
       9pt/1.35 'Inter',
       Arial,
@@ -293,7 +293,7 @@
   .cv-highlight {
     padding: 9pt 10pt;
     margin-bottom: 10pt;
-    background: #f0f0e7 !important;
+    background: #F2F6FB !important;
     break-inside: avoid;
   }
   .cv-education h3,

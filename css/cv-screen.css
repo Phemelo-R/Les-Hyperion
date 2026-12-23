@@ -9,8 +9,8 @@
     display: block;
   }
   .career-hero {
-    background: #0f2d3a;
-    color: #fbf7ef;
+    background: var(--surface);
+    color: var(--text);
     padding: clamp(2rem, 5vw, 5rem) 0 3.5rem;
   }
   .career-hero-grid {
@@ -20,7 +20,7 @@
     align-items: center;
   }
   .career-hero .eyebrow {
-    color: #c7d6c9;
+    color: var(--accent);
   }
   .career-introduction h1 {
     font-size: clamp(3.5rem, 6.3vw, 6.6rem);
@@ -29,18 +29,18 @@
     letter-spacing: -0.045em;
   }
   .career-introduction h1 em {
-    color: #d4af6b;
+    color: var(--accent);
     font-weight: 400;
   }
   .career-disciplines {
     font-size: 0.95rem;
-    color: #e0e9df;
+    color: var(--muted);
   }
   .career-profile {
     font-size: 1.02rem;
     line-height: 1.8;
     max-width: 57ch;
-    color: #cbd7d8;
+    color: var(--muted);
     margin: 1.1rem 0 1.6rem;
   }
   .career-actions {
@@ -50,21 +50,21 @@
     gap: 1.4rem;
   }
   .career-actions .button {
-    background: #d4af6b;
-    color: #0f2d3a;
-    border-color: #d4af6b;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
   .career-print {
-    color: #fbf7ef;
+    color: var(--text);
     background: transparent;
     border: 0;
-    border-bottom: 1px solid #81999c;
+    border-bottom: 1px solid var(--line);
     padding: 0.6rem 0;
     font: 500 0.85rem var(--font-b);
     cursor: pointer;
   }
   .career-location {
-    color: #a6bec2;
+    color: var(--muted);
     font-size: 0.75rem;
     margin-top: 1.2rem;
   }
@@ -81,7 +81,7 @@
     border-radius: 48% 48% 0 0;
   }
   .career-portrait figcaption {
-    border-left: 2px solid #d4af6b;
+    border-left: 2px solid var(--accent);
     margin-top: 1.2rem;
     padding-left: 1rem;
   }
@@ -90,7 +90,7 @@
     text-transform: uppercase;
     letter-spacing: 0.13em;
     font-size: 0.63rem;
-    color: #b9c8b7;
+    color: var(--muted);
   }
   .career-portrait figcaption strong {
     display: block;

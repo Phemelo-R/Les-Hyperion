@@ -739,7 +739,7 @@ const researchEntries = sortResearch(RESEARCH)
                       ${notebooks}
                     </ul>`
                   : ''
-              }${hasText ? /* HTML */ `<div class="research-full-text">${project.content}</div>` : project.doi ? '<p class="research-context">The peer-reviewed article and archived research notebooks are available via the DOI links above.</p>' : project.page ? `<p class="research-context">${escape(project.id === 'science-pseudoscience' ? 'A written evaluation of product claims and supporting evidence. No computational analysis accompanies this essay.' : project.id === 'dvm-euphausia-lucens' ? 'Read the full research article, including the original figures, using the link above.' : 'The complete monitoring protocol is available through the link above.')}</p>` : '<p class="research-context">Project overview available; full research text has not yet been added.</p>'}
+              }${project.notebooksOnly ? '' : hasText ? /* HTML */ `<div class="research-full-text">${project.content}</div>` : project.doi ? '<p class="research-context">The peer-reviewed article and archived research notebooks are available via the DOI links above.</p>' : project.page ? `<p class="research-context">${escape(project.id === 'science-pseudoscience' ? 'A written evaluation of product claims and supporting evidence. No computational analysis accompanies this essay.' : project.id === 'dvm-euphausia-lucens' ? 'Read the full research article, including the original figures, using the link above.' : 'The complete monitoring protocol is available through the link above.')}</p>` : '<p class="research-context">Project overview available; full research text has not yet been added.</p>'}
             </div>
           </div>
         </details>

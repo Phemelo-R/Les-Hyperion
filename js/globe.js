@@ -41,7 +41,7 @@
     context.save();
     context.translate(centre, centre);
     context.rotate(-0.48);
-    context.strokeStyle = dark ? '#55716a' : '#c7cfc1';
+    context.strokeStyle = dark ? '#3E5878' : '#CEDCEB';
     context.lineWidth = 0.7;
     context.beginPath();
     context.ellipse(0, 0, radius * 1.16, radius * 0.73, 0, 0, Math.PI * 2);
@@ -53,23 +53,23 @@
     context.restore();
     context.beginPath();
     path({ type: 'Sphere' });
-    context.fillStyle = '#103744';
+    context.fillStyle = '#204B79';
     context.fill();
     context.beginPath();
     path(graticule);
-    context.strokeStyle = '#49606a';
+    context.strokeStyle = '#5D7B9D';
     context.lineWidth = 0.45;
     context.stroke();
     context.beginPath();
     path(land);
-    context.fillStyle = dark ? '#7d9988' : '#a4b8a0';
+    context.fillStyle = dark ? '#8CA6C2' : '#C3D3E6';
     context.fill();
-    context.strokeStyle = '#b9c8b780';
+    context.strokeStyle = '#D4E2F080';
     context.lineWidth = 0.6;
     context.stroke();
     context.beginPath();
     path(borders);
-    context.strokeStyle = '#567469';
+    context.strokeStyle = '#6B8AAE';
     context.lineWidth = 0.5;
     context.stroke();
     const shading = context.createRadialGradient(
@@ -81,8 +81,8 @@
       radius,
     );
     shading.addColorStop(0, '#ffffff00');
-    shading.addColorStop(0.66, '#08253109');
-    shading.addColorStop(1, '#0418216b');
+    shading.addColorStop(0.66, '#071B3609');
+    shading.addColorStop(1, '#0613296B');
     context.beginPath();
     path({ type: 'Sphere' });
     context.fillStyle = shading;
@@ -91,7 +91,7 @@
       const city = {
         ...place,
         pulse: index === selectedLocation,
-        color: index === selectedLocation ? '#e8bc74' : '#f3efe1',
+        color: index === selectedLocation ? '#e8bc74' : '#F3F7FC',
       };
       if (d3.geoDistance(city.coordinates, [-longitude, -latitude]) > Math.PI / 2)
         return;
@@ -110,7 +110,7 @@
       context.arc(x, y, city.pulse ? 4 : 3, 0, Math.PI * 2);
       context.fillStyle = city.color;
       context.fill();
-      context.strokeStyle = '#0f2d3a';
+      context.strokeStyle = '#14243E';
       context.lineWidth = 1.2;
       context.stroke();
     });
@@ -123,7 +123,7 @@
         centre + Math.sin(angle) * orbit,
       );
       context.rotate(angle);
-      context.fillStyle = index === 0 ? '#c79e59' : dark ? '#a1b7a7' : '#6c897c';
+      context.fillStyle = index === 0 ? '#c79e59' : dark ? '#9CBCE0' : '#577DA8';
       context.fillRect(-3, -3, 6, 6);
       context.fillRect(-9, -1.5, 4, 3);
       context.fillRect(5, -1.5, 4, 3);

@@ -419,7 +419,7 @@
     const labels = [...months.keys()].sort(),
       text =
         getComputedStyle(document.documentElement).getPropertyValue('--text').trim() ||
-        '#0f2d3a';
+        '#172B46';
     element('charts-empty').hidden = labels.length > 0;
     const options = {
       responsive: true,
@@ -452,7 +452,7 @@
               {
                 label: 'Flight CO₂',
                 data: labels.map((month) => months.get(month).flight),
-                backgroundColor: '#5e7f6b',
+                backgroundColor: '#397DC1',
               },
             ],
           },
@@ -469,19 +469,19 @@
               {
                 label: 'Boda-boda baseline',
                 data: labels.map((month) => months.get(month).baseline),
-                backgroundColor: '#b05046',
+                backgroundColor: '#BB5364',
               },
               {
                 label: 'Charging emissions',
                 data: labels.map((month) => months.get(month).electric),
-                backgroundColor: '#d4af6b',
+                backgroundColor: '#6DC3DB',
               },
               {
                 type: 'line',
                 label: 'Avoided emissions',
                 data: labels.map((month) => months.get(month).saved),
-                borderColor: '#5e7f6b',
-                backgroundColor: '#5e7f6b',
+                borderColor: '#397DC1',
+                backgroundColor: '#397DC1',
                 tension: 0.15,
               },
             ],
@@ -512,6 +512,7 @@
       console.warn('Carbon charts:', error.message);
     }
   };
+  document.addEventListener('themechange', drawCharts);
   const refresh = () => {
     status();
     const flights = CarbonStore.entries.filter((entry) => entry.mode === 'flight'),

@@ -1,27 +1,30 @@
 @import url('../assets/fonts/fonts.css');
+/* Shared Les Hyperion colour system. Artwork and scientific figures retain their original colours. */
 :root {
   color-scheme: light;
-  --ink: #0f2d3a;
-  --sage: #5e7f6b;
-  --silver: #b9c8b7;
-  --cream: #fbf7ef;
-  --rust: #b05046;
-  --gold: #d4af6b;
-  --paper: #fbf7ef;
-  --surface: #f0f0e7;
-  --text: #0f2d3a;
-  --muted: #50646a;
-  --line: #cdd4c9;
-  --accent: #466b58;
-  --accent2: #0f6573;
-  --accent3: #9b702e;
-  --accent4: #b05046;
-  --accent5: #647884;
+  --ink: #14243E;
+  --sage: #477EAD;
+  --silver: #BED4EE;
+  --cream: #FFFFFF;
+  --rust: #AD4354;
+  --gold: #AE792D;
+  --paper: #FFFFFF;
+  --surface: #F2F6FB;
+  --text: #172B46;
+  --muted: #4E627A;
+  --line: #D5DFEB;
+  --accent: #255D9E;
+  --accent2: #086D96;
+  --accent3: #505AB0;
+  --accent4: #AD4354;
+  --accent5: #4E6F91;
+  --on-accent: #FFFFFF;
+  --focus: #377DCA;
   --bg: var(--paper);
   --bg2: var(--surface);
-  --bg3: #e4e8df;
+  --bg3: #E4EDF8;
   --text-muted: var(--muted);
-  --text-faint: #5f6f71;
+  --text-faint: #53677E;
   --border: var(--line);
   --font-b: 'Inter', Arial, sans-serif;
   --font-d: 'Playfair Display', Georgia, serif;
@@ -32,18 +35,23 @@
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --paper: #102c35;
-  --surface: #183943;
-  --text: #f4f0e7;
-  --muted: #b9c8c7;
-  --line: #36525a;
-  --accent: #b9c8b7;
-  --accent2: #90bcc1;
-  --accent3: #d4af6b;
-  --accent4: #d3958b;
-  --accent5: #a6b4cc;
-  --bg3: #234550;
-  --text-faint: #b3c2c2;
+  --paper: #0C1527;
+  --surface: #15243B;
+  --text: #EEF4FC;
+  --muted: #B6C6DC;
+  --line: #30445F;
+  --accent: #91BFFF;
+  --accent2: #81D1E8;
+  --accent3: #B4B9FF;
+  --accent4: #F1A0AA;
+  --accent5: #ADC7E8;
+  --sage: #6B9DCD;
+  --gold: #E1BC79;
+  --rust: #F1A0AA;
+  --on-accent: #0C1527;
+  --focus: #91BFFF;
+  --bg3: #20334E;
+  --text-faint: #A3B5CC;
 }
 * {
   box-sizing: border-box;
@@ -126,7 +134,7 @@ p + p {
   color: var(--ink);
 }
 :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
 [hidden] {
@@ -283,6 +291,7 @@ p + p {
 .button:hover {
   background: var(--accent);
   border-color: var(--accent);
+  color: var(--on-accent);
 }
 .text-link {
   display: inline-flex;
@@ -497,14 +506,14 @@ p + p {
   color: var(--muted);
 }
 .expertise-section {
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--surface);
+  color: var(--text);
 }
 .expertise-section .eyebrow {
-  color: var(--silver);
+  color: var(--accent);
 }
 .expertise-section .section-top > p {
-  color: #becac7;
+  color: var(--muted);
 }
 .expertise-list {
   display: grid;
@@ -515,7 +524,7 @@ p + p {
   display: grid;
   grid-template-columns: 2.2rem 1fr;
   gap: 1rem;
-  border-top: 1px solid #395059;
+  border-top: 1px solid var(--line);
   padding: 1.6rem 0;
 }
 .expertise-item .number {
@@ -529,7 +538,7 @@ p + p {
 .expertise-item p {
   font-size: 0.875rem;
   line-height: 1.8;
-  color: #bdcac7;
+  color: var(--muted);
   margin-top: 0.6rem;
   max-width: 480px;
 }
@@ -931,7 +940,7 @@ p + p {
   color: var(--text);
 }
 .lightbox::backdrop {
-  background: #081d27eb;
+  background: #081326eb;
   backdrop-filter: blur(5px);
 }
 .lightbox-header {
