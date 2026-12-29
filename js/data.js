@@ -103,10 +103,10 @@ const NOTEBOOKS = [
     featured: true,
     series: 'Spatial & Remote Sensing',
     part: 3,
-    desc: 'Landsat-based NDVI, spectral resolution and RGB composite mapping in R.',
-    date: '2026-02-10',
+    desc: 'Cape Town with Sentinel-2: STAC acquisition, reflectance, true- and false-colour mapping, NDVI, MNDWI, NDBI and spatial extraction in R.',
+    date: '2026-12-29',
     category: 'Spatial & Remote Sensing',
-    keywords: ['Landsat', 'NDVI', 'RGB'],
+    keywords: ['Sentinel-2', 'STAC', 'NDVI', 'MNDWI', 'NDBI'],
     lang: 'R',
   },
 

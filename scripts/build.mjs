@@ -374,6 +374,7 @@ function scene(kind, caption, prefix = '', extra = '') {
     'notebook-Introduction_to_Machine_Learning': 'unique-ml',
     'notebook-Introduction_to_Spatial_Mapping999': 'unique-map',
     'notebook-Vector_Data_with_sf': 'unique-vector',
+    'notebook-Satellite_imagery_R': 'unique-map',
     'notebook-SST_timeseries': 'silvi-benguela-sst',
     'notebook-Heatwave_climatology': 'silvi-benguela-climatology',
     'notebook-Marine_heatwave': 'silvi-benguela-heatwave',
