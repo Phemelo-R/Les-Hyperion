@@ -374,7 +374,7 @@ function scene(kind, caption, prefix = '', extra = '') {
     'notebook-Introduction_to_Machine_Learning': 'unique-ml',
     'notebook-Introduction_to_Spatial_Mapping999': 'unique-map',
     'notebook-Vector_Data_with_sf': 'unique-vector',
-    'notebook-Satellite_imagery_R': 'unique-map',
+    'notebook-Satellite_imagery_R': 'silvi-satellite',
     'notebook-SST_timeseries': 'silvi-benguela-sst',
     'notebook-Heatwave_climatology': 'silvi-benguela-climatology',
     'notebook-Marine_heatwave': 'silvi-benguela-heatwave',
@@ -1176,12 +1176,13 @@ for (const notebook of NOTEBOOKS.filter((notebook) => available.has(notebook.fil
           const data = item.data || {},
             value = (type) =>
               Array.isArray(data[type]) ? data[type].join('') : data[type];
-          if (data['image/png'])
+          const imageMime = ['image/png', 'image/jpeg'].find((type) => data[type]);
+          if (imageMime)
             return materialiseImages(
               /* HTML */ `<figure class="notebook-figure">
                 <img
                   loading="lazy"
-                  src="data:image/png;base64,${value('image/png')}"
+                  src="data:${imageMime};base64,${value(imageMime)}"
                   alt="Original figure output from code cell ${cellNumber}"
                 />
               </figure>`,

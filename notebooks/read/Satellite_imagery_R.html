@@ -185,7 +185,7 @@
           >
             <div class="silvi-stage">
               <img
-                src="../../assets/brand/unique-map.png"
+                src="../../assets/brand/silvi-satellite.png"
                 alt="Exploring Mapping with Satellite Imagery with Silvi"
                 width="480"
                 height="250"
@@ -197,21 +197,20 @@
             <summary>In this notebook</summary>
             <nav aria-label="Notebook contents">
               <a href="#section-0-0">Mapping with Satellite Imagery</a
-              ><a href="#section-2-1">1. Set up the R environment</a
-              ><a href="#section-4-2">2. Define the Cape Town study area</a
-              ><a href="#section-6-3"
-                >3. Search for available Sentinel-2 imagery</a
-              ><a href="#section-9-4"
-                >4. Understand the spectral bands and reflectance</a
-              ><a href="#section-11-5"
-                >5. Download, crop and harmonise the raster grid</a
-              ><a href="#section-13-6">6. Mask unsuitable observations</a
-              ><a href="#section-15-7"
-                >7. Map the true-colour and false-colour composites</a
-              ><a href="#section-18-8">8. Calculate spectral indices</a
-              ><a href="#section-25-12">9. From maps to quantitative ecology</a
-              ><a href="#section-30-13">10. Export the results for GIS</a
-              ><a href="#section-32-14">11. Extend the analysis</a>
+              ><a href="#section-0-2">Introduction</a
+              ><a href="#section-1-4">1. Packages and workspace</a
+              ><a href="#section-3-5">2. Where are we looking?</a
+              ><a href="#section-5-6"
+                >3. Discover satellite imagery using STAC</a
+              ><a href="#section-9-7">4. From digital numbers to reflectance</a
+              ><a href="#section-13-9">5. Cape Town from orbit</a
+              ><a href="#section-21-12">6. Pixel-level quality and masking</a
+              ><a href="#section-25-13"
+                >7. Spectral indices: from image to measurement</a
+              ><a href="#section-40-18"
+                >8. From spatial maps to descriptive quantitative ecology</a
+              ><a href="#section-50-23">9. Export your results</a
+              ><a href="#section-52-24">10. Extensions and further reading</a>
             </nav>
           </details>
           <div class="reader-tools">
@@ -220,7 +219,7 @@
             </button>
             <button class="print-button">Print notebook</button>
           </div>
-          <p>Original code and saved outputs.<br />33 cells</p>
+          <p>Original code and saved outputs.<br />54 cells</p>
         </aside>
         <article class="notebook-document">
           <div class="reader-intro">
@@ -228,1079 +227,2882 @@
           </div>
           <section class="markdown-cell">
             <h1 id="section-0-0">Mapping with Satellite Imagery</h1>
-            <p>
-              <strong
-                >Cape Town, South Africa — a practical introduction to
-                multispectral remote sensing in R</strong
+            <h3 id="section-0-1">
+              <em
+                >Multispectral remote sensing and ecological interpretation in
+                R</em
               >
-            </p>
-            <p>
-              Phemelo Rutlokoane · Les Hyperion · Spatial &amp; Remote Sensing,
-              Part 3
-            </p>
-            <p>
-              A satellite image is not simply a photograph. Every pixel contains
-              a measurement of reflected electromagnetic radiation, and
-              different wavelengths disclose different properties of the
-              surface. Cape Town provides an unusually instructive landscape:
-              ocean, fynbos, urban fabric, agricultural fields and steep
-              mountain slopes occur within a relatively compact region.
-            </p>
-            <p>
-              We will retrieve a real Sentinel-2 Level-2A scene, convert stored
-              digital numbers to surface reflectance, construct true- and
-              false-colour imagery, and calculate three spectral indices. The
-              final section shows how to move from maps to a descriptive
-              quantitative comparison.
-            </p>
-            <p>
-              <strong>How to use this notebook.</strong> Run the R cells in
-              sequence in Jupyter with IRkernel (or copy them into RStudio). The
-              first run requires an internet connection and may download several
-              hundred MB of cropped imagery; subsequent runs reuse local
-              GeoTIFFs. The saved example maps and numerical values below were
-              calculated from the same public Sentinel-2 scene using GDAL and
-              NumPy. The corresponding R implementation is supplied for
-              reproduction; its cells were not executed in the authoring
-              environment. These are real satellite observations, not simulated
-              data. Figure rendering may differ slightly when you run the R
-              cells. The
-              <a
-                href="https://github.com/Phemelo-R/Les-Hyperion/blob/main/notebooks/Satellite_imagery_Python_verification.ipynb"
-                >Python/GDAL verification notebook</a
-              >
-              contains the data processing and plotting code used for the saved
-              examples.
-            </p>
-          </section>
-          <section class="markdown-cell">
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                <em
+                  >“When we try to pick out anything by itself, we find it
+                  hitched to everything else in the universe.”</em
+                ><br />— John Muir,
+                <em>My First Summer in the Sierra</em> (1911)
+              </p>
+            </blockquote>
+            <hr />
             <p>
               <img
-                src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-01.jpg"
-                alt="True-colour Sentinel-2 image of Cape Town showing Table Mountain, Robben Island, False Bay and Cape Point, with South Africa locator, north arrow and 10 km scale."
+                src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-01.png"
+                alt="Silvi exploring the electromagnetic spectrum with a satellite, spectral filters and an illustrated Table Mountain."
               />
+            </p>
+            <h2 id="section-0-2">Introduction</h2>
+            <p>
+              A satellite image is not just a photograph. Each pixel represents
+              a measurement of electromagnetic radiation within a defined
+              spectral interval. The landscapes we recognise from a conventional
+              colour image are therefore only one expression of a much richer
+              set of observations: radiation from wavelengths invisible to the
+              human eye can reveal contrasts in vegetation, water and exposed
+              surfaces.
+            </p>
+            <p>
+              Cape Town provides an unusually instructive setting for
+              understanding these relationships. Table Mountain and the Cape
+              Peninsula are surrounded by an intricate urban fabric,
+              agricultural landscapes, reservoirs, coastal waters and small
+              remnants of indigenous vegetation. Rather than treating these
+              environments as visually distinct categories, we can ask what
+              their spectral measurements tell us — and, equally important, what
+              they do not tell us.
+            </p>
+            <p>
+              In this section, we retrieve a real Sentinel-2 Level-2A scene,
+              explore the imagery, harmonise its spectral bands, calculate
+              several indices and translate spatial patterns into a quantitative
+              ecological comparison.
+            </p>
+            <h3 id="section-0-3">What you will learn</h3>
+            <ul>
+              <li>
+                Discover and retrieve satellite imagery from a SpatioTemporal
+                Asset Catalog (STAC).
+              </li>
+              <li>
+                Understand image resolution, spectral bands, surface reflectance
+                and quality flags.
+              </li>
+              <li>
+                Construct true-colour, near-infrared and short-wave infrared
+                composites.
+              </li>
+              <li>Calculate, map and interpret NDVI, MNDWI and NDBI.</li>
+              <li>
+                Extract raster measurements around locations, compare their
+                distributions and spectral profiles, and export georeferenced
+                results.
+              </li>
+            </ul>
+            <p>
+              <strong>Running the notebook.</strong> Use the R kernel in Jupyter
+              or run the cells in order in RStudio. The first run requires
+              internet access; cropped rasters are cached under
+              <code>cape_town_satellite/data</code>. Figure outputs below are
+              from the saved Sentinel-2 run on 30 March 2024. Interpretations
+              refer to that acquisition, not necessarily to scenes you
+              substitute. Every scientific figure is generated by the R cells.
+              The Silvi illustration is decorative, not an analytical output.
             </p>
             <p>
               <em
-                >Figure 1. A north-up, projected view of the Cape Town study
-                extent. The rectangle is an analytical extent, not the municipal
-                boundary. Source: Copernicus Sentinel-2B (30 March 2024),
-                distributed by the Microsoft Planetary Computer; locator
-                boundaries from Natural Earth.</em
+                >GitHub edition: large saved plot previews are encoded as
+                high-quality JPEGs at their original dimensions to reduce
+                download size. R code, analysis values and figure content are
+                unchanged. Running the plotting cells regenerates the figures
+                directly.</em
               >
             </p>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-2-1">1. Set up the R environment</h2>
+            <hr />
+            <h2 id="section-1-4">1. Packages and workspace</h2>
             <p>
-              The main packages are <strong>terra</strong> for raster
-              operations, <strong>sf</strong> for vector geometry, and
-              <strong>tidyterra</strong> for drawing spatial data with ggplot2.
-              The Microsoft Planetary Computer provides a public SpatioTemporal
-              Asset Catalog (STAC). An item in that catalogue describes a
-              satellite observation and links directly to the individual
-              spectral bands as cloud-optimised GeoTIFFs (COGs).
+              We use <strong>terra</strong> for raster analysis,
+              <strong>sf</strong> for vector geometry,
+              <strong>tidyterra</strong> to bring spatial rasters into ggplot2,
+              and <strong>httr2</strong> to access the Microsoft Planetary
+              Computer's public Sentinel-2 catalogue. The remaining packages
+              support cartography, data wrangling, and interpretation.
             </p>
             <p>
-              Install the listed packages once. If using Jupyter, install
-              IRkernel in your R environment and register it with
-              <code>IRkernel::installspec()</code>. You do not need an Earth
-              Engine account, API key or a paid imagery service.
+              For Jupyter, install IRkernel separately if needed and run
+              <code>IRkernel::installspec()</code> once. Uncomment the
+              installation command below only if the required packages are
+              missing.
             </p>
           </section>
-          <section class="code-cell" id="cell-3">
+          <section class="code-cell" id="cell-2">
             <div class="code-toolbar">
-              <span>R · Cell 1</span
+              <span>R · Cell 1 · In [1]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code># Run once if packages are not already installed:
+            <pre class="source-code"><code># Install once, if necessary:
 # install.packages(c("terra", "sf", "tidyterra", "ggplot2", "ggspatial",
-#                    "patchwork", "dplyr", "httr2", "jsonlite", "xml2",
-#                    "rnaturalearth", "rnaturalearthdata", "scales", "ggrepel"))
+#                    "patchwork", "dplyr", "tidyr", "httr2", "xml2",
+#                    "scales", "ggrepel", "IRkernel"))
 
-library(terra)
-library(sf)
-library(tidyterra)
-library(ggplot2)
-library(ggspatial)
-library(patchwork)
-library(dplyr)
-library(httr2)
-library(jsonlite)
-library(xml2)
-library(rnaturalearth)
-library(scales)
-library(ggrepel)
+# Load packages without printing startup messages.
+suppressPackageStartupMessages({
+    # Read, process and export raster data.
+    library(terra)
+    # Work with vector features and coordinate systems.
+    library(sf)
+    # Draw terra rasters in ggplot2.
+    library(tidyterra)
+    # Build plots and maps.
+    library(ggplot2)
+    # Add map scales and north arrows.
+    library(ggspatial)
+    # Combine plots into one figure.
+    library(patchwork)
+    # Filter and summarise tables.
+    library(dplyr)
+    # Reshape data for plotting.
+    library(tidyr)
+    # Send HTTP requests to the satellite catalogue.
+    library(httr2)
+    # Read Sentinel-2 XML metadata.
+    library(xml2)
+    # Format labels and rescale colours.
+    library(scales)
+    # Keep overlapping labels apart.
+    library(ggrepel)
+    })
 
-options(repr.plot.width = 11, repr.plot.height = 10)
-Sys.setenv(GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR")</code></pre>
+# Set default notebook figure size and resolution.
+options(repr.plot.width = 13, repr.plot.height = 9,
+        repr.plot.res = 140)
+
+# Limit terra memory use and hide progress bars.
+terraOptions(memfrac = 0.45, progress = 0)
+# Set GDAL remote-read behaviour and retry limits.
+Sys.setenv(GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR",
+           GDAL_HTTP_TIMEOUT = "90",
+           GDAL_HTTP_MAX_RETRY = "2")
+
+# Name the local project folder.
+workspace &lt;- "cape_town_satellite"
+# Store downloaded data and cached rasters.
+data_directory &lt;- file.path(workspace, "data")
+# Store exported analysis products.
+output_directory &lt;- file.path(workspace, "outputs")
+
+# Create both folders if they do not exist.
+dir.create(data_directory, recursive = TRUE, showWarnings = FALSE)
+dir.create(output_directory, recursive = TRUE, showWarnings = FALSE)</code></pre>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-4-2">2. Define the Cape Town study area</h2>
+            <hr />
+            <h2 id="section-3-5">2. Where are we looking?</h2>
             <p>
-              Longitude and latitude are useful for searching satellite
-              catalogues, but deriving distances or areas in degrees is
-              misleading. Here the analysis is performed in WGS 84 / UTM zone
-              34S (EPSG:32734), whose coordinate units are metres. The study
-              extent spans 52 km east–west by 75 km north–south, including the
-              Cape Peninsula, Table Bay, the Cape Flats and part of False Bay.
+              The <strong>area of interest (AOI)</strong> in this example
+              includes the Cape Peninsula, Table Bay, Robben Island, much of the
+              metropolitan area and part of False Bay. We deliberately use a
+              rectangular study extent, not the formal City of Cape Town
+              municipal boundary. This is a computational choice: it allows us
+              to extract the satellite bands onto the same rectangular grid and
+              compare different parts of the landscape.
             </p>
             <p>
-              The rectangle has deliberately been aligned to the 20 m Sentinel-2
-              pixel grid. This permits 10 m bands to be aggregated onto the
-              native 20 m grid without introducing a half-pixel shift.
+              The AOI measures 52 × 75 km in WGS 84 / UTM zone 34S (EPSG:32734).
+              Unlike longitude and latitude, this coordinate reference system
+              expresses locations in metres, so buffering and measuring
+              dimensions are straightforward. Its edges are aligned with the 20
+              m Sentinel-2 grid.
             </p>
           </section>
-          <section class="code-cell" id="cell-5">
+          <section class="code-cell" id="cell-4">
             <div class="code-toolbar">
-              <span>R · Cell 2</span
+              <span>R · Cell 2 · In [2]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>study_crs &lt;- 32734
+            <pre class="source-code"><code># Use UTM zone 34S; coordinates are in metres.
+study_crs &lt;- 32734
 
+# Set west, east, south and north bounds in metres.
 aoi_extent &lt;- ext(245000, 297000, 6193000, 6268000)
-aoi &lt;- st_as_sfc(st_bbox(c(
-  xmin = xmin(aoi_extent), ymin = ymin(aoi_extent),
-  xmax = xmax(aoi_extent), ymax = ymax(aoi_extent)
-), crs = st_crs(study_crs)))
 
+# Turn the rectangular extent into an sf polygon.
+aoi &lt;- st_as_sf(st_as_sfc(st_bbox(
+  c(xmin = xmin(aoi_extent), ymin = ymin(aoi_extent),
+    xmax = xmax(aoi_extent), ymax = ymax(aoi_extent)),
+  crs = st_crs(study_crs)
+)))
+
+# Convert the AOI to geographic longitude and latitude.
 aoi_wgs84 &lt;- st_transform(aoi, 4326)
+# Get the bounding box required by STAC.
 search_bbox &lt;- st_bbox(aoi_wgs84)
 
+# List recognisable Cape Town landmarks and coordinates.
 places &lt;- data.frame(
-  place = c("Robben Island", "Cape Town", "Table Mountain",
+  place = c("Robben Island", "Cape Town CBD", "Table Mountain",
             "Hout Bay", "Muizenberg", "Khayelitsha", "Cape Point"),
   longitude = c(18.370, 18.424, 18.410, 18.350, 18.470, 18.670, 18.496),
   latitude = c(-33.800, -33.925, -33.960, -34.047, -34.110, -34.040, -34.356)
 )
 
-places_sf &lt;- st_transform(
-  st_as_sf(places, coords = c("longitude", "latitude"), crs = 4326),
-  study_crs
-)
+# Convert coordinates to point features.
+places_sf &lt;- st_as_sf(places, coords = c("longitude", "latitude"), crs = 4326) |&gt;
+  # Reproject points onto the raster grid CRS.
+  st_transform(study_crs)
 
+# Extract projected coordinates for text labels.
 place_xy &lt;- cbind(st_drop_geometry(places_sf), st_coordinates(places_sf))
 
-southern_africa &lt;- ne_countries(scale = 50, returnclass = "sf")
+# Natural Earth provides the actual geographic boundaries used in the inset.
+# Choose a local path for country boundaries.
+country_file &lt;- file.path(data_directory, "natural_earth_50m_countries.geojson")
+# Download the boundaries only if not cached.
+if (!file.exists(country_file)) {
+  download.file(
+    paste0("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/",
+           "master/geojson/ne_50m_admin_0_countries.geojson"),
+    country_file, mode = "wb", quiet = TRUE
+  )
+}
+# Read the vector boundaries.
+country_boundaries &lt;- st_read(country_file, quiet = TRUE)
 
-locator &lt;- ggplot() +
-  geom_sf(data = southern_africa, fill = "#E4E4D9",
-          colour = "#738486", linewidth = 0.25) +
-  geom_sf(data = subset(southern_africa, admin == "South Africa"),
-          fill = "#A3B6A0", colour = "#526F73", linewidth = 0.35) +
-  geom_sf(data = st_as_sf(aoi_wgs84), fill = "#D26742", colour = "#D26742") +
+# Subset countries for the locator inset.
+southern_africa &lt;- country_boundaries |&gt;
+  filter(ADMIN %in% c("South Africa", "Namibia", "Botswana",
+                      "Zimbabwe", "Mozambique", "Lesotho", "eSwatini",
+                      "Angola", "Zambia"))
+# Isolate South Africa for highlighting.
+south_africa &lt;- filter(country_boundaries, ADMIN == "South Africa")
+
+# Colour palettes
+ink &lt;- "#132B49"
+muted_ink &lt;- "#50627B"
+paper &lt;- "#FFFFFF"
+water_colour &lt;- "#9EBBD7"
+land_colour &lt;- "#CCCCCC"
+no_data_colour &lt;- "#E7E4EE"
+accent &lt;- "#E45335"
+
+# Build a regional locator map.
+locator_map &lt;- ggplot() +
+  # Draw neighbouring countries in grey.
+  geom_sf(data = southern_africa, fill = land_colour,
+          colour = "#FFFFFF", linewidth = 0.45) +
+  # Highlight South Africa in gold.
+  geom_sf(data = south_africa, fill = "#E5B34F",
+          colour = "#9F6E18", linewidth = 0.4) +
+  # Show the actual study-area rectangle.
+  geom_sf(data = aoi_wgs84, fill = "#ED4F62",
+          colour = "#8B1238", linewidth = 0.7) +
+  # Mark Cape Town.
   annotate("point", x = 18.424, y = -33.925,
-           colour = "#D26742", size = 3) +
-  annotate("text", x = 23.5, y = -34.5, label = "Cape Town",
-           colour = "#153C43", size = 3) +
+           shape = 21, fill = "#F14966", colour = "white", size = 4.5,
+           stroke = 0.9) +
+  # Connect the location to its label.
+  annotate("segment", x = 18.8, y = -33.7, xend = 21, yend = -32.9,
+           colour = ink, linewidth = 0.45) +
+  # Label Cape Town.
+  annotate("text", x = 21.2, y = -32.9, label = "Cape Town",
+           colour = ink, size = 3.7, fontface = "bold", hjust = 0) +
+  # Label South Africa.
+  annotate("text", x = 25, y = -28.5, label = "SOUTH AFRICA",
+           colour = "#795010", size = 3.2, fontface = "bold") +
+  # Set the inset map extent.
   coord_sf(xlim = c(14, 34), ylim = c(-35.8, -21.5), expand = FALSE) +
   labs(title = "Southern Africa") +
-  theme_void() +
-  theme(panel.background = element_rect(fill = "#9EBBD7", colour = NA),
-        plot.title = element_text(face = "bold", colour = "#153C43"))
-locator</code></pre>
+  # Remove axes and grid lines from the inset.
+  theme_void(base_size = 12) +
+  # Set the water colour, border and typography.
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.border = element_rect(fill = NA, colour = ink, linewidth = 0.6),
+        plot.title = element_text(colour = ink, face = "bold", size = 11),
+        plot.background = element_rect(fill = paper, colour = NA))
+
+# Report AOI dimensions and area in kilometres.
+data.frame(
+  projection = "WGS 84 / UTM zone 34S",
+  area_km2 = as.numeric(st_area(aoi)) / 1e6,
+  width_km = (xmax(aoi_extent) - xmin(aoi_extent)) / 1000,
+  height_km = (ymax(aoi_extent) - ymin(aoi_extent)) / 1000
+)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">projection</th>
+                        <th scope="col">area_km2</th>
+                        <th scope="col">width_km</th>
+                        <th scope="col">height_km</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>WGS 84 / UTM zone 34S</td>
+                        <td>3900</td>
+                        <td>52</td>
+                        <td>75</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-6-3">3. Search for available Sentinel-2 imagery</h2>
+            <hr />
+            <h2 id="section-5-6">3. Discover satellite imagery using STAC</h2>
             <p>
-              Sentinel-2 carries the Multispectral Instrument (MSI), which
-              measures the visible, near-infrared and short-wave infrared
-              portions of the electromagnetic spectrum. Level-2A provides
-              atmospherically corrected bottom-of-atmosphere reflectance. For
-              this exercise we search the STAC catalogue for scenes from January
-              to March 2024 that intersect the study extent and have less than
-              8% cloud cover.
+              <strong>Sentinel-2</strong> is a multispectral satellite mission
+              under the European Union's Copernicus programme. Its Multispectral
+              Instrument (MSI) observes the Earth's surface in discrete
+              wavelength bands at spatial resolutions of 10, 20 and 60 metres.
+              We use <strong>Level-2A</strong> imagery, which provides
+              atmospherically corrected bottom-of-atmosphere reflectance.
             </p>
             <p>
-              The catalogue's cloud percentage describes the entire tile, not
-              necessarily our study area. A cloud filter is a first screening
-              step; per-pixel quality control comes later. The fixed example
-              uses scene
-              <strong
-                >S2B_MSIL2A_20240330T081609_R121_T34HBH_20240330T121255</strong
-              >, which covers the rectangle in UTM 34S. Pinning the ID makes
-              this tutorial reproducible.
+              The Microsoft Planetary Computer provides a STAC API. A catalogue
+              item describes one observation and links to the individual bands
+              as cloud-optimised GeoTIFFs (COGs). We search for imagery from
+              January to March 2024 using our area of interest and a tile-wide
+              cloud-cover filter.
+            </p>
+            <p>
+              A tile's estimated cloud percentage does not mean that our AOI has
+              the same cloud cover. The pixel-level scene classification layer
+              provides more local information, which we will inspect later.
+            </p>
+            <p>
+              The example previews up to 100 returned items, rather than
+              paginating through every matching acquisition. We subsequently
+              select and retrieve one pinned scene directly.
             </p>
           </section>
-          <section class="code-cell" id="cell-7">
+          <section class="code-cell" id="cell-6">
             <div class="code-toolbar">
-              <span>R · Cell 3</span
+              <span>R · Cell 3 · In [3]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>stac_url &lt;- "https://planetarycomputer.microsoft.com/api/stac/v1"
+            <pre class="source-code"><code># Set the public STAC API endpoint.
+stac_url &lt;- "https://planetarycomputer.microsoft.com/api/stac/v1"
 
+# Start a catalogue search request.
 search_response &lt;- request(paste0(stac_url, "/search")) |&gt;
   req_url_query(
+    # Search atmospherically corrected Sentinel-2 imagery.
     collections = "sentinel-2-l2a",
+    # Pass the AOI bounds as comma-separated coordinates.
     bbox = paste(unname(search_bbox), collapse = ","),
+    # Restrict the search to this date range.
     datetime = "2024-01-01/2024-03-31",
+    # Retain scenes with less than 8% tile cloud cover.
     query = '{"eo:cloud_cover":{"lt":8}}',
+    # Return up to 100 items on this response page.
     limit = 100
   ) |&gt;
+  # Allow up to 60 seconds for a response.
+  req_timeout(60) |&gt;
+  # Retry transient request failures.
+  req_retry(max_tries = 3) |&gt;
+  # Send the request.
   req_perform()
 
+# Read the JSON response as a list.
 scene_candidates &lt;- resp_body_json(search_response, simplifyVector = FALSE)
 
+# Make one table row per returned scene.
 scene_table &lt;- bind_rows(lapply(scene_candidates$features, function(scene) {
   data.frame(
+    # Keep the unique item ID.
     id = scene$id,
+    # Extract the acquisition date.
     date = substr(scene$properties$datetime, 1, 10),
+    # Record the Sentinel-2 tile code.
     tile = scene$properties[["s2:mgrs_tile"]],
+    # Record tile-wide cloud cover.
     cloud_percent = scene$properties[["eo:cloud_cover"]]
   )
 })) |&gt;
+  # Sort returned scenes from lowest cloud cover.
   arrange(cloud_percent)
 
-head(scene_table, 12)</code></pre>
+# Preview the ten least cloudy returned items.
+head(scene_table, 10)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 10 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">id</th>
+                        <th scope="col">date</th>
+                        <th scope="col">tile</th>
+                        <th scope="col">cloud_percent</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td>
+                          S2A_MSIL2A_20240108T083331_R021_T33HYB_20240108T134822
+                        </td>
+                        <td>2024-01-08</td>
+                        <td>33HYB</td>
+                        <td>0.000052</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">2</th>
+                        <td>
+                          S2A_MSIL2A_20240227T082911_R021_T33HYB_20240227T140904
+                        </td>
+                        <td>2024-02-27</td>
+                        <td>33HYB</td>
+                        <td>0.000189</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">3</th>
+                        <td>
+                          S2A_MSIL2A_20240227T082911_R021_T34HBG_20240227T141314
+                        </td>
+                        <td>2024-02-27</td>
+                        <td>34HBG</td>
+                        <td>0.000421</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">4</th>
+                        <td>
+                          S2A_MSIL2A_20240115T082301_R121_T33HYB_20240115T133925
+                        </td>
+                        <td>2024-01-15</td>
+                        <td>33HYB</td>
+                        <td>0.000513</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5</th>
+                        <td>
+                          S2B_MSIL2A_20240330T081609_R121_T33HYC_20240330T121238
+                        </td>
+                        <td>2024-03-30</td>
+                        <td>33HYC</td>
+                        <td>0.000678</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">6</th>
+                        <td>
+                          S2B_MSIL2A_20240103T083249_R021_T34HBG_20240103T141815
+                        </td>
+                        <td>2024-01-03</td>
+                        <td>34HBG</td>
+                        <td>0.001040</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">7</th>
+                        <td>
+                          S2A_MSIL2A_20240108T083331_R021_T34HBG_20240108T134352
+                        </td>
+                        <td>2024-01-08</td>
+                        <td>34HBG</td>
+                        <td>0.001162</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">8</th>
+                        <td>
+                          S2A_MSIL2A_20240118T083251_R021_T34HBG_20240118T131951
+                        </td>
+                        <td>2024-01-18</td>
+                        <td>34HBG</td>
+                        <td>0.001488</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">9</th>
+                        <td>
+                          S2A_MSIL2A_20240125T082221_R121_T34HBG_20240125T131017
+                        </td>
+                        <td>2024-01-25</td>
+                        <td>34HBG</td>
+                        <td>0.002787</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">10</th>
+                        <td>
+                          S2B_MSIL2A_20240103T083249_R021_T33HYB_20240103T141825
+                        </td>
+                        <td>2024-01-03</td>
+                        <td>33HYB</td>
+                        <td>0.002829</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Many results may only overlap a small portion of our AOI. To make
+              this reproducible, we pin one scene that covers the rectangular
+              study extent:
+              <strong>Sentinel-2B, 30 March 2024, tile 34HBH</strong>. The
+              detailed product metadata and asset grid are retrieved directly
+              from the catalogue.
+            </p>
+            <p>
+              For another date, change the scene ID after confirming that the
+              tile covers the full extent and uses the expected projection and
+              band metadata. If it does not, use a suitable overlapping tile or
+              construct a mosaic first.
+            </p>
           </section>
           <section class="code-cell" id="cell-8">
             <div class="code-toolbar">
-              <span>R · Cell 4</span
+              <span>R · Cell 4 · In [4]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code># Fixed scene ID: change it only after checking that a new tile covers the AOI.
+            <pre class="source-code"><code># Pin the exact scene for repeatable results.
 scene_id &lt;- "S2B_MSIL2A_20240330T081609_R121_T34HBH_20240330T121255"
 
-scene &lt;- request(paste0(
-  stac_url, "/collections/sentinel-2-l2a/items/", scene_id
-)) |&gt;
+# Request metadata for this single item.
+scene &lt;- request(paste0(stac_url, "/collections/sentinel-2-l2a/items/", scene_id)) |&gt;
+  req_timeout(60) |&gt;
+  req_retry(max_tries = 3) |&gt;
   req_perform() |&gt;
+  # Parse the item JSON.
   resp_body_json(simplifyVector = FALSE)
 
+# Stop if the scene projection differs from the AOI.
 stopifnot(as.integer(scene$properties[["proj:epsg"]]) == study_crs)
+
+# Convert the acquisition timestamp to a date.
+scene_date &lt;- as.Date(substr(scene$properties$datetime, 1, 10))
+# Format the date for figure labels.
+scene_label &lt;- format(scene_date, "%d %B %Y")
+
+# Display the selected scene metadata.
 data.frame(
   satellite = scene$properties$platform,
-  datetime = scene$properties$datetime,
+  date = scene_date,
   tile = scene$properties[["s2:mgrs_tile"]],
-  cloud_percent = scene$properties[["eo:cloud_cover"]],
+  tile_cloud_percent = scene$properties[["eo:cloud_cover"]],
   processing_baseline = scene$properties[["s2:processing_baseline"]]
 )
 
-# Sign each temporary asset URL at run time; no token is saved in the notebook.
+# The service issues short-lived signed asset URLs. This helper is reused
+# whenever a band is requested. No signed URLs or credentials are hard-coded.
+# Return a temporary signed URL for a named asset.
 sign_asset &lt;- function(asset_name) {
   request("https://planetarycomputer.microsoft.com/api/sas/v1/sign") |&gt;
+    # Pass the original asset URL to the signing service.
     req_url_query(href = scene$assets[[asset_name]]$href) |&gt;
+    req_timeout(60) |&gt;
+    req_retry(max_tries = 3) |&gt;
     req_perform() |&gt;
+    # Parse the item JSON.
     resp_body_json() |&gt;
+    # Extract the signed link from the response.
     getElement("href")
 }</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">satellite</th>
+                        <th scope="col">date</th>
+                        <th scope="col">tile</th>
+                        <th scope="col">tile_cloud_percent</th>
+                        <th scope="col">processing_baseline</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;date&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Sentinel-2B</td>
+                        <td>2024-03-30</td>
+                        <td>34HBH</td>
+                        <td>0.003928</td>
+                        <td>05.10</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-9-4">
-              4. Understand the spectral bands and reflectance
-            </h2>
+            <hr />
+            <h2 id="section-9-7">4. From digital numbers to reflectance</h2>
+            <p>
+              Each band responds to a specific range of wavelengths. Five
+              spectral bands provide sufficient information for the present
+              exercise, while the scene classification layer (SCL) identifies
+              pixel-level observation conditions.
+            </p>
             <table>
               <thead>
                 <tr>
                   <th align="left">Asset</th>
                   <th align="left">Spectral region</th>
-                  <th align="right">Native pixel size</th>
-                  <th align="left">Purpose</th>
+                  <th align="right">Approx. centre</th>
+                  <th align="right">Native resolution</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td align="left">B02</td>
-                  <td align="left">Blue (490 nm)</td>
+                  <td align="left">Blue</td>
+                  <td align="right">490 nm</td>
                   <td align="right">10 m</td>
-                  <td align="left">True-colour blue</td>
                 </tr>
                 <tr>
                   <td align="left">B03</td>
-                  <td align="left">Green (560 nm)</td>
+                  <td align="left">Green</td>
+                  <td align="right">560 nm</td>
                   <td align="right">10 m</td>
-                  <td align="left">True colour; water detection</td>
                 </tr>
                 <tr>
                   <td align="left">B04</td>
-                  <td align="left">Red (665 nm)</td>
+                  <td align="left">Red</td>
+                  <td align="right">665 nm</td>
                   <td align="right">10 m</td>
-                  <td align="left">Chlorophyll absorption; NDVI</td>
                 </tr>
                 <tr>
                   <td align="left">B08</td>
-                  <td align="left">Near infrared (842 nm)</td>
+                  <td align="left">Near infrared (NIR)</td>
+                  <td align="right">842 nm</td>
                   <td align="right">10 m</td>
-                  <td align="left">Vegetation structure; NDVI; NDBI</td>
                 </tr>
                 <tr>
                   <td align="left">B11</td>
-                  <td align="left">Short-wave infrared (1,610 nm)</td>
+                  <td align="left">Short-wave infrared (SWIR)</td>
+                  <td align="right">1,610 nm</td>
                   <td align="right">20 m</td>
-                  <td align="left">Water absorption; MNDWI and NDBI</td>
                 </tr>
                 <tr>
                   <td align="left">SCL</td>
                   <td align="left">Scene classification</td>
+                  <td align="right">—</td>
                   <td align="right">20 m</td>
-                  <td align="left">Pixel quality and masking</td>
                 </tr>
               </tbody>
             </table>
             <p>
-              The COG assets contain stored digital numbers (DN), not
-              ready-to-use reflectance. For this processing baseline, the
-              original product metadata specifies a quantification value of
-              10,000 and an additive offset of −1,000 for every spectral band:
+              Sentinel-2's spectral COGs store digital numbers (DN). For this
+              pinned product, reflectance is derived using the official BOA
+              quantification factor and additive offset in the product XML:
             </p>
             <p>
               $$\rho = \frac{DN +
               \mathrm{BOA\_ADD\_OFFSET}}{\mathrm{BOA\_QUANTIFICATION\_VALUE}}$$
             </p>
             <p>
-              A simple division by 10,000 would omit the offset and alter the
-              ratios. We query the product XML to verify the values rather than
-              assuming every collection uses the same convention. A DN of zero
-              is no data and must not be converted to a physical reflectance
-              value. Negative corrected reflectance can occur over dark surfaces
-              such as open water; keep it in the reflectance stack, but exclude
-              negative inputs when computing normalised ratios in this exercise.
+              The metadata indicates a quantification value of 10,000 and an
+              offset of −1,000 for the selected processing baseline. DN = 0 is
+              reserved for no data, so it should be masked before applying the
+              equation. The offset matters: unlike a common multiplicative scale
+              factor, an additive constant does <strong>not</strong> cancel from
+              a normalised difference. Omitting it changes the physical
+              interpretation and numerical value of the indices.
+            </p>
+            <p>
+              Negative corrected reflectance may occur over dark targets such as
+              the ocean. It is retained in the unmodified reflectance layers,
+              and we later specify a conservative rule for calculating
+              normalised spectral ratios.
             </p>
           </section>
           <section class="code-cell" id="cell-10">
             <div class="code-toolbar">
-              <span>R · Cell 5</span
+              <span>R · Cell 5 · In [5]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>metadata_response &lt;- request(sign_asset("product-metadata")) |&gt; req_perform()
+            <pre class="source-code"><code># Download the signed product metadata XML.
+metadata_response &lt;- request(sign_asset("product-metadata")) |&gt;
+  req_timeout(60) |&gt;
+  req_perform()
+
+# Parse the XML response.
 product_metadata &lt;- read_xml(resp_body_raw(metadata_response))
 
+# Extract the BOA reflectance scale factor.
 quantification &lt;- as.numeric(xml_text(xml_find_first(
   product_metadata, ".//*[local-name()='BOA_QUANTIFICATION_VALUE']"
 )))
 
+# Extract additive offsets for all spectral bands.
 offset_values &lt;- as.numeric(xml_text(xml_find_all(
   product_metadata, ".//*[local-name()='BOA_ADD_OFFSET']"
 )))
 
-# All bands in the pinned scene share an offset. Stop for other conventions.
+# The selected scene has one shared offset; stop rather than silently using
+# an incorrect value if a different product has band-specific offsets.
+# Check the scale and confirm a shared finite offset.
 stopifnot(is.finite(quantification), quantification &gt; 0,
           length(offset_values) &gt; 0, all(is.finite(offset_values)),
           length(unique(offset_values)) == 1)
 
+# Keep the unique offset for this product.
 reflectance_offset &lt;- unique(offset_values)
+
+# Print the calibration factors.
 data.frame(quantification, reflectance_offset)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 2
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">quantification</th>
+                        <th scope="col">reflectance_offset</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>10000</td>
+                        <td>-1000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-11-5">
-              5. Download, crop and harmonise the raster grid
-            </h2>
+            <h3 id="section-11-8">4.1. Crop and harmonise the spatial grid</h3>
             <p>
-              Downloading an entire Sentinel-2 granule is unnecessary. A COG
-              allows GDAL (through terra) to request only the blocks
-              intersecting the area of interest. The visible and NIR bands are
-              cropped at their native 10 m resolution and aggregated with the
-              arithmetic mean of each 2 × 2 block to 20 m; B11 and SCL already
-              have 20 m pixels. If any of the four source pixels is missing, the
-              aggregated cell is missing.
+              Because the imagery is distributed as COGs, GDAL (via terra) can
+              read the blocks intersecting our AOI. We do not need to download
+              and retain every pixel in the entire granule.
             </p>
             <p>
-              The result is one 20 m grid covering 2,600 columns × 3,750 rows,
-              or 9,750,000 cells. The aggregation is not an increase in spatial
-              detail. A finer output grid would not create additional SWIR
-              information.
+              B02, B03, B04 and B08 are originally sampled at 10 m. B11 and SCL
+              are at 20 m. To compare the bands cell by cell, we aggregate the
+              10 m bands using the arithmetic mean of each 2 × 2 block. Any
+              missing input makes the corresponding aggregate missing. SCL is a
+              categorical quality layer, not reflectance; it is neither averaged
+              nor interpolated.
+            </p>
+            <p>
+              The resulting grid retains 20 m pixel dimensions and aligned cell
+              centres. A finer grid cannot invent genuine spatial information
+              from the SWIR band.
             </p>
           </section>
           <section class="code-cell" id="cell-12">
             <div class="code-toolbar">
-              <span>R · Cell 6</span
+              <span>R · Cell 6 · In [6]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>band_names &lt;- c("B02", "B03", "B04", "B08", "B11", "SCL")
+            <pre class="source-code"><code># List the five spectral bands and quality layer.
+band_names &lt;- c("B02", "B03", "B04", "B08", "B11", "SCL")
 
+# Encode the AOI bounds in the cache folder name.
 extent_tag &lt;- paste(
   xmin(aoi_extent), xmax(aoi_extent),
   ymin(aoi_extent), ymax(aoi_extent), sep = "_"
 )
 
-cache_directory &lt;- file.path(
-  "data", "sentinel2_cape_town", scene_id, extent_tag
-)
+# Separate cached data by scene and study extent.
+cache_directory &lt;- file.path(data_directory, scene_id, extent_tag)
+# Create the scene-specific cache.
 dir.create(cache_directory, recursive = TRUE, showWarnings = FALSE)
 
-band_files &lt;- file.path(cache_directory, paste0(band_names, "_20m.tif"))
-names(band_files) &lt;- band_names
+# Define one output GeoTIFF path per band.
+band_files &lt;- setNames(file.path(cache_directory,
+                               paste0(band_names, "_20m.tif")),
+                       band_names)
 
+# Process each asset in turn.
 for (band_name in band_names) {
+
+  # Skip bands already cached on disk.
   if (file.exists(band_files[[band_name]])) next
 
-  message("Retrieving ", band_name)
+  # Show which band is being retrieved.
+  message("Retrieving ", band_name, " ...")
+  # Open the remote COG using GDAL range reads.
   satellite_band &lt;- rast(paste0("/vsicurl/", sign_asset(band_name)))
 
-  # Do not silently clip an AOI that extends outside the chosen tile.
+  # Check that the raster covers the entire AOI.
   stopifnot(xmin(satellite_band) &lt;= xmin(aoi_extent),
             xmax(satellite_band) &gt;= xmax(aoi_extent),
             ymin(satellite_band) &lt;= ymin(aoi_extent),
             ymax(satellite_band) &gt;= ymax(aoi_extent))
 
+  # Crop to the study rectangle on the native grid.
   cropped_band &lt;- crop(satellite_band, aoi_extent, snap = "near")
 
+  # Handle the categorical quality layer separately.
   if (band_name == "SCL") {
-    # A categorical QA layer: preserve its integer classes.
-    writeRaster(cropped_band, band_files[[band_name]],
-                datatype = "INT1U", NAflag = 255,
-                gdal = "COMPRESS=LZW", overwrite = TRUE)
+    # Check for the expected 20 m pixel size.
+    stopifnot(all(res(cropped_band) == 20))
+    # Save integer class codes, using 255 for missing data.
+    writeRaster(cropped_band, band_files[[band_name]], datatype = "INT1U",
+                NAflag = 255, gdal = "COMPRESS=LZW", overwrite = TRUE)
+    # Skip reflectance calibration for SCL.
     next
   }
 
+  # DN = 0 is missing, not a reflectance of zero.
   cropped_band &lt;- ifel(cropped_band == 0, NA, cropped_band)
 
+  # Identify bands originally sampled at 10 m.
   if (all(res(cropped_band) == 10)) {
+    # Average each 2 × 2 block; preserve missingness.
     cropped_band &lt;- aggregate(cropped_band, fact = 2,
                               fun = "mean", na.rm = FALSE)
   }
 
+  # Check for the expected 20 m pixel size.
   stopifnot(all(res(cropped_band) == 20))
-
+  # Apply the additive offset and divide by the scale.
   reflectance_band &lt;- (cropped_band + reflectance_offset) / quantification
 
+  # Save continuous reflectance as compressed float32.
   writeRaster(reflectance_band, band_files[[band_name]],
-              datatype = "FLT4S", gdal = "COMPRESS=LZW",
-              overwrite = TRUE)
+              datatype = "FLT4S", gdal = "COMPRESS=LZW", overwrite = TRUE)
+
+  # Remove temporary raster objects.
+  rm(satellite_band, cropped_band, reflectance_band)
+  # Release unused memory.
+  gc(verbose = FALSE)
 }
 
+# Stack the blue, green, red, NIR and SWIR rasters.
 reflectance &lt;- rast(unname(band_files[c("B02", "B03", "B04", "B08", "B11")]))
+# Give the bands readable names.
 names(reflectance) &lt;- c("blue", "green", "red", "nir", "swir")
+# Read the scene classification raster.
 scl &lt;- rast(band_files[["SCL"]])
+# Name the quality layer.
 names(scl) &lt;- "SCL"
 
+# Check that CRS, extent and grids align at 20 m.
 stopifnot(compareGeom(reflectance, scl, stopOnError = FALSE),
           all(res(reflectance) == 20))
 
+# Display the raster stack properties.
 reflectance</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">Retrieving B02 ...
+
+Retrieving B03 ...
+
+Retrieving B04 ...
+
+Retrieving B08 ...
+
+Retrieving B11 ...
+
+Retrieving SCL ...
+
+</pre>
+                <!-- prettier-ignore -->
+                <pre class="output-text">class       : SpatRaster 
+size        : 3750, 2600, 5  (nrow, ncol, nlyr)
+resolution  : 20, 20  (x, y)
+extent      : 245000, 297000, 6193000, 6268000  (xmin, xmax, ymin, ymax)
+coord. ref. : WGS 84 / UTM zone 34S (EPSG:32734) 
+sources     : B02_20m.tif  
+              B03_20m.tif  
+              B04_20m.tif  
+              ... and 2 more sources
+names       :    blue,   green,       red,     nir,    swir 
+min values  : -0.0132, -0.0265, -0.027375, -0.0100, -0.0062 
+max values  :  1.2137,  1.2200,  1.347600,  1.2756,  1.5185 </pre>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-13-6">6. Mask unsuitable observations</h2>
+            <hr />
+            <h2 id="section-13-9">5. Cape Town from orbit</h2>
+            <h3 id="section-13-10">5.1. Construct a true-colour image</h3>
             <p>
-              The scene classification layer (SCL) distinguishes several
-              observation conditions. In this tutorial we retain classes 4
-              (vegetation), 5 (non-vegetated surfaces) and 6 (water). We exclude
-              no data, defective pixels, cloud shadows, dark/topographic
-              shadows, unclassified pixels, clouds, cirrus and snow/ice. The
-              exclusion of class 2 is deliberately conservative in Cape Town's
-              mountainous terrain; it can remove valid shaded land.
+              A conventional colour image is produced by assigning red, green
+              and blue reflectance to the corresponding display channels. Notice
+              that each band is still a continuous numerical measurement; the
+              RGB image is an interpretation designed for our visual system.
             </p>
             <p>
-              SCL itself is a modelled quality layer, not perfect ground truth.
-              Over this AOI, 9,691,873 of 9,750,000 cells (99.40%) belonged to
-              the retained classes. This is different from the tile-level cloud
-              estimate (0.003928%).
+              The maps use a fixed reflectance stretch and gamma correction to
+              improve the contrast of the city, mountain slopes and ocean. This
+              is a <strong>display transformation only</strong>. The original
+              reflectance stack is preserved for analysis. We initially display
+              the observed image rather than the quality-masked version so the
+              reader can inspect surface detail and possible cloud or shadow.
             </p>
           </section>
           <section class="code-cell" id="cell-14">
             <div class="code-toolbar">
-              <span>R · Cell 7</span
+              <span>R · Cell 7 · In [7]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>clear_pixels &lt;- scl == 4 | scl == 5 | scl == 6
-land_pixels &lt;- scl == 4 | scl == 5
-water_pixels &lt;- scl == 6
+            <pre class="source-code"><code># Stretch and gamma-correct for display only.
+display_reflectance &lt;- clamp(reflectance / 0.26, lower = 0, upper = 1) ^ 0.62
 
-# Preserve reflectance values only where SCL identifies retained classes.
-clear_reflectance &lt;- mask(reflectance, ifel(clear_pixels, 1, NA))
+# Reuse the same projected map extent in every plot.
+map_frame &lt;- coord_sf(
+  # Use metre-based mapping with geographic graticules.
+  crs = st_crs(study_crs), datum = st_crs(4326),
+  # Set the east–west map limits.
+  xlim = c(xmin(aoi_extent), xmax(aoi_extent)),
+  # Set the north–south map limits.
+  ylim = c(ymin(aoi_extent), ymax(aoi_extent)),
+  expand = FALSE
+)
 
-qa_counts &lt;- freq(scl)
-qa_counts
-
-clear_count &lt;- global(clear_pixels, "sum", na.rm = TRUE)[1, 1]
-land_count &lt;- global(land_pixels, "sum", na.rm = TRUE)[1, 1]
-water_count &lt;- global(water_pixels, "sum", na.rm = TRUE)[1, 1]
-
-data.frame(
-  grid_cells = ncell(scl),
-  clear_cells = clear_count,
-  clear_percent = 100 * clear_count / ncell(scl),
-  terrestrial_cells = land_count,
-  water_cells = water_count
-)</code></pre>
-          </section>
-          <section class="markdown-cell">
-            <h2 id="section-15-7">
-              7. Map the true-colour and false-colour composites
-            </h2>
-            <p>
-              True colour assigns red, green and blue bands to the corresponding
-              monitor channels. A colour-infrared composite assigns NIR to red,
-              red to green and green to blue. Vegetation that strongly reflects
-              near-infrared light becomes reddish. Bare soil and buildings often
-              appear greyish or pale, but colour alone is not a validated
-              land-cover label.
-            </p>
-            <p>
-              For visualisation, use a fixed display stretch from 0 to 0.27
-              reflectance, followed by a power of 0.62 to brighten dark detail.
-              The stretch is solely for viewing; all subsequent calculations use
-              unmodified surface reflectance. The plotting functions reduce
-              rendered pixels for performance without changing the underlying
-              rasters.
-            </p>
-          </section>
-          <section class="code-cell" id="cell-16">
-            <div class="code-toolbar">
-              <span>R · Cell 8</span
-              ><button class="copy-code" type="button">Copy code</button>
-            </div>
-            <!-- prettier-ignore -->
-            <pre class="source-code"><code>display_rgb &lt;- clamp(clear_reflectance / 0.27, lower = 0, upper = 1) ^ 0.62
-
-map_theme &lt;- theme_minimal(base_size = 11) +
+# Define common map styling once.
+map_theme &lt;- theme_minimal(base_size = 12) +
   theme(
-    plot.background = element_rect(fill = "#F6F6F1", colour = NA),
-    panel.background = element_rect(fill = "#E0DED7", colour = NA),
-    panel.grid.major = element_line(colour = "#FFFFFF45", linewidth = 0.25,
-                                    linetype = "dotted"),
-    panel.border = element_rect(fill = NA, colour = "#71878A", linewidth = 0.5),
-    plot.title = element_text(face = "bold", colour = "#153C43"),
-    plot.subtitle = element_text(colour = "#516D72"),
-    plot.caption = element_text(colour = "#516D72", hjust = 0, size = 8),
+    # Use white outside the map.
+    plot.background = element_rect(fill = paper, colour = NA),
+    # Use pale grey for missing raster values.
+    panel.background = element_rect(fill = no_data_colour, colour = NA),
+    # Draw a thin map border.
+    panel.border = element_rect(fill = NA, colour = ink, linewidth = 0.65),
+    # Draw dotted major graticules.
+    panel.grid.major = element_line(colour = "#D7E3F055", linewidth = 0.35,
+                                   linetype = "dotted"),
+    # Remove minor grid lines.
+    panel.grid.minor = element_blank(),
+    # Hide axis titles but retain coordinate ticks.
     axis.title = element_blank(),
-    legend.position = "bottom"
+    axis.text = element_text(size = 8, colour = muted_ink),
+    plot.title = element_text(face = "bold", size = 15, colour = ink),
+    plot.subtitle = element_text(size = 10, colour = muted_ink),
+    plot.caption = element_text(size = 8, colour = muted_ink, hjust = 0),
+    # Place continuous and categorical legends below maps.
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold", size = 10, colour = ink),
+    legend.text = element_text(size = 9, colour = ink),
+    plot.margin = margin(7, 9, 8, 9)
   )
 
-landmark_layer &lt;- geom_point(
-  data = place_xy, aes(x = X, y = Y), inherit.aes = FALSE,
-  shape = 21, fill = "white", colour = "#153C43", size = 1.8
+# Create a reusable landmark point layer.
+landmark_points &lt;- geom_point(
+  data = place_xy, aes(x = X, y = Y),
+  inherit.aes = FALSE, shape = 21, fill = "#FFCB62",
+  colour = ink, size = 2.5, stroke = 0.55
 )
 
+# Repel labels to minimise overlaps.
 landmark_labels &lt;- geom_label_repel(
   data = place_xy, aes(x = X, y = Y, label = place),
-  inherit.aes = FALSE, size = 2.7, seed = 32,
-  fill = "#153C43", colour = "white", label.size = 0,
-  box.padding = 0.25, point.padding = 0.1, max.overlaps = Inf
+  inherit.aes = FALSE, seed = 43, size = 3.0,
+  fill = "#132B49E8", colour = "white", fontface = "bold",
+  box.padding = 0.33, point.padding = 0.14,
+  min.segment.length = 0, segment.colour = "#FFF1C3",
+  max.overlaps = Inf, label.size = 0.1
 )
 
-map_frame &lt;- coord_sf(
-  crs = st_crs(study_crs), datum = st_crs(4326),
-  xlim = c(xmin(aoi_extent), xmax(aoi_extent)),
-  ylim = c(ymin(aoi_extent), ymax(aoi_extent)), expand = FALSE
+# Keep only three landmarks for compact index maps.
+small_places &lt;- filter(place_xy, place %in%
+                         c("Cape Town CBD", "Table Mountain", "Cape Point"))
+
+# Create smaller landmark markers.
+index_points &lt;- geom_point(
+  data = small_places, aes(x = X, y = Y),
+  inherit.aes = FALSE, shape = 21, size = 2,
+  fill = "#F8D26D", colour = ink, stroke = 0.45
+)
+# Create compact labels with a fixed layout seed.
+index_labels &lt;- geom_label_repel(
+  data = small_places, aes(x = X, y = Y, label = place),
+  inherit.aes = FALSE, seed = 43, size = 2.8,
+  fill = "#132B49E8", colour = "white",
+  box.padding = 0.35, point.padding = 0.16,
+  min.segment.length = 0, segment.colour = "#193E70",
+  label.size = 0, max.overlaps = Inf
 )
 
+# Limit display cells, not the analytical resolution.
+display_cells &lt;- 1500000
+
+# Build the natural-colour map.
 true_colour &lt;- ggplot() +
-  geom_spatraster_rgb(data = display_rgb, r = 3, g = 2, b = 1,
-                     max_col_value = 1, maxcell = 1500000,
+  # Assign B04, B03 and B02 to red, green and blue.
+  geom_spatraster_rgb(data = display_reflectance, r = 3, g = 2, b = 1,
+                     max_col_value = 1, maxcell = display_cells,
                      interpolate = FALSE) +
-  geom_sf(data = st_as_sf(aoi), fill = NA, colour = "#71878A", linewidth = 0.4) +
-  landmark_layer + landmark_labels +
-  annotation_scale(location = "bl", width_hint = 0.23,
-                   text_col = "white", line_col = "white") +
+  # Outline the AOI without covering the imagery.
+  geom_sf(data = aoi, fill = NA, colour = "#EAD8A2", linewidth = 0.35) +
+  # Add landmarks and labels.
+  landmark_points + landmark_labels +
+  # Add a distance scale bar.
+  annotation_scale(location = "bl", width_hint = 0.22,
+                   text_col = "white", bar_cols = c("white", ink)) +
+  # Show grid north.
   annotation_north_arrow(location = "tr", which_north = "grid",
-                         style = north_arrow_fancy_orienteering) +
+                         style = north_arrow_orienteering) +
+  # Apply the shared extent and style.
   map_frame + map_theme +
+  # Add the map title and band information.
   labs(title = "Cape Town from orbit",
-       subtitle = "Sentinel-2B | True colour (B04 / B03 / B02)")
+       subtitle = "Natural colour · red / green / blue (B04 / B03 / B02)")
 
-true_colour + locator + plot_layout(widths = c(3, 1.1))</code></pre>
+# Set the portrait figure size.
+options(repr.plot.width = 10.5, repr.plot.height = 12)
+# Display the completed map.
+print(true_colour)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-02.jpg"
+                    alt="Original figure output from code cell 7"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — natural colour.</strong> Cape Town’s
+              geography is immediately visible: Table Mountain separates the
+              urban centre from the western slopes of the Peninsula, Robben
+              Island sits in Table Bay, and False Bay occupies the eastern side.
+              The pale grey and brown tones of the urban and agricultural mosaic
+              contrast with darker vegetation on the Peninsula. These are visual
+              observations, not verified land-cover classes; the following
+              composites and indices test how the same surfaces differ
+              spectrally.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The natural-colour image is our geographical reference. The inset
+              below situates the AOI within southern Africa; the highlighted dot
+              and rectangle are derived from geographic coordinates, not
+              manually positioned on an external illustration. The map also
+              records the scene date, the spatial resolution and the grid
+              dimensions.
+            </p>
           </section>
           <section class="code-cell" id="cell-17">
             <div class="code-toolbar">
-              <span>R · Cell 9</span
+              <span>R · Cell 8 · In [8]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>false_colour &lt;- ggplot() +
-  geom_spatraster_rgb(data = display_rgb, r = 4, g = 3, b = 2,
-                     max_col_value = 1, maxcell = 1500000,
-                     interpolate = FALSE) +
-  landmark_layer + landmark_labels + map_frame + map_theme +
-  labs(title = "Colour infrared", subtitle = "B08 / B04 / B03")
+            <pre class="source-code"><code># Create a metadata panel as a small ggplot.
+study_information &lt;- ggplot() +
+  # Draw the panel background.
+  annotate("rect", xmin = 0, xmax = 1, ymin = 0, ymax = 1,
+           fill = "#F2F6FC", colour = "#C5D3E6", linewidth = 0.5) +
+  # Label the sensor.
+  annotate("text", x = 0.06, y = 0.86, label = "SENTINEL-2B",
+           hjust = 0, fontface = "bold", colour = "#2359B7", size = 4.5) +
+  # Print the acquisition date.
+  annotate("text", x = 0.06, y = 0.72, label = scene_label,
+           hjust = 0, colour = ink, size = 3.7) +
+  # Label the analysis grid information.
+  annotate("text", x = 0.06, y = 0.52, label = "ANALYSIS GRID",
+           hjust = 0, colour = muted_ink, fontface = "bold", size = 3.2) +
+  # Print the actual pixel size and cell count.
+  annotate("text", x = 0.06, y = 0.39,
+           label = paste0(res(reflectance)[1], " m · ", comma(ncell(reflectance)),
+                          " cells"),
+           hjust = 0, colour = ink, fontface = "bold", size = 3.9) +
+  # Identify the coordinate reference system.
+  annotate("text", x = 0.06, y = 0.18,
+           label = "WGS 84 / UTM 34S · EPSG:32734",
+           hjust = 0, colour = muted_ink, size = 3.0) +
+  # Use a fixed 0–1 layout for the panel.
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
+  # Hide axes in the information panel.
+  theme_void() +
+  theme(plot.background = element_rect(fill = paper, colour = NA),
+        plot.margin = margin(7, 7, 7, 7))
 
-false_colour</code></pre>
+# Join the RGB map, inset and metadata panel.
+cape_town_atlas &lt;- (true_colour |
+                   (locator_map / study_information +
+                      plot_layout(heights = c(1, 0.72)))) +
+  # Give the main map more horizontal space.
+  plot_layout(widths = c(2.35, 1)) +
+  # Add a shared heading and data attribution.
+  plot_annotation(
+    title = "THE CAPE PENINSULA",
+    subtitle = "A landscape between the Atlantic Ocean and False Bay",
+    caption = paste0("Copernicus Sentinel-2 Level-2A · ", scene_label,
+                     " · Microsoft Planetary Computer | Locator: Natural Earth"),
+    theme = theme(plot.title = element_text(size = 23, face = "bold", colour = ink),
+                  plot.subtitle = element_text(size = 12, colour = muted_ink),
+                  plot.caption = element_text(size = 9, colour = muted_ink,
+                                              hjust = 0),
+                  plot.background = element_rect(fill = paper, colour = NA),
+                  plot.margin = margin(12, 12, 10, 12))
+  )
+
+# Set the atlas dimensions.
+options(repr.plot.width = 12, repr.plot.height = 11)
+# Display the atlas.
+print(cape_town_atlas)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-03.jpg"
+                    alt="Original figure output from code cell 8"
+                  />
+                </figure>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-18-8">8. Calculate spectral indices</h2>
+            <h3 id="section-18-11">5.2. Seeing beyond the visible spectrum</h3>
             <p>
-              Many remote-sensing indices exploit the relative contrast between
-              two wavelength regions. For non-negative reflectance and a
-              positive denominator, a normalised difference lies between −1 and
-              +1. If the denominator is zero or either band is negative, we
-              assign missing values rather than forcing a potentially misleading
-              index. Values outside the valid domain should not be interpreted.
+              Sentinel-2 measures wavelengths the human eye cannot perceive. We
+              can create false-colour images by assigning invisible bands to
+              visible display channels. The resulting colours are deliberate
+              encodings of spectral information, not the actual colours of those
+              objects.
             </p>
-            <h3 id="section-18-9">
-              Normalised Difference Vegetation Index (NDVI)
+            <p>
+              A <strong>colour-infrared composite</strong> assigns NIR to red,
+              red reflectance to green, and green reflectance to blue. Healthy
+              green vegetation often strongly reflects NIR and therefore appears
+              red. A <strong>SWIR composite</strong> assigns SWIR to red, NIR to
+              green and red to blue, highlighting contrasts between vegetation,
+              dry surfaces and moisture-related spectral variation. Both use the
+              same original reflectance data and the same display stretch.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-19">
+            <div class="code-toolbar">
+              <span>R · Cell 9 · In [9]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Create a colour-infrared composite.
+near_infrared &lt;- ggplot() +
+  # Display NIR as red, red as green and green as blue.
+  geom_spatraster_rgb(data = display_reflectance, r = 4, g = 3, b = 2,
+                     max_col_value = 1, maxcell = display_cells,
+                     interpolate = FALSE) +
+  # Add common landmarks, extent and styling.
+  index_points + index_labels + map_frame + map_theme +
+  labs(title = "Near-infrared composite",
+       subtitle = "NIR / red / green · B08 / B04 / B03")
+
+# Create a short-wave infrared composite.
+shortwave_infrared &lt;- ggplot() +
+  # Display SWIR as red, NIR as green and red as blue.
+  geom_spatraster_rgb(data = display_reflectance, r = 5, g = 4, b = 3,
+                     max_col_value = 1, maxcell = display_cells,
+                     interpolate = FALSE) +
+  # Add common landmarks, extent and styling.
+  index_points + index_labels + map_frame + map_theme +
+  labs(title = "Short-wave infrared composite",
+       subtitle = "SWIR / NIR / red · B11 / B08 / B04")
+
+# Place both composites side by side.
+composite_comparison &lt;- (near_infrared | shortwave_infrared) +
+  # Add one shared title and caption.
+  plot_annotation(
+    title = "Beyond human vision",
+    subtitle = "Same location, same acquisition — different assignments of spectral bands",
+    caption = "Display stretch only; scientific calculations use surface reflectance.",
+    theme = theme(plot.title = element_text(size = 21, face = "bold", colour = ink),
+                  plot.subtitle = element_text(size = 11, colour = muted_ink),
+                  plot.caption = element_text(size = 9, colour = muted_ink,
+                                              hjust = 0))
+  )
+
+# Use a landscape layout.
+options(repr.plot.width = 13, repr.plot.height = 9.5)
+# Display both composites.
+print(composite_comparison)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-04.jpg"
+                    alt="Original figure output from code cell 9"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — false colour.</strong> In the NIR
+              composite, the red patches along the mountain slopes and within
+              parts of the agricultural landscape indicate stronger NIR
+              reflectance relative to visible red. The dark ocean contrasts
+              strongly with those terrestrial surfaces. In the SWIR composite,
+              greener areas generally have stronger NIR relative to SWIR, while
+              yellow, pale pink and orange areas express different mixtures of
+              bright or dry surfaces. The change in colour is due to the
+              reassignment of spectral bands, not a change in land cover.
+              Neither composite provides a calibrated vegetation or moisture
+              classification on its own.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-21-12">6. Pixel-level quality and masking</h2>
+            <p>
+              The SCL identifies vegetation, non-vegetated surfaces, water,
+              cloud shadows and other observation conditions. For the tutorial,
+              we retain SCL classes 4 (vegetation), 5 (non-vegetated) and 6
+              (water). We conservatively exclude class 2 (dark areas or
+              topographic shadows), clouds, cloud shadows, saturated or
+              defective pixels, snow/ice, unclassified observations and no data.
+            </p>
+            <p>
+              SCL is a model-derived quality layer, not a ground-validated
+              land-cover map. Our conservative policy removes some valid but
+              shaded terrain. That matters in mountainous Cape Town; the quality
+              map makes these exclusions visible rather than silently treating
+              them as a lack of vegetation.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-22">
+            <div class="code-toolbar">
+              <span>R · Cell 10 · In [10]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Retain SCL vegetation (4), non-vegetation (5) and water (6).
+clear_pixels &lt;- scl == 4 | scl == 5 | scl == 6
+# Keep only classes 4 and 5 for land indices.
+land_pixels &lt;- scl == 4 | scl == 5
+# Identify SCL class 6 as water.
+water_pixels &lt;- scl == 6
+
+# Mask all other classes to NA.
+clear_reflectance &lt;- mask(reflectance, ifel(clear_pixels, 1, NA))
+
+# Recode cells: 1 land, 2 water, 3 excluded.
+quality_grid &lt;- ifel(is.na(scl), 3,
+                     ifel(land_pixels, 1, ifel(water_pixels, 2, 3)))
+# Name the recoded quality raster.
+names(quality_grid) &lt;- "Retained"
+# Treat codes as categories, not continuous numbers.
+quality_grid &lt;- as.factor(quality_grid)
+# Assign readable labels to the three categories.
+levels(quality_grid) &lt;- data.frame(
+  ID = 1:3, condition = c("Terrestrial", "Water", "Excluded")
+)
+
+# Count cells in each recoded category.
+quality_values &lt;- freq(quality_grid)
+# Build a table of mutually exclusive cell counts.
+quality_summary &lt;- data.frame(
+  condition = c("Terrestrial", "Water", "Excluded"),
+  cells = c(
+    # Count retained terrestrial cells.
+    global(land_pixels, "sum", na.rm = TRUE)[1, 1],
+    # Count retained aquatic cells.
+    global(water_pixels, "sum", na.rm = TRUE)[1, 1],
+    # Count everything outside the retained domain.
+    ncell(scl) - global(clear_pixels, "sum", na.rm = TRUE)[1, 1]
+  )
+) |&gt;
+  # Convert counts to percentages of the full AOI.
+  mutate(percent = 100 * cells / ncell(scl))
+
+# Print the quality summary.
+quality_summary</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 3 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">condition</th>
+                        <th scope="col">cells</th>
+                        <th scope="col">percent</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Terrestrial</td>
+                        <td>4363351</td>
+                        <td>44.7523179</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>5328522</td>
+                        <td>54.6515077</td>
+                      </tr>
+                      <tr>
+                        <td>Excluded</td>
+                        <td>58127</td>
+                        <td>0.5961744</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="code-cell" id="cell-23">
+            <div class="code-toolbar">
+              <span>R · Cell 11 · In [11]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Use consistent colours for the three domains.
+quality_colours &lt;- c(Terrestrial = "#3CAE73",
+                     Water = "#2370C2", Excluded = "#F05676")
+
+# Map the recoded observation domain.
+quality_map &lt;- ggplot() +
+  # Draw the categorical quality raster.
+  geom_spatraster(data = quality_grid, maxcell = display_cells) +
+  # Match each class to its specified colour.
+  scale_fill_manual(values = quality_colours, name = "Pixel domain",
+                    na.value = no_data_colour) +
+  index_points + index_labels + map_frame + map_theme +
+  labs(title = "Scene classification",
+       subtitle = "Retained terrestrial and aquatic pixels")
+
+# Plot the full-grid domain percentages.
+quality_chart &lt;- ggplot(quality_summary,
+                        # Order the categories by percentage.
+                        aes(x = reorder(condition, percent), y = percent,
+                            fill = condition)) +
+  # Use bar lengths to show percentages.
+  geom_col(width = 0.61, colour = "white", linewidth = 0.45) +
+  # Label bars with the actual percentages.
+  geom_text(aes(label = paste0(round(percent, 2), "%")),
+            hjust = -0.11, colour = ink, fontface = "bold", size = 4.2) +
+  # Draw horizontal bars.
+  coord_flip(clip = "off") +
+  # Match each class to its specified colour.
+  scale_fill_manual(values = quality_colours) +
+  # Keep the percentage axis between 0 and 100.
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25),
+                     labels = label_number(suffix = "%")) +
+  labs(title = "AOI observation domain", x = NULL, y = "Share of all 20 m cells",
+       subtitle = "Exclusive classes; not a validated land-cover estimate") +
+  # Apply a clean chart theme.
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold", colour = ink),
+        plot.subtitle = element_text(colour = muted_ink, size = 10),
+        panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
+        axis.text = element_text(colour = ink),
+        legend.position = "none",
+        plot.margin = margin(12, 30, 12, 12))
+
+# Combine the map and bar chart.
+quality_figure &lt;- quality_map | quality_chart
+# Set figure dimensions.
+options(repr.plot.width = 13, repr.plot.height = 8.7)
+# Show the pixel-domain figure.
+print(quality_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-05.png"
+                    alt="Original figure output from code cell 11"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — observation domain.</strong> Of the
+              9,750,000 cells in this rectangular AOI, 54.65% were assigned to
+              water, 44.75% to retained terrestrial surfaces, and 0.60% were
+              excluded by our SCL rule. Large parts of Table Bay and False Bay
+              are included, so the predominance of water reflects the chosen
+              extent rather than the land-cover composition of the City of Cape
+              Town. Excluded cells are not equivalent to bare ground or an
+              absence of vegetation; some occur on steep or shaded terrain. The
+              quality map helps identify where the indices may have gaps.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-25-13">
+              7. Spectral indices: from image to measurement
+            </h2>
+            <p>
+              A normalised difference expresses the relative contrast between
+              two bands. The denominator scales the difference by the combined
+              signal. When both inputs are non-negative and their sum is
+              positive, the result lies within −1 to +1.
+            </p>
+            <p>
+              For this tutorial we assign NA when the denominator is zero or
+              either reflectance input is negative. This conservative choice
+              avoids artefactual extreme values over low-reflectance targets. It
+              does not imply that negative corrected reflectance represents
+              missing raw data, nor that it should always be handled this way in
+              scientific applications. Our validation table later quantifies how
+              much of each analysis domain survives this rule.
+            </p>
+            <h3 id="section-25-14">
+              7.1. Normalised Difference Vegetation Index (NDVI)
             </h3>
             <p>
               $$NDVI = \frac{NIR - Red}{NIR + Red} = \frac{B08 - B04}{B08 +
               B04}$$
             </p>
             <p>
-              Green leaves absorb red light for photosynthesis and reflect a
-              substantial proportion of NIR. In terrestrial pixels, a larger
-              NDVI generally indicates a stronger green-vegetation signal. NDVI
-              also varies with canopy structure, soil, illumination and
-              phenology. It is not a species-identification tool or a direct
-              measure of biodiversity.
+              Photosynthetically active vegetation absorbs red light through
+              pigments such as chlorophyll, while leaf and canopy structure
+              often produce strong NIR reflectance. NDVI therefore measures a
+              contrast associated with greenness and canopy properties.
+            </p>
+            <p>
+              Higher NDVI frequently indicates a stronger green-vegetation
+              signal, but NDVI is not a measure of species richness, plant
+              abundance, or photosynthetic rate alone. Soil background,
+              illumination, sensor geometry and vegetation phenology influence
+              it. Here we calculate NDVI on retained terrestrial pixels only,
+              keeping the ocean as a separate cartographic layer.
             </p>
           </section>
-          <section class="code-cell" id="cell-19">
+          <section class="code-cell" id="cell-26">
             <div class="code-toolbar">
-              <span>R · Cell 10</span
+              <span>R · Cell 12 · In [12]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>normalised_difference &lt;- function(first_band, second_band, valid_pixels) {
+            <pre class="source-code"><code># One reusable formula; all indices follow the same validity rule.
+# Define a function shared by the three indices.
+normalised_difference &lt;- function(first_band, second_band, valid_pixels) {
+
+  # Add the two reflectance bands.
   denominator &lt;- first_band + second_band
-  valid &lt;- valid_pixels &amp; first_band &gt;= 0 &amp; second_band &gt;= 0 &amp; denominator &gt; 0
+
+  # Require retained pixels, non-negative bands and a positive sum.
+  valid &lt;- valid_pixels &amp; first_band &gt;= 0 &amp;
+    second_band &gt;= 0 &amp; denominator &gt; 0
+
+  # Calculate the ratio only for valid pixels; otherwise return NA.
   ifel(valid, (first_band - second_band) / denominator, NA)
 }
 
+# Calculate (NIR − red) / (NIR + red) on land.
 ndvi &lt;- normalised_difference(reflectance$nir, reflectance$red, land_pixels)
+# Name the index raster.
 names(ndvi) &lt;- "NDVI"
 
-# Draw the water as context, not as a numerical NDVI value.
+# A separate blue water layer is geographic context, not an index value.
+# Create a mask of SCL water cells.
 water_context &lt;- ifel(water_pixels, 1, NA)
-names(water_context) &lt;- "water"
+# Encode the water colour as three RGB layers.
 water_rgb &lt;- c(water_context * (158 / 255),
-               water_context * (187 / 255), water_context * (215 / 255))
+               water_context * (187 / 255),
+               water_context * (215 / 255))
 
+# Choose a purple-to-green NDVI palette.
+ndvi_colours &lt;- c("#65258E", "#C34873", "#F0A34A", "#F9E78A",
+                  "#ADE76D", "#3AB66A", "#057A55", "#004537")
+
+# Build the NDVI map.
 ndvi_map &lt;- ggplot() +
+  # Draw contextual water beneath the index.
   geom_spatraster_rgb(data = water_rgb, max_col_value = 1,
-                     maxcell = 1500000, interpolate = FALSE) +
-  geom_spatraster(data = ndvi, aes(fill = NDVI), maxcell = 1500000) +
+                     maxcell = display_cells, interpolate = FALSE) +
+  # Draw valid land NDVI values.
+  geom_spatraster(data = ndvi, aes(fill = NDVI), maxcell = display_cells) +
+  # Create a continuous colour scale.
   scale_fill_gradientn(
-    colours = c("#9E5E36", "#E8C38B", "#EAEED5",
-                "#8BC17F", "#276448", "#103A36"),
-    limits = c(-0.2, 0.9), oob = scales::squish,
-    na.value = "transparent", name = "NDVI"
+    colours = ndvi_colours,
+    # Place palette colours at chosen NDVI values.
+    values = rescale(c(-0.25, -0.10, 0.02, 0.19, 0.33, 0.51, 0.70, 0.92)),
+    # Set display limits and legend ticks only.
+    limits = c(-0.25, 0.92), breaks = c(-0.2, 0, 0.2, 0.4, 0.6, 0.8),
+    # Clip colours at the limits; hide missing cells.
+    oob = squish, na.value = "transparent",
+    # Style the horizontal colour bar.
+    guide = guide_colourbar(title.position = "top",
+                             barwidth = grid::unit(11, "cm"),
+                             barheight = grid::unit(0.42, "cm"))
   ) +
-  landmark_layer + landmark_labels + map_frame + map_theme +
-  labs(title = "NDVI", subtitle = "Vegetation signal on land",
-       caption = "Blue = SCL water; grey = masked. Display scale clipped; data unchanged.")
+  # Add landmark labels and map annotations.
+  landmark_points + landmark_labels +
+  # Add a distance scale.
+  annotation_scale(location = "bl", width_hint = 0.22,
+                   text_col = ink, bar_cols = c("white", ink)) +
+  # Add a grid north arrow.
+  annotation_north_arrow(location = "tr", which_north = "grid",
+                         style = north_arrow_orienteering) +
+  # Reapply common extent and map theme.
+  map_frame + map_theme +
+  labs(title = "The green signature of Cape Town",
+       subtitle = "Normalised Difference Vegetation Index · terrestrial pixels",
+       caption = "Light blue = SCL water; pale grey = excluded. Legend limits are display-only.")
 
-false_colour + ndvi_map</code></pre>
+# Set the portrait plot dimensions.
+options(repr.plot.width = 10.5, repr.plot.height = 12)
+# Display NDVI.
+print(ndvi_map)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-06.jpg"
+                    alt="Original figure output from code cell 12"
+                  />
+                </figure>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
             <p>
-              <img
-                src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-02.jpg"
-                alt="Side by side false-colour and NDVI maps of Cape Town with landmarks and NDVI colour bar."
-              />
+              <strong>Interpretation — NDVI.</strong> The higher values (greens)
+              are concentrated along parts of the Cape Peninsula, Table
+              Mountain’s slopes and scattered agricultural or vegetated patches
+              on the Cape Flats. The CBD and sections of the urban fabric show
+              comparatively low values (yellow, orange and pink), consistent
+              with a weaker green-vegetation signal over roofs, roads and
+              exposed surfaces. The pattern is spatially heterogeneous: a city
+              pixel may include vegetation and a mountain pixel may include
+              exposed rock.
             </p>
             <p>
-              <em
-                >Figure 2. Vegetation appears reddish in the NIR composite.
-                Elevated NDVI along the mountains and parts of the peninsula
-                contrasts with the urban fabric. Water is shown as blue context
-                in the land-only NDVI panel.</em
-              >
+              The light-blue ocean is a separate SCL-derived context layer,
+              <strong>not</strong> low NDVI. Dark green should be interpreted as
+              relatively stronger red–NIR contrast, not greater species
+              richness, biomass or physiological health without supporting
+              observations.
             </p>
           </section>
           <section class="markdown-cell">
-            <h3 id="section-21-10">
-              Modified Normalised Difference Water Index (MNDWI)
+            <h3 id="section-28-15">
+              7.2. Modified Normalised Difference Water Index (MNDWI)
             </h3>
             <p>
               $$MNDWI = \frac{Green - SWIR}{Green + SWIR} = \frac{B03 - B11}{B03
               + B11}$$
             </p>
             <p>
-              Water usually absorbs SWIR more strongly than green light, so
-              higher MNDWI may indicate water. We calculate it over valid land
-              and water pixels. Notice that dark open-water areas can have
-              negative corrected SWIR values: the conservative ratio rule masks
-              these pixels rather than pretending they contain valid
-              measurements. Of the SCL water cells, approximately 64.2% yield
-              valid MNDWI in this scene. MNDWI should not be interpreted as the
-              percentage of water in the study area; a water classification
-              would require calibration and validation.
+              Water absorbs SWIR radiation strongly. This often gives aquatic
+              pixels a greater green-to-SWIR contrast, so MNDWI provides a
+              useful water-sensitive spectral indicator. Yet dark water can have
+              small or negative corrected reflectances; in those cases the index
+              is undefined under our chosen validity rule.
             </p>
-            <h3 id="section-21-11">
-              Normalised Difference Built-up Index (NDBI)
+            <p>
+              Do not interpret missing values as land or an absence of water. We
+              calculate the index on both retained land and water, and
+              explicitly report what percentage of SCL water cells had valid
+              MNDWI.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-29">
+            <div class="code-toolbar">
+              <span>R · Cell 13 · In [13]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Calculate (green − SWIR) / (green + SWIR).
+mndwi &lt;- normalised_difference(reflectance$green,
+                               reflectance$swir, clear_pixels)
+# Name the index raster.
+names(mndwi) &lt;- "MNDWI"
+
+# Use warm tones for negative and blues for positive values.
+mndwi_colours &lt;- c("#9D341E", "#E57D35", "#FFD48A", "#FCF9E7",
+                   "#93DEDC", "#258FB9", "#1557BA", "#152D77")
+
+# Build a map for both land and water.
+mndwi_map &lt;- ggplot() +
+  # Draw the valid MNDWI cells.
+  geom_spatraster(data = mndwi, aes(fill = MNDWI), maxcell = display_cells) +
+  # Map the full theoretical −1 to +1 index range.
+  scale_fill_gradientn(
+    colours = mndwi_colours, limits = c(-1, 1),
+    # Assign colour stops to index values.
+    values = rescale(c(-1, -0.65, -0.30, 0, 0.22, 0.52, 0.78, 1)),
+    # Set legend ticks and make NA transparent.
+    breaks = c(-1, -0.5, 0, 0.5, 1), na.value = "transparent",
+    # Set the colour bar dimensions.
+    guide = guide_colourbar(title.position = "top",
+                             barwidth = grid::unit(7, "cm"),
+                             barheight = grid::unit(0.42, "cm"))
+  ) +
+  # Add geographic context and consistent styling.
+  index_points + index_labels + map_frame + map_theme +
+  labs(title = "Water-sensitive contrast", subtitle = "MNDWI · green and SWIR",
+       caption = "Pale grey = excluded or undefined ratio; not a dry-water classification.")
+
+# Display MNDWI.
+print(mndwi_map)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-07.jpg"
+                    alt="Original figure output from code cell 13"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — MNDWI.</strong> Table Bay, False Bay and
+              smaller inland water features show strong positive water-sensitive
+              contrasts (blue), whereas much of the terrestrial landscape is
+              negative (orange and brown). The sharp coastal contrast
+              illustrates why green–SWIR ratios are useful for separating water
+              from many land surfaces.
+            </p>
+            <p>
+              Notice the pale speckled regions in the ocean. These are excluded
+              or undefined observations, not islands, land or confirmed shallow
+              water. The conservative negative-reflectance rule removes a
+              substantial fraction of dark aquatic pixels. This means MNDWI here
+              is a spectral contrast map with incomplete coverage, rather than a
+              binary water inventory or a measure of water depth or quality.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-31-16">
+              7.3. Normalised Difference Built-up Index (NDBI)
             </h3>
             <p>
               $$NDBI = \frac{SWIR - NIR}{SWIR + NIR} = \frac{B11 - B08}{B11 +
               B08}$$
             </p>
             <p>
-              NDBI tends to be elevated where SWIR reflectance exceeds NIR.
-              Buildings and impervious surfaces may show this contrast, but dry
-              soil and exposed rock can have similar signatures. This is why the
-              method is useful for exploring spectral patterns, not for directly
-              reporting built-up area. During Cape Town's dry summer, confusion
-              between built surfaces and exposed land is particularly relevant.
+              NDBI can distinguish surfaces whose SWIR reflectance is higher
+              than their NIR reflectance. Impervious materials and built
+              surfaces can exhibit this spectral pattern. However, exposed rock,
+              dry soil and senescent vegetation may exhibit a similar response.
+              This is why NDBI is useful as a spectral feature for land-cover
+              classification, but not as a direct estimate of urban area.
+            </p>
+            <p>
+              The urban fabric, exposed sandstone and seasonally dry
+              agricultural patches of Cape Town are useful comparisons. We
+              calculate NDBI only on retained terrestrial pixels, again showing
+              the water separately.
             </p>
           </section>
-          <section class="code-cell" id="cell-22">
+          <section class="code-cell" id="cell-32">
             <div class="code-toolbar">
-              <span>R · Cell 11</span
+              <span>R · Cell 14 · In [14]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>mndwi &lt;- normalised_difference(reflectance$green, reflectance$swir, clear_pixels)
-names(mndwi) &lt;- "MNDWI"
-
-ndbi &lt;- normalised_difference(reflectance$swir, reflectance$nir, land_pixels)
+            <pre class="source-code"><code># Calculate (SWIR − NIR) / (SWIR + NIR) on land.
+ndbi &lt;- normalised_difference(reflectance$swir,
+                              reflectance$nir, land_pixels)
+# Name the index raster.
 names(ndbi) &lt;- "NDBI"
 
-mndwi_map &lt;- ggplot() +
-  geom_spatraster(data = mndwi, aes(fill = MNDWI), maxcell = 1500000) +
-  scale_fill_gradient2(
-    low = "#8D5438", mid = "#F5F4E8", high = "#15396B",
-    midpoint = 0, limits = c(-1, 1), na.value = "transparent"
-  ) +
-  landmark_layer + landmark_labels + map_frame + map_theme +
-  labs(title = "MNDWI", subtitle = "Water-sensitive spectral contrast",
-       caption = "Grey = invalid or masked reflectance.")
+# Choose cool negative and warm positive tones.
+ndbi_colours &lt;- c("#233C96", "#168DC4", "#68D5E1", "#F1F4E9",
+                  "#FAD37C", "#F18B3D", "#D84051", "#921A63")
 
+# Build the NDBI map.
 ndbi_map &lt;- ggplot() +
+  # Draw SCL water as a context layer.
   geom_spatraster_rgb(data = water_rgb, max_col_value = 1,
-                     maxcell = 1500000, interpolate = FALSE) +
-  geom_spatraster(data = ndbi, aes(fill = NDBI), maxcell = 1500000) +
-  scale_fill_gradient2(
-    low = "#255B66", mid = "#F3EEE0", high = "#A74D31",
-    midpoint = 0, limits = c(-0.6, 0.6),
-    oob = scales::squish, na.value = "transparent"
+                     maxcell = display_cells, interpolate = FALSE) +
+  # Draw valid terrestrial NDBI values.
+  geom_spatraster(data = ndbi, aes(fill = NDBI), maxcell = display_cells) +
+  # Configure the continuous index palette.
+  scale_fill_gradientn(
+    name = "NDBI", colours = ndbi_colours,
+    # Position colour stops along the display range.
+    values = rescale(c(-0.6, -0.36, -0.18, 0, 0.12, 0.25, 0.4, 0.6)),
+    # Clip only map colours outside this range.
+    limits = c(-0.6, 0.6), oob = squish,
+    # Set readable evenly spaced legend labels.
+    breaks = c(-0.6, -0.3, 0, 0.3, 0.6),
+    # Format labels to one decimal; hide NA values.
+    labels = label_number(accuracy = 0.1), na.value = "transparent",
+    # Set the colour bar dimensions.
+    guide = guide_colourbar(title.position = "top",
+                             barwidth = grid::unit(7, "cm"),
+                             barheight = grid::unit(0.42, "cm"))
   ) +
-  landmark_layer + landmark_labels + map_frame + map_theme +
-  labs(title = "NDBI", subtitle = "Built-surface / dry-soil spectral contrast",
-       caption = "Blue = SCL water; grey = masked. Display scale clipped.")
+  # Add geographic context and shared styling.
+  index_points + index_labels + map_frame + map_theme +
+  labs(title = "Built surfaces and dry land", subtitle = "NDBI · SWIR and NIR",
+       caption = "Positive values may also represent exposed soil or rock.")
 
-mndwi_map + ndbi_map</code></pre>
+# Display NDBI.
+print(ndbi_map)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-08.jpg"
+                    alt="Original figure output from code cell 14"
+                  />
+                </figure>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
             <p>
-              <img
-                src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-03.jpg"
-                alt="MNDWI and NDBI maps of the Cape Peninsula, with legends, masked water reflectance gaps, and reference labels."
-              />
+              <strong>Interpretation — NDBI.</strong> Warm colours denote
+              locations where SWIR reflectance is relatively greater than NIR.
+              Positive and near-positive values occur across sections of the
+              developed Cape Flats, but also on exposed or dry areas of the
+              Peninsula and inland agricultural terrain. Conversely, cool-toned
+              patches occur on vegetated mountain slopes and other surfaces with
+              a stronger NIR signal.
             </p>
             <p>
-              <em
-                >Figure 3. High MNDWI identifies spectrally water-like areas
-                among valid observations; grey offshore patches reflect invalid
-                ratio inputs. NDBI highlights parts of the urban matrix, but dry
-                land and rock can produce similar responses.</em
-              >
+              This spatial overlap is exactly why NDBI cannot be read as a map
+              of buildings alone. Dry soil, exposed rock and senescent
+              vegetation may have a similar spectral response to impervious
+              materials. A defensible urban-area estimate would require
+              reference land-cover observations or a validated multi-feature
+              classification.
             </p>
           </section>
-          <section class="code-cell" id="cell-24">
+          <section class="markdown-cell">
+            <h3 id="section-34-17">
+              7.4. Compare the three indices in geographical context
+            </h3>
+            <p>
+              The same features can have different spectral representations.
+              Place the indices side by side to compare how vegetation, water
+              and dry surfaces are expressed across the same geographic extent.
+              Each index has its own scale; differences in colours between
+              panels do not mean that the numerical values are interchangeable.
+              Legend clipping, where applied, affects the representation only;
+              the GeoTIFF values are unchanged.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-35">
             <div class="code-toolbar">
-              <span>R · Cell 12</span
+              <span>R · Cell 15 · In [15]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>indices &lt;- c(ndvi, mndwi, ndbi)
+            <pre class="source-code"><code># Reuse NDVI with shorter labels for the atlas.
+ndvi_comparison &lt;- ndvi_map +
+  labs(title = "NDVI", subtitle = "Vegetation signal", fill = "NDVI", caption = NULL) +
+  # Standardise the colour bar size, not the index scale.
+  guides(fill = guide_colourbar(title.position = "top",
+                                barwidth = grid::unit(4.8, "cm"),
+                                barheight = grid::unit(0.36, "cm")))
 
-valid_summary &lt;- data.frame(
+# Reuse MNDWI with shorter labels.
+mndwi_comparison &lt;- mndwi_map +
+  labs(title = "MNDWI", subtitle = "Water-sensitive signal", fill = "MNDWI", caption = NULL) +
+  # Standardise the colour bar size, not the index scale.
+  guides(fill = guide_colourbar(title.position = "top",
+                                barwidth = grid::unit(4.8, "cm"),
+                                barheight = grid::unit(0.36, "cm")))
+
+# Reuse NDBI with shorter labels.
+ndbi_comparison &lt;- ndbi_map +
+  labs(title = "NDBI", subtitle = "Built and dry surfaces", caption = NULL) +
+  # Standardise the colour bar size, not the index scale.
+  guides(fill = guide_colourbar(title.position = "top",
+                                barwidth = grid::unit(4.8, "cm"),
+                                barheight = grid::unit(0.36, "cm")))
+
+# Arrange the three maps in one row.
+index_atlas &lt;- (ndvi_comparison | mndwi_comparison | ndbi_comparison) +
+  # Add an atlas heading and shared explanation.
+  plot_annotation(
+    title = "One landscape, three spectral perspectives",
+    subtitle = paste("Cape Town · Sentinel-2B", scene_label, "· 20 m"),
+    caption = paste("Light blue is SCL water in the land-only indices;",
+                    "pale grey denotes excluded or undefined observations."),
+    theme = theme(plot.title = element_text(size = 22, face = "bold", colour = ink),
+                  plot.subtitle = element_text(size = 12, colour = muted_ink),
+                  plot.caption = element_text(size = 9, colour = muted_ink,
+                                              hjust = 0))
+  )
+
+# Use a wide figure to fit three panels.
+options(repr.plot.width = 17, repr.plot.height = 9.5)
+# Display the comparison.
+print(index_atlas)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-09.jpg"
+                    alt="Original figure output from code cell 15"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — comparing the indices.</strong> The three
+              panels describe different aspects of one observation. High NDVI
+              and lower NDBI often coincide on vegetated slopes, while water is
+              most conspicuous in MNDWI. Areas with lower NDVI and higher NDBI
+              include both developed and dry terrestrial surfaces. These
+              associations are informative, but none is a deterministic
+              land-cover rule. The use of a common extent, grid and date permits
+              geographic comparison; the panel-specific legends still require
+              separate interpretation.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Before proceeding, quantify valid measurements explicitly. This is
+              the difference between a visually compelling map and an
+              interpretable analysis. The denominator of each coverage figure is
+              the corresponding SCL-defined domain, not the entire satellite
+              tile. In particular, the proportion of water pixels with valid
+              MNDWI can be substantially lower than the proportion assigned to
+              water by SCL.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-38">
+            <div class="code-toolbar">
+              <span>R · Cell 16 · In [16]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Combine the three aligned index rasters.
+indices &lt;- c(ndvi, mndwi, ndbi)
+
+# Count the retained land domain.
+land_count &lt;- global(land_pixels, "sum", na.rm = TRUE)[1, 1]
+# Count retained land and water combined.
+clear_count &lt;- global(clear_pixels, "sum", na.rm = TRUE)[1, 1]
+# Count the retained water domain.
+water_count &lt;- global(water_pixels, "sum", na.rm = TRUE)[1, 1]
+
+# Summarise non-missing cells for each index.
+index_quality &lt;- data.frame(
   index = names(indices),
-  valid_pixels = as.numeric(global(!is.na(indices), "sum",
-                                   na.rm = TRUE)[, 1]),
-  domain_pixels = c(land_count, clear_count, land_count)
+  # Count valid index values.
+  valid_cells = as.numeric(global(!is.na(indices), "sum", na.rm = TRUE)[, 1]),
+  # Use the appropriate denominator for each index.
+  domain_cells = c(land_count, clear_count, land_count)
 ) |&gt;
-  mutate(valid_percent = 100 * valid_pixels / domain_pixels)
+  # Calculate valid coverage within each domain.
+  mutate(valid_percent = 100 * valid_cells / domain_cells)
 
-valid_summary
+# Count water cells that also have valid MNDWI.
+water_mndwi_count &lt;- global(water_pixels &amp; !is.na(mndwi),
+                            "sum", na.rm = TRUE)[1, 1]
 
-valid_water_mndwi &lt;- global(
-  water_pixels &amp; !is.na(mndwi), "sum", na.rm = TRUE
-)[1, 1]
-100 * valid_water_mndwi / water_count
+# Print the index coverage table.
+index_quality
+# Report water-specific MNDWI coverage.
+data.frame(water_cells = water_count,
+           valid_water_mndwi = water_mndwi_count,
+           valid_water_mndwi_percent = 100 * water_mndwi_count / water_count)
 
-# Verify the expected mathematical range for non-negative input reflectance.
-global(indices, c("min", "max"), na.rm = TRUE)</code></pre>
+# Mathematical range check: ratios must be bounded by -1 and +1.
+# Calculate observed minima and maxima.
+index_ranges &lt;- global(indices, c("min", "max"), na.rm = TRUE)
+# Stop if any ratio falls outside −1 to +1.
+stopifnot(all(index_ranges$min &gt;= -1 - 1e-6),
+          all(index_ranges$max &lt;=  1 + 1e-6))
+# Print the observed index ranges.
+index_ranges</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 3 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">index</th>
+                        <th scope="col">valid_cells</th>
+                        <th scope="col">domain_cells</th>
+                        <th scope="col">valid_percent</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>NDVI</td>
+                        <td>4359996</td>
+                        <td>4363351</td>
+                        <td>99.92311</td>
+                      </tr>
+                      <tr>
+                        <td>MNDWI</td>
+                        <td>7779384</td>
+                        <td>9691873</td>
+                        <td>80.26709</td>
+                      </tr>
+                      <tr>
+                        <td>NDBI</td>
+                        <td>4363307</td>
+                        <td>4363351</td>
+                        <td>99.99899</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">water_cells</th>
+                        <th scope="col">valid_water_mndwi</th>
+                        <th scope="col">valid_water_mndwi_percent</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>5328522</td>
+                        <td>3418402</td>
+                        <td>64.15291</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 3 × 2
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">min</th>
+                        <th scope="col">max</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">NDVI</th>
+                        <td>-0.9963702</td>
+                        <td>1.0000000</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">MNDWI</th>
+                        <td>-1.0000000</td>
+                        <td>1.0000000</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">NDBI</th>
+                        <td>-0.9969419</td>
+                        <td>0.9972565</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-25-12">9. From maps to quantitative ecology</h2>
             <p>
-              To illustrate spatial extraction, define four 500 m-radius buffers
-              centred on the CBD, Table Mountain plateau, a horticultural area
-              in Philippi and a point in the southern Cape Peninsula reserve.
-              These are illustrative geographical locations, not surveyed
-              habitat classes or random samples. We summarise the valid
-              terrestrial NDVI cells using the median and interquartile range.
-            </p>
-            <p>
-              A typical 500 m circle contains roughly 1,963 cells at 20 m
-              resolution. Some cells are excluded by the quality or reflectance
-              rules. The counts are spatial pixel counts; neighbouring pixels
-              are autocorrelated and must not be treated as independent
-              ecological replicates. Formal inference would require a suitable
-              sampling design, a larger collection of independent spatial units
-              and, if comparing dates, control for seasonality.
+              <strong>Interpretation — valid coverage.</strong> NDVI was defined
+              for 99.92% of the retained terrestrial domain (4,359,996 cells)
+              and NDBI for almost 100% (4,363,307 cells). MNDWI retained 80.27%
+              of the combined terrestrial and aquatic domain. Within
+              SCL-assigned water alone, however, only 3,418,402 of 5,328,522
+              cells (64.15%) produced a valid MNDWI under the stated rules. The
+              apparent gaps in the water panel therefore have a quantitative
+              basis. They must remain missing rather than be assigned a zero or
+              classified as land. All observed index ranges lie within the
+              expected −1 to +1 interval.
             </p>
           </section>
-          <section class="code-cell" id="cell-26">
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-40-18">
+              8. From spatial maps to descriptive quantitative ecology
+            </h2>
+            <h3 id="section-40-19">8.1. Define sampling areas</h3>
+            <p>
+              We now move from maps to measurements. Rather than selecting a
+              single pixel at each point, we define a 500 m-radius buffer around
+              four illustrative locations. Each buffer contains a group of
+              pixels from which we can examine the distribution of NDVI and the
+              spectral reflectance across the visible, near-infrared and
+              short-wave infrared bands.
+            </p>
+            <p>
+              The locations were selected to illustrate contrasts between an
+              urban centre, a mountain plateau, an agricultural landscape and
+              the southern Cape Peninsula. They are
+              <strong
+                >illustrative geographical areas, not surveyed habitat labels,
+                randomly selected sites or independent experimental
+                units</strong
+              >. In scientific work, the sampling design must precede formal
+              inference.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-41">
             <div class="code-toolbar">
-              <span>R · Cell 13</span
+              <span>R · Cell 17 · In [17]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>sampling_locations &lt;- data.frame(
+            <pre class="source-code"><code># List four illustrative locations using longitude and latitude.
+sampling_locations &lt;- data.frame(
   site = c("Cape Town CBD", "Table Mountain plateau",
-           "Philippi horticultural area", "Cape Peninsula reserve"),
+           "Philippi horticulture", "Cape Peninsula reserve"),
   longitude = c(18.423, 18.407, 18.563, 18.435),
   latitude = c(-33.925, -33.961, -34.028, -34.292)
 )
 
+# Convert coordinates to spatial points.
 sampling_points &lt;- st_as_sf(sampling_locations,
-  coords = c("longitude", "latitude"), crs = 4326
-) |&gt;
+                            coords = c("longitude", "latitude"), crs = 4326) |&gt;
+  # Project points into metres before buffering.
   st_transform(study_crs)
 
+# Create a 500 m-radius circle around each point.
 sampling_buffers &lt;- st_buffer(sampling_points, dist = 500, nQuadSegs = 90)
 
-# Default polygon extraction uses pixel centres (touches = FALSE).
-sampled_ndvi &lt;- terra::extract(ndvi, vect(sampling_buffers),
-                              touches = FALSE, ID = TRUE)
+# Extract projected coordinates for labels.
+sites_xy &lt;- cbind(st_drop_geometry(sampling_points),
+                  st_coordinates(sampling_points))
 
-site_summary &lt;- sampled_ndvi |&gt;
-  group_by(ID) |&gt;
-  summarise(
-    n = sum(!is.na(NDVI)),
-    q1 = quantile(NDVI, 0.25, na.rm = TRUE),
-    median = median(NDVI, na.rm = TRUE),
-    q3 = quantile(NDVI, 0.75, na.rm = TRUE),
-    .groups = "drop"
-  ) |&gt;
+# Assign one consistent colour to each location.
+site_colours &lt;- c(
+  "Cape Town CBD" = "#CE3674",
+  "Table Mountain plateau" = "#215EC9",
+  "Philippi horticulture" = "#EB9B27",
+  "Cape Peninsula reserve" = "#0D9D79"
+)
+
+# Build the sampling-area map.
+sampling_map &lt;- ggplot() +
+  # Use the natural-colour imagery as context.
+  geom_spatraster_rgb(data = display_reflectance, r = 3, g = 2, b = 1,
+                     max_col_value = 1, maxcell = display_cells,
+                     interpolate = FALSE) +
+  # Draw the true buffer boundaries.
+  geom_sf(data = sampling_buffers, aes(colour = site), fill = NA,
+          linewidth = 1.05, show.legend = FALSE) +
+  # Highlight buffer centres with larger markers.
+  geom_sf(data = sampling_points, aes(fill = site), shape = 21,
+          colour = "white", size = 4.5, stroke = 0.95) +
+  # Label sites without burying nearby markers.
+  geom_label_repel(data = sites_xy, aes(x = X, y = Y, label = site),
+                  inherit.aes = FALSE, seed = 28,
+                  colour = "white", fill = ink,
+                  size = 3.1, label.size = 0,
+                  box.padding = 0.6, max.overlaps = Inf,
+                  min.segment.length = 0, segment.colour = "white") +
+  # Match marker fill to site colours.
+  scale_fill_manual(values = site_colours) +
+  # Match buffer outlines to site colours.
+  scale_colour_manual(values = site_colours) +
+  # Add a distance scale bar.
+  annotation_scale(location = "bl", width_hint = 0.21,
+                   text_col = "white", bar_cols = c("white", ink)) +
+  # Apply the shared map styling.
+  map_frame + map_theme +
+  # Hide the redundant site legend.
+  theme(legend.position = "none") +
+  labs(title = "Illustrative sampling areas",
+       subtitle = "Four 500 m-radius buffers · point markers enlarged for readability")
+
+# Set the portrait dimensions.
+options(repr.plot.width = 10, repr.plot.height = 11)
+# Display the locations and buffers.
+print(sampling_map)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 1500420 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-10.jpg"
+                    alt="Original figure output from code cell 17"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong>Interpretation — sampling locations.</strong> The four
+              circles span visibly different landscape settings, from the dense
+              CBD to the mountain plateau, horticultural mosaic and southern
+              Peninsula. The centres are marked for legibility, while the
+              circles define the actual extraction areas. Each buffer samples
+              several surfaces, not a single homogeneous habitat; the following
+              distributions reveal that within-buffer variability.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-43-20">8.2. Examine the NDVI distributions</h3>
+            <p>
+              The default polygon extraction used here includes cells based on
+              their centres. A 500 m buffer contains approximately 1,963 cells
+              at 20 m resolution; invalid observations are omitted from the NDVI
+              distribution. Compute a median and interquartile range rather than
+              relying solely on an arithmetic mean, since these areas contain
+              mixed surfaces.
+            </p>
+            <p>
+              Neighbouring satellite pixels exhibit spatial autocorrelation.
+              Thousands of pixels in one buffer are not thousands of independent
+              ecological replicates. Accordingly, the graph is descriptive; we
+              do not perform a significance test on pixel counts.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-44">
+            <div class="code-toolbar">
+              <span>R · Cell 18 · In [18]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Extract NDVI for cells whose centres fall inside buffers.
+sampled_ndvi &lt;- terra::extract(ndvi, vect(sampling_buffers),
+                              touches = FALSE, ID = TRUE) |&gt;
+  # Match the returned polygon ID to its site name.
   mutate(site = sampling_locations$site[ID])
 
-site_summary</code></pre>
+# Summarise the sampled NDVI values by site.
+site_summary &lt;- sampled_ndvi |&gt;
+  # Calculate the statistics separately for each buffer.
+  group_by(site) |&gt;
+  summarise(
+    # Count all extracted cells.
+    cells = n(),
+    # Count non-missing NDVI observations.
+    valid_cells = sum(!is.na(NDVI)),
+    # Calculate the 25th percentile.
+    q1 = quantile(NDVI, 0.25, na.rm = TRUE),
+    # Calculate the 50th percentile.
+    median = median(NDVI, na.rm = TRUE),
+    # Calculate the 75th percentile.
+    q3 = quantile(NDVI, 0.75, na.rm = TRUE),
+    # Return an ungrouped table.
+    .groups = "drop"
+  )
+
+# Display a rounded copy without altering the stored values.
+site_summary |&gt;
+  mutate(across(c(q1, median, q3), ~round(.x, 3))) |&gt;
+  # Order sites from lowest to highest median NDVI.
+  arrange(median)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 4 × 6
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">site</th>
+                        <th scope="col">cells</th>
+                        <th scope="col">valid_cells</th>
+                        <th scope="col">q1</th>
+                        <th scope="col">median</th>
+                        <th scope="col">q3</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Cape Town CBD</td>
+                        <td>1957</td>
+                        <td>1936</td>
+                        <td>0.021</td>
+                        <td>0.082</td>
+                        <td>0.200</td>
+                      </tr>
+                      <tr>
+                        <td>Table Mountain plateau</td>
+                        <td>1970</td>
+                        <td>1337</td>
+                        <td>0.331</td>
+                        <td>0.406</td>
+                        <td>0.487</td>
+                      </tr>
+                      <tr>
+                        <td>Philippi horticulture</td>
+                        <td>1971</td>
+                        <td>1971</td>
+                        <td>0.269</td>
+                        <td>0.414</td>
+                        <td>0.585</td>
+                      </tr>
+                      <tr>
+                        <td>Cape Peninsula reserve</td>
+                        <td>1963</td>
+                        <td>1963</td>
+                        <td>0.411</td>
+                        <td>0.444</td>
+                        <td>0.468</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </section>
-          <section class="code-cell" id="cell-27">
+          <section class="code-cell" id="cell-45">
             <div class="code-toolbar">
-              <span>R · Cell 14</span
+              <span>R · Cell 19 · In [19]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>site_summary$site &lt;- factor(site_summary$site, levels = rev(sampling_locations$site))
+            <pre class="source-code"><code># Control the order of sites on the y-axis.
+sampled_ndvi$site &lt;- factor(sampled_ndvi$site,
+                            levels = rev(sampling_locations$site))
+# Apply the same order to summary labels and points.
+site_summary$site &lt;- factor(site_summary$site,
+                            levels = rev(sampling_locations$site))
 
-samples_map &lt;- true_colour +
-  geom_sf(data = sampling_buffers, colour = "#D26742", fill = NA,
-          linewidth = 0.65) +
-  geom_sf(data = sampling_points, colour = "#D26742", size = 2) +
-  labs(title = "Sampling locations", subtitle = "500 m buffers")
+# Plot valid NDVI observations by site.
+ndvi_distributions &lt;- ggplot(
+  filter(sampled_ndvi, !is.na(NDVI)),
+  aes(x = NDVI, y = site, fill = site, colour = site)
+) +
+  # Show the density of NDVI values.
+  geom_violin(trim = TRUE, scale = "width", alpha = 0.33,
+              linewidth = 0.65, orientation = "y") +
+  # Overlay the median, interquartile range and whiskers.
+  geom_boxplot(width = 0.20, fill = "white", alpha = 0.92,
+               linewidth = 0.65, outlier.shape = NA, orientation = "y") +
+  # Mark each computed median.
+  geom_point(data = site_summary, aes(x = median, y = site, colour = site),
+             inherit.aes = FALSE, shape = 21, fill = "white",
+             size = 3.2, stroke = 1.3) +
+  # Label each site with its valid pixel count.
+  geom_text(data = site_summary,
+            aes(x = 0.96, y = site,
+                label = paste0("n = ", comma(valid_cells))),
+            inherit.aes = FALSE, colour = muted_ink, size = 3.2,
+            hjust = 1, vjust = -1.25) +
+  # Reuse site-specific fill colours.
+  scale_fill_manual(values = site_colours) +
+  # Reuse site-specific outline colours.
+  scale_colour_manual(values = site_colours) +
+  # Set NDVI axis ticks.
+  scale_x_continuous(breaks = seq(-0.2, 1, 0.2)) +
+  # Zoom the display without changing the statistics.
+  coord_cartesian(xlim = c(-0.2, 1)) +
+  labs(title = "NDVI distributions", subtitle = "Violin density, median and interquartile range",
+       x = "NDVI (unitless)", y = NULL) +
+  # Style the distribution chart.
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(size = 16, face = "bold", colour = ink),
+        plot.subtitle = element_text(size = 10, colour = muted_ink),
+        legend.position = "none",
+        axis.text = element_text(colour = ink),
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank(),
+        plot.margin = margin(10, 12, 10, 8))
 
-ndvi_summary_plot &lt;- ggplot(site_summary, aes(y = site)) +
-  geom_segment(aes(x = q1, xend = q3, yend = site),
-               colour = "#82AD91", linewidth = 3, lineend = "round") +
-  geom_point(aes(x = median), size = 3.5, colour = "#164E46") +
-  geom_text(aes(x = 0.98, label = paste0("n = ", scales::comma(n))),
-            hjust = 1, size = 3, colour = "#516D72") +
-  scale_x_continuous(limits = c(-0.1, 1), breaks = seq(0, 1, 0.2)) +
-  labs(x = "NDVI (unitless)", y = NULL, title = "Median and interquartile range") +
-  theme_minimal(base_size = 11) +
-  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
-        plot.title = element_text(face = "bold", colour = "#153C43"))
+# Join the sampling map with the distributions.
+sample_figure &lt;- (sampling_map | ndvi_distributions) +
+  # Give the distribution chart more width.
+  plot_layout(widths = c(1, 1.4)) +
+  # Add the shared title and interpretation boundary.
+  plot_annotation(title = "From the landscape to the pixel",
+                  subtitle = "Descriptive analysis of valid terrestrial observations in four illustrative buffers",
+                  caption = "Pixel counts are not independent replicates; no inferential test is presented.",
+                  theme = theme(plot.title = element_text(size = 22, face = "bold",
+                                                          colour = ink),
+                                plot.subtitle = element_text(colour = muted_ink,
+                                                             size = 11),
+                                plot.caption = element_text(colour = muted_ink,
+                                                            hjust = 0)))
 
-samples_map + ndvi_summary_plot + plot_layout(widths = c(1, 1.5))</code></pre>
+# Set the combined landscape dimensions.
+options(repr.plot.width = 15, repr.plot.height = 9)
+# Display the map and distributions.
+print(sample_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-11.jpg"
+                    alt="Original figure output from code cell 19"
+                  />
+                </figure>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
             <p>
-              <img
-                src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-04.jpg"
-                alt="Real Sentinel-2 NDVI summary by four illustrative 500 m buffers; median and interquartile range from valid pixels."
-              />
+              <strong>Interpretation — NDVI distributions.</strong> The Cape
+              Town CBD has the lowest median NDVI (0.082) and an interquartile
+              range of 0.021–0.200. Most valid pixels therefore have a weak
+              vegetation signal, although the longer positive tail is consistent
+              with isolated vegetation or mixed pixels. The Table Mountain
+              plateau has a substantially higher median (0.406), with an
+              interquartile range of 0.331–0.487, reflecting heterogeneous
+              terrestrial surfaces.
             </p>
             <p>
-              <em
-                >Figure 4. Median NDVI with the middle 50% of valid terrestrial
-                pixels. The CBD has a lower greenness signal than the other
-                sampled locations on this acquisition.</em
-              >
+              Philippi horticulture has a similar median (0.414), but the widest
+              interquartile range (0.269–0.585). Its broad distribution is
+              consistent with a mixture of actively growing vegetation and less
+              vegetated surfaces. The Cape Peninsula reserve has the highest
+              median (0.444) and the narrowest interquartile range (0.411–0.468)
+              of the four sampled buffers, indicating a comparatively
+              concentrated NDVI distribution among retained pixels on this date.
+            </p>
+            <p>
+              The Table Mountain buffer contains only 1,337 valid cells out of
+              1,970 extracted, compared with 1,936 of 1,957 in the CBD and all
+              extracted cells in the Philippi and Peninsula buffers. Masking
+              removes a larger share of the mountain observations, which may
+              affect comparisons of its distribution. The medians do not
+              demonstrate a statistically significant difference: pixels within
+              each buffer are spatially dependent, and the four locations were
+              selected illustratively.
             </p>
           </section>
           <section class="markdown-cell">
-            <table>
-              <thead>
-                <tr>
-                  <th align="left">Illustrative location (500 m radius)</th>
-                  <th align="right">Valid NDVI cells</th>
-                  <th align="right">Median</th>
-                  <th align="right">25th–75th percentile</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td align="left">Cape Town CBD</td>
-                  <td align="right">1,936</td>
-                  <td align="right">0.082</td>
-                  <td align="right">0.021–0.200</td>
-                </tr>
-                <tr>
-                  <td align="left">Table Mountain plateau</td>
-                  <td align="right">1,337</td>
-                  <td align="right">0.406</td>
-                  <td align="right">0.331–0.487</td>
-                </tr>
-                <tr>
-                  <td align="left">Philippi horticultural area</td>
-                  <td align="right">1,971</td>
-                  <td align="right">0.414</td>
-                  <td align="right">0.269–0.585</td>
-                </tr>
-                <tr>
-                  <td align="left">Cape Peninsula reserve</td>
-                  <td align="right">1,963</td>
-                  <td align="right">0.444</td>
-                  <td align="right">0.411–0.468</td>
-                </tr>
-              </tbody>
-            </table>
+            <h3 id="section-47-21">8.3. Reconstruct the spectral signature</h3>
             <p>
-              The CBD has both the lowest median and a low first quartile,
-              consistent with a highly built environment. The horticultural area
-              exhibits a comparatively broad interquartile range, consistent
-              with variable vegetation, exposed soil and other surfaces within
-              the buffer. The southern peninsula point exhibits a stronger, more
-              concentrated vegetation signal. These observations describe the
-              selected buffers on one date; they do not establish causation or
-              identify specific vegetation types. Small differences from the
-              example counts may occur from polygon approximations at buffer
-              edges.
+              A spectral signature describes how a surface reflects radiation as
+              a function of wavelength. Sentinel-2 measures discrete wavelength
+              intervals, not a continuous spectrum. We summarise the individual
+              band reflectances in each buffer using the median and
+              interquartile range, retaining only SCL-defined terrestrial
+              pixels.
+            </p>
+            <p>
+              The profiles below explain the index calculations. Inspect the
+              contrast between red and NIR reflectance across the buffers and
+              then look at NIR relative to SWIR. Notice why two areas with
+              similar visible colour may produce different NDVI or NDBI.
+              Differences among surfaces need not imply differences in species
+              composition.
             </p>
           </section>
-          <section class="markdown-cell">
-            <h2 id="section-30-13">10. Export the results for GIS</h2>
-            <p>
-              We now have five aligned reflectance bands, a categorical quality
-              layer and three single-band index rasters. Write the indices in
-              floating-point GeoTIFF format (keeping missing values as NoData),
-              and save the sampling geometry and summary table for QGIS or
-              ArcGIS Pro. The products retain EPSG:32734 and 20 m pixel
-              dimensions. They can be reprojected later if a specific GIS
-              project requires another coordinate system.
-            </p>
-          </section>
-          <section class="code-cell" id="cell-31">
+          <section class="code-cell" id="cell-48">
             <div class="code-toolbar">
-              <span>R · Cell 15</span
+              <span>R · Cell 20 · In [20]</span
               ><button class="copy-code" type="button">Copy code</button>
             </div>
             <!-- prettier-ignore -->
-            <pre class="source-code"><code>output_directory &lt;- file.path("outputs", "cape_town_sentinel2", scene_id, extent_tag)
-dir.create(output_directory, recursive = TRUE, showWarnings = FALSE)
+            <pre class="source-code"><code># Mask reflectance to retained terrestrial pixels.
+land_reflectance &lt;- mask(reflectance, ifel(land_pixels, 1, NA))
 
+# Match the five bands to approximate centre wavelengths.
+band_information &lt;- data.frame(
+  band = c("blue", "green", "red", "nir", "swir"),
+  wavelength = c(490, 560, 665, 842, 1610),
+  label = c("Blue", "Green", "Red", "NIR", "SWIR")
+)
+
+# Extract reflectance within each sampling buffer.
+sampled_reflectance &lt;- terra::extract(
+  land_reflectance, vect(sampling_buffers), touches = FALSE, ID = TRUE
+) |&gt;
+  # Assign the site name using polygon IDs.
+  mutate(site = sampling_locations$site[ID]) |&gt;
+  # Reshape the five band columns into long format.
+  pivot_longer(cols = all_of(band_information$band),
+               names_to = "band", values_to = "reflectance") |&gt;
+  # Attach the wavelength and display label for each band.
+  left_join(band_information, by = "band") |&gt;
+  # Remove missing or non-finite reflectance values.
+  filter(is.finite(reflectance))
+
+# Summarise each site and wavelength.
+spectral_summary &lt;- sampled_reflectance |&gt;
+  # Group by site and spectral band.
+  group_by(site, wavelength, label) |&gt;
+  summarise(
+    # Calculate median reflectance.
+    median = median(reflectance),
+    # Calculate the lower quartile.
+    q1 = quantile(reflectance, 0.25),
+    # Calculate the upper quartile.
+    q3 = quantile(reflectance, 0.75),
+    # Return an ungrouped summary.
+    .groups = "drop"
+  )
+
+# Keep the site order consistent with the sampling map.
+spectral_summary$site &lt;- factor(
+  spectral_summary$site, levels = sampling_locations$site
+)
+
+# Plot median reflectance against wavelength.
+spectral_profiles &lt;- ggplot(
+  spectral_summary, aes(x = wavelength, y = median,
+                        colour = site, fill = site, group = site)
+) +
+  # Shade the visible range.
+  annotate("rect", xmin = 400, xmax = 700, ymin = -Inf, ymax = Inf,
+           fill = "#FDEACB", alpha = 0.37) +
+  # Shade the near-infrared range.
+  annotate("rect", xmin = 700, xmax = 1000, ymin = -Inf, ymax = Inf,
+           fill = "#E6F4E5", alpha = 0.55) +
+  # Shade the short-wave infrared region shown.
+  annotate("rect", xmin = 1000, xmax = 1700, ymin = -Inf, ymax = Inf,
+           fill = "#E6E5FD", alpha = 0.55) +
+  # Show the interquartile range for each band.
+  geom_ribbon(aes(ymin = q1, ymax = q3), colour = NA, alpha = 0.13) +
+  # Connect the discrete band medians for comparison.
+  geom_line(linewidth = 1.15) +
+  # Mark measured band centres.
+  geom_point(shape = 21, size = 3.5, stroke = 0.95, colour = "white") +
+  # Match line colours to the sampling sites.
+  scale_color_manual(values = site_colours, name = NULL) +
+  # Match ribbon and point colours to the sites.
+  scale_fill_manual(values = site_colours, name = NULL) +
+  # Label the measured bands and centre wavelengths.
+  scale_x_continuous(breaks = band_information$wavelength,
+                     labels = paste0(band_information$label, "
+(",
+                                     band_information$wavelength, " nm)"),
+                     limits = c(420, 1690)) +
+  # Format reflectance to two decimal places.
+  scale_y_continuous(labels = label_number(accuracy = 0.01)) +
+  labs(title = "The landscape in wavelength space",
+       subtitle = "Median spectral reflectance and interquartile range · four sampling buffers",
+       x = "Sentinel-2 spectral band", y = "Bottom-of-atmosphere reflectance",
+       caption = paste("Points are discrete band measurements.",
+                       "Connecting lines and ribbons guide the eye; no intermediate wavelengths were observed.")) +
+  # Apply the profile-chart style.
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(size = 22, face = "bold", colour = ink),
+        plot.subtitle = element_text(size = 11, colour = muted_ink),
+        plot.caption = element_text(size = 9, colour = muted_ink, hjust = 0),
+        axis.text = element_text(colour = ink),
+        panel.grid.minor = element_blank(),
+        legend.position = "bottom",
+        legend.text = element_text(size = 10),
+        plot.margin = margin(12, 12, 10, 12))
+
+# Set a wide plot for the spectral profiles.
+options(repr.plot.width = 13, repr.plot.height = 7)
+# Display the profiles.
+print(spectral_profiles)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/satellite-imagery-r/satellite-imagery-r-figure-12.png"
+                    alt="Original figure output from code cell 20"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-49-22">
+              Interpretation — spectral reflectance profiles
+            </h3>
+            <p>
+              The spectral curves reveal differences that the RGB image alone
+              cannot resolve. The Philippi buffer (gold) has the strongest
+              median NIR reflectance and a pronounced rise between the red and
+              NIR bands; it also has relatively high SWIR reflectance and a wide
+              interquartile envelope. The Cape Peninsula reserve (teal) and
+              Table Mountain plateau (blue) show lower red reflectance and a
+              clear NIR rise. The CBD (pink) has a much smaller relative
+              red-to-NIR contrast, consistent with its low median NDVI.
+            </p>
+            <p>
+              Notice that the Cape Peninsula reserve has the highest median NDVI
+              despite Philippi having the highest median NIR reflectance. NDVI
+              is a <strong>relative</strong> contrast between red and NIR rather
+              than a direct measure of absolute NIR brightness. The SWIR–NIR
+              contrast also helps explain why dry or exposed surfaces can have
+              elevated NDBI even where they are not urban. The bands are
+              measured at discrete wavelengths; the lines and ribbons help
+              visual comparison, not interpolation of an observed hyperspectral
+              spectrum.
+            </p>
+            <p>
+              The ribbons describe the middle 50% of reflectance values within
+              each buffer; they are not confidence intervals. The profiles and
+              NDVI distributions are descriptive snapshots from 30 March 2024.
+              Species composition, ecological condition, or temporal change
+              cannot be established from these four locations and one
+              acquisition alone.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <hr />
+            <h2 id="section-50-23">9. Export your results</h2>
+            <p>
+              Each index is a continuous floating-point raster, referenced to
+              EPSG:32734 with 20 m pixels. These GeoTIFFs can be opened directly
+              in QGIS or ArcGIS Pro. We also save the sampling polygons,
+              numerical summaries, scene provenance, and optionally save the
+              <strong>same figure objects created above</strong> as
+              high-resolution PNG graphics by setting
+              <code>export_figures &lt;- TRUE</code>. No additional code outside
+              this notebook is needed to reproduce the analytical outputs or
+              maps.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-51">
+            <div class="code-toolbar">
+              <span>R · Cell 21 · In [21]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Create a scene- and AOI-specific export path.
+scene_output &lt;- file.path(output_directory, scene_id, extent_tag)
+# Create the export folder if needed.
+dir.create(scene_output, recursive = TRUE, showWarnings = FALSE)
+
+# Export each continuous index separately.
 for (index_name in names(indices)) {
-  writeRaster(indices[[index_name]],
-              file.path(output_directory, paste0(index_name, "_20m.tif")),
-              datatype = "FLT4S", gdal = "COMPRESS=LZW", overwrite = TRUE)
+  # Write a compressed, georeferenced float32 GeoTIFF.
+  writeRaster(
+    indices[[index_name]],
+    file.path(scene_output, paste0(index_name, "_20m.tif")),
+    datatype = "FLT4S", gdal = "COMPRESS=LZW", overwrite = TRUE
+  )
 }
 
-st_write(sampling_buffers,
-         file.path(output_directory, "sampling_buffers.gpkg"),
+# Save the sample polygons as a GeoPackage.
+st_write(sampling_buffers, file.path(scene_output, "sampling_buffers.gpkg"),
          delete_dsn = TRUE, quiet = TRUE)
 
-write.csv(site_summary,
-          file.path(output_directory, "ndvi_buffer_summary.csv"),
+# Save NDVI statistics for each buffer.
+write.csv(site_summary, file.path(scene_output, "ndvi_buffer_summary.csv"),
+          row.names = FALSE)
+# Save index-specific valid coverage.
+write.csv(index_quality, file.path(scene_output, "index_quality_summary.csv"),
+          row.names = FALSE)
+# Save the band reflectance summaries.
+write.csv(spectral_summary, file.path(scene_output, "spectral_summary.csv"),
+          row.names = FALSE)
+# Save the full-AOI quality counts.
+write.csv(quality_summary, file.path(scene_output, "scene_quality_summary.csv"),
           row.names = FALSE)
 
-write.csv(valid_summary,
-          file.path(output_directory, "index_quality_summary.csv"),
-          row.names = FALSE)
-
+# Record the scene, grid, calibration and mask rules.
 writeLines(c(
   paste("Scene:", scene_id),
   paste("Acquisition:", scene$properties$datetime),
-  paste("EPSG:", study_crs),
-  paste("AOI:", extent_tag),
+  paste("CRS EPSG:", study_crs),
+  paste("AOI extent:", extent_tag),
   paste("BOA quantification:", quantification),
   paste("BOA offset:", reflectance_offset),
-  "SCL retained: 4, 5, 6; land-only indices use 4, 5",
-  "Normalised differences exclude negative input reflectance"
-), file.path(output_directory, "provenance.txt"))
+  "Analysis grid: 20 m",
+  "SCL retained class codes: 4, 5, 6. Land-only indices retain 4 and 5.",
+  "Normalised differences exclude negative inputs and zero denominators."
+), file.path(scene_output, "provenance.txt"))
 
-# Optional publication-quality graphics
-ggsave(file.path(output_directory, "true_colour.png"),
-       true_colour + locator + plot_layout(widths = c(3, 1.1)),
-       width = 10, height = 10, dpi = 300, bg = "#F6F6F1")
-ggsave(file.path(output_directory, "vegetation.png"),
-       false_colour + ndvi_map, width = 10, height = 9, dpi = 300)
-ggsave(file.path(output_directory, "water_built.png"),
-       mndwi_map + ndbi_map, width = 10, height = 9, dpi = 300)
+# Figure objects are the very same ggplot / patchwork objects printed above.
+# Set export_figures to TRUE to save high-resolution PNG copies.
+export_figures &lt;- FALSE
 
-list.files(output_directory)</code></pre>
+# Run the optional figure export only when enabled.
+if (export_figures) {
+  # Collect the same plots printed in the notebook.
+  figure_objects &lt;- list(
+    Cape_Town_Atlas = cape_town_atlas,
+    True_Colour = true_colour,
+    False_Colour = composite_comparison,
+    Pixel_Quality = quality_figure,
+    NDVI = ndvi_map,
+    MNDWI = mndwi_map,
+    NDBI = ndbi_map,
+    Index_Atlas = index_atlas,
+    Sampling_Areas = sampling_map,
+    NDVI_Distributions = sample_figure,
+    Spectral_Profiles = spectral_profiles
+  )
+
+  # Set export width and height in inches for each plot.
+  figure_sizes &lt;- data.frame(
+    width = c(12, 10.5, 13, 13, 10.5, 10.5, 10.5, 17, 10, 15, 13),
+    height = c(11, 12, 9.5, 8.7, 12, 12, 12, 9.5, 11, 9, 7)
+  )
+
+  # Loop over the existing figure objects.
+  for (i in seq_along(figure_objects)) {
+    # Save each figure at 250 dots per inch.
+    ggsave(file.path(scene_output, paste0(names(figure_objects)[i], ".png")),
+           plot = figure_objects[[i]], width = figure_sizes$width[i],
+           height = figure_sizes$height[i], dpi = 250,
+           bg = paper)
+  }
+}
+
+# Show the exported filenames.
+list.files(scene_output)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">[1] "index_quality_summary.csv" "MNDWI_20m.tif"            
+[3] "NDBI_20m.tif"              "NDVI_20m.tif"             
+[5] "ndvi_buffer_summary.csv"   "provenance.txt"           
+[7] "sampling_buffers.gpkg"     "scene_quality_summary.csv"
+[9] "spectral_summary.csv"     
+</pre>
+              </div>
+            </details>
           </section>
           <section class="markdown-cell">
-            <h2 id="section-32-14">11. Extend the analysis</h2>
+            <hr />
+            <h2 id="section-52-24">10. Extensions and further reading</h2>
             <p>
-              The method is intentionally open-ended. A useful next exercise
-              would be to find a winter scene that covers the same grid, apply
-              the same preprocessing and compare summer and winter NDVI. Use the
-              same reflectance scaling, seasonally meaningful dates, a common
-              valid-pixel mask and a consistent colour scale. Differences in
-              acquisition geometry, clouds and phenology can imitate change; a
-              simple subtraction is not necessarily ecological change.
+              Try replacing the scene with a winter acquisition and rerun the
+              notebook using the same analytical extent, mask policy and
+              indices. Compare the amount of valid coverage before calculating
+              differences using a shared valid-pixel mask. If you compare
+              different seasons, remember that phenology, illumination, rainfall
+              and crop cycles influence spectral measurements even without
+              land-cover change.
             </p>
             <p>
-              Try changing the sampling locations or buffer radius. Examine what
-              happens to the distribution of valid pixels and the median NDVI.
-              If the scientific goal is to distinguish fynbos from plantations,
-              built areas or agriculture, use validated reference observations
-              and classification methods rather than assigning universal
-              thresholds to a single index.
+              Another direction is to build a supervised land-cover classifier
+              using reference observations and multiple spectral features,
+              instead of assuming universal thresholds for NDVI, MNDWI or NDBI.
             </p>
-            <h3 id="section-32-15">Data and reading</h3>
+            <h3 id="section-52-25">Data and references</h3>
             <ul>
               <li>
+                Copernicus.
                 <a
                   href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html"
-                  >Copernicus Sentinel-2 L2A documentation</a
-                >
-                — spectral bands, scene classification and product
-                characteristics.
-              </li>
-              <li>
-                <a
-                  href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a"
-                  >Microsoft Planetary Computer: Sentinel-2 L2A</a
-                >
-                — public catalogue and COG assets;
-                <a
-                  href="https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20240330T081609_R121_T34HBH_20240330T121255"
-                  >fixed source item</a
+                  >Sentinel-2 Level-2A product documentation</a
                 >.
               </li>
               <li>
-                <a href="https://www.naturalearthdata.com/">Natural Earth</a> —
-                locator map boundaries (public domain).
-              </li>
-              <li>
+                Microsoft Planetary Computer.
                 <a
-                  href="https://rspatial.github.io/terra/reference/terra-package.html"
-                  >terra documentation</a
-                >
-                and
-                <a href="https://dieghernan.github.io/tidyterra/"
-                  >tidyterra documentation</a
-                >
-                — raster processing and visualisation in R.
+                  href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a"
+                  >Sentinel-2 Level-2A data</a
+                >.
+                <a
+                  href="https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a/items/S2B_MSIL2A_20240330T081609_R121_T34HBH_20240330T121255"
+                  >Pinned scene metadata</a
+                >.
               </li>
               <li>
-                Rouse et al. (1974),
+                Natural Earth.
+                <a href="https://www.naturalearthdata.com/"
+                  >Public-domain vector boundaries</a
+                >, 1:50 million.
+              </li>
+              <li>
+                Rouse, J. W. et al. (1974).
                 <em
                   >Monitoring vegetation systems in the Great Plains with
                   ERTS</em
-                >
-                — NDVI.
+                >. Third Earth Resources Technology Satellite-1 Symposium.
               </li>
               <li>
-                Xu (2006),
+                Xu, H. (2006). Modification of normalised difference water index
+                (NDWI) to enhance open water features in remotely sensed
+                imagery. <em>International Journal of Remote Sensing</em>.
                 <a href="https://doi.org/10.1080/01431160600589179"
-                  >Modification of normalised difference water index (NDWI) to
-                  enhance open water features</a
+                  >https://doi.org/10.1080/01431160600589179</a
                 >.
               </li>
               <li>
-                Zha, Gao &amp; Ni (2003),
+                Zha, Y., Gao, J. &amp; Ni, S. (2003). Use of normalized
+                difference built-up index in automatically mapping urban areas
+                from TM imagery.
+                <em>International Journal of Remote Sensing</em>.
                 <a href="https://doi.org/10.1080/01431160304987"
-                  >Use of normalized difference built-up index in automatically
-                  mapping urban areas from TM imagery</a
+                  >https://doi.org/10.1080/01431160304987</a
                 >.
+              </li>
+              <li>
+                Muir, J. (1911).
+                <a href="https://www.gutenberg.org/ebooks/32540"
+                  ><em>My First Summer in the Sierra</em></a
+                >, Chapter VI (opening quotation).
               </li>
             </ul>
             <p>
-              Data attribution: imagery derived from Copernicus Sentinel-2 data
-              (2024), retrieved via the Microsoft Planetary Computer. The
-              rendered examples are display graphics; the exported GeoTIFFs are
-              the analytical products.
+              <strong>Data attribution:</strong> Copernicus Sentinel-2 data
+              (2024), distributed through the Microsoft Planetary Computer;
+              locational context from Natural Earth. All cartographic and
+              analytical graphics within this notebook are produced directly by
+              their R code cells. Silvi is an original decorative Les Hyperion
+              mascot illustration and does not represent satellite data.
             </p>
+          </section>
+          <section class="code-cell" id="cell-53">
+            <div class="code-toolbar">
+              <span>R · Cell 22 · In [22]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Record the software and package versions for reproducibility.
+sessionInfo()</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">R version 4.6.2 (2026-10-29)
+Platform: x86_64-conda-linux-gnu
+Running under: Debian GNU/Linux 13 (trixie)
+
+Matrix products: default
+BLAS/LAPACK: &lt;working-directory&gt;/r-runtime/env/lib/libopenblasp-r0.3.34.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Africa/Johannesburg
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+ [1] ggrepel_0.9.8    scales_1.4.0     xml2_1.6.0       httr2_1.3.0     
+ [5] tidyr_1.3.2      dplyr_1.2.1      patchwork_1.3.2  ggspatial_1.1.11
+ [9] ggplot2_4.0.5    tidyterra_1.3.1  sf_1.1-3         terra_1.9-50    
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6        jsonlite_2.1.0      compiler_4.6.2     
+ [4] tidyselect_1.2.1    Rcpp_1.1.2          textshaping_1.1.0  
+ [7] systemfonts_1.3.6   R6_2.6.1            labeling_0.4.3     
+[10] generics_0.1.4      curl_8.3.0          classInt_0.4-11    
+[13] tibble_3.3.1        units_1.0-1         DBI_1.4.0          
+[16] pillar_1.11.1       RColorBrewer_1.1-3  rlang_1.3.0        
+[19] utf8_1.2.6          S7_1.0.1            cli_3.6.6          
+[22] withr_3.0.3         magrittr_2.0.5      class_7.3-24       
+[25] grid_4.6.2          lifecycle_1.0.5     vctrs_0.7.4        
+[28] KernSmooth_2.23-27  data.table_1.18.6.1 proxy_0.4-29       
+[31] glue_1.8.1          farver_2.1.2        ragg_1.6.0         
+[34] codetools_0.2-20    e1071_1.7-17        purrr_1.2.2        
+[37] tools_4.6.2         pkgconfig_2.0.3    
+</pre>
+              </div>
+            </details>
           </section>
           <div class="reader-end">
             <p>You’ve reached the end of this notebook.</p>
