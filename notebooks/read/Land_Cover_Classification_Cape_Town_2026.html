@@ -1,0 +1,4115 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Land Cover Classification with Random Forest — Les Hyperion</title>
+    <meta
+      name="description"
+      content="Classify Cape Town using Sentinel-2 imagery from 2026, ESA WorldCover reference labels, Random Forest, spatial validation and model support."
+    />
+    <meta name="theme-color" content="#0f2d3a" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../../assets/brand/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      sizes="192x192"
+      href="../../assets/brand/favicon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../../assets/brand/apple-touch-icon.png"
+    />
+    <script src="../../js/theme-init.js"></script>
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/silvi.css" />
+    <link rel="stylesheet" href="../../css/revision.css" />
+    <link rel="stylesheet" href="../../css/refinement.css" />
+    <link rel="stylesheet" href="../../css/reader.css" />
+  </head>
+  <body class="reader-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="../../index.html"
+          aria-label="Les Hyperion — home"
+          ><img
+            class="brand-face"
+            src="../../assets/brand/silvi-face.png"
+            alt=""
+            width="55"
+            height="59"
+          /><span class="brand-name" aria-hidden="true"
+            >LES HYPERI<svg
+              class="compass-o"
+              viewBox="0 0 36 46"
+              aria-hidden="true"
+            >
+              <circle
+                cx="18"
+                cy="23"
+                r="14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                fill="currentColor"
+              /></svg
+            >N</span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a
+          ><a href="../../research.html">Research</a
+          ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+          ><a href="../../carbon.html">Carbon</a
+          ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-button theme-toggle"
+            data-theme-toggle
+            aria-label="Switch colour theme"
+          >
+            <svg
+              class="moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.6 13.7A8.8 8.8 0 0 1 10.3 3.4a8.8 8.8 0 1 0 10.3 10.3Z"
+              /></svg
+            ><svg
+              class="sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg></button
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="../../index.html">Home</a
+        ><a href="../../research.html">Research</a
+        ><a href="../../notebooks.html" aria-current="page">Notebooks</a
+        ><a href="../../carbon.html">Carbon</a
+        ><a href="../../about.html">About</a><a href="../../cv.html">CV</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="reader-bar">
+        <div class="reader-bar-inner">
+          <a href="../../notebooks.html"
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 12H5m6-6-6 6 6 6" />
+            </svg>
+            Notebooks</a
+          ><span class="reader-crumb"
+            >Spatial &amp; Remote Sensing / Part 4</span
+          ><a href="../Land_Cover_Classification_Cape_Town_2026.ipynb" download
+            ><svg
+              class=""
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+            </svg>
+            Download notebook</a
+          >
+        </div>
+      </div>
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <figure
+            class="silvi-scene reader-silvi"
+            data-silvi-scene="notebook-Land_Cover_Classification_Cape_Town_2026"
+          >
+            <div class="silvi-stage">
+              <img
+                src="../../assets/brand/silvi-landcover.png"
+                alt="Exploring Land Cover Classification with Random Forest with Silvi"
+                width="480"
+                height="250"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+          <details class="reader-contents" open>
+            <summary>In this notebook</summary>
+            <nav aria-label="Notebook contents">
+              <a href="#section-0-0"
+                >Land Cover Classification with Random Forest</a
+              ><a href="#section-1-3">1. Prepare the R environment</a
+              ><a href="#section-3-5"
+                >2. Delineate Cape Town and select recent imagery</a
+              ><a href="#section-13-9"
+                >3. Acquire and harmonise the satellite bands</a
+              ><a href="#section-15-10">4. Obtain land-cover reference labels</a
+              ><a href="#section-25-14">5. Construct spectral predictors</a
+              ><a href="#section-31-16"
+                >6. Sample reference cells and separate the validation data</a
+              ><a href="#section-39-19">7. Train a Random Forest classifier</a
+              ><a href="#section-42-20"
+                >8. Evaluate agreement with the 2021 reference</a
+              ><a href="#section-51-22"
+                >9. Predict land cover on 10 March 2026</a
+              ><a href="#section-58-24">10. Describe the mapped class areas</a
+              ><a href="#section-61-25">11. Save the reproducible outputs</a
+              ><a href="#section-63-26">12. Limitations and extensions</a>
+            </nav>
+          </details>
+          <div class="reader-tools">
+            <button id="toggle-outputs" aria-pressed="false">
+              Collapse outputs
+            </button>
+            <button class="print-button">Print notebook</button>
+          </div>
+          <p>Original code and saved outputs.<br />64 cells</p>
+        </aside>
+        <article class="notebook-document">
+          <div class="reader-intro">
+            <p class="eyebrow">Spatial &amp; Remote Sensing · 2026-12-30</p>
+          </div>
+          <section class="markdown-cell">
+            <h1 id="section-0-0">
+              Land Cover Classification with Random Forest
+            </h1>
+            <h3 id="section-0-1">
+              <em>A supervised remote-sensing workflow for Cape Town (2026)</em>
+            </h3>
+            <hr />
+            <blockquote>
+              <p>
+                “A map is not the territory it represents.”<br />— Alfred
+                Korzybski, <em>Science and Sanity</em> (1933), p. 58.
+              </p>
+            </blockquote>
+            <hr />
+            <p>
+              Satellite imagery records the way surfaces interact with
+              electromagnetic radiation. It does not, however, directly tell us
+              whether a pixel represents a tree, a building, a crop field or
+              exposed soil. Land-cover classification seeks to translate those
+              spectral measurements into meaningful categories. In this
+              notebook, we continue our exploration of Cape Town by moving
+              beyond spectral indices and training a supervised machine-learning
+              model to map the landscape.
+            </p>
+            <p>
+              Our target is a real
+              <strong>Sentinel-2B observation acquired on 10 March 2026</strong
+              >. Since the freely accessible reference product used here
+              describes 2021, we train and evaluate our model against a
+              seasonally matched Sentinel-2B image from
+              <strong>16 March 2021</strong>. We then transfer that model to the
+              2026 scene. This distinction matters: agreement with older
+              reference labels cannot establish the accuracy of the new map.
+            </p>
+            <p>
+              We will classify five broad land-cover groups on a common 40 m
+              grid, contrast conventional random and spatially separated
+              validation, examine model reliance on individual spectral
+              variables, visualise the spectral signatures of the reference
+              classes, and produce a recent classified map, a map of model
+              support and a quantitative account of mapped area.
+            </p>
+            <h3 id="section-0-2">What you will learn</h3>
+            <p>By the end of this notebook, you will be able to:</p>
+            <ul>
+              <li>
+                Calculate spectral indices and examine their ability to
+                distinguish land-cover classes.
+              </li>
+              <li>
+                Generate labelled training samples and implement random and
+                spatially separated validation strategies.
+              </li>
+              <li>
+                Train a Random Forest classifier using spectral reflectance
+                bands and derived indices.
+              </li>
+              <li>
+                Evaluate classification performance using confusion matrices,
+                precision, recall, F1 scores and balanced accuracy.
+              </li>
+              <li>Assess the relative importance of spectral predictors.</li>
+              <li>
+                Apply a trained classifier to satellite imagery acquired at a
+                different time.
+              </li>
+              <li>
+                Visualise land-cover predictions, model uncertainty and the
+                geographical distribution of classification results.
+              </li>
+              <li>
+                Estimate mapped land-cover areas and critically interpret the
+                limitations of satellite-derived classifications.
+              </li>
+              <li>
+                Export georeferenced classification products for further
+                analysis in GIS software.
+              </li>
+            </ul>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-1-3">1. Prepare the R environment</h2>
+            <p>
+              On the first run, the imagery and the reference raster are
+              accessed over the internet. The acquisition step may take several
+              minutes, depending on connection speed. The clipped inputs are
+              cached in <code>cape_town_landcover/data/</code>; the final
+              raster, model and tables are saved in
+              <code>cape_town_landcover/outputs/</code>. No API key, Earth
+              Engine account or manually prepared training file is needed. The
+              cache assumes this notebook's fixed AOI and 40 m grid; if you
+              change either, delete the cached inputs and rerun.
+            </p>
+            <h3 id="section-1-4">Cartographic conventions</h3>
+            <p>
+              We use custom colour palettes shared across the mapping notebooks.
+              NDVI moves from violet through warm sand to green, MNDWI from
+              golden brown through cream to blue, and NDBI from violet through
+              cream to coral. All three retain fixed limits of −1 to +1; their
+              colour stops are also consistent between notebooks. We allocate
+              more NDVI colour stops to the range where terrestrial vegetation
+              varies.
+            </p>
+            <p>
+              The bathymetry palette is defined for reuse in marine notebooks
+              but is not applied to terrestrial imagery. True- and false-colour
+              satellite composites retain their physical band assignments.
+              Colours representing sampling sites, validation designs or
+              land-cover classes encode categories, not numerical spectral-index
+              values.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-2">
+            <div class="code-toolbar">
+              <span>R · Cell 1 · In [1]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Install missing packages once, then restart the R kernel.
+# install.packages(c("terra", "sf", "tidyterra", "ggplot2", "ggspatial",
+#                    "patchwork", "dplyr", "tidyr", "httr2", "xml2",
+#                    "scales", "ggrepel", "ranger", "IRkernel"))
+
+suppressPackageStartupMessages({
+  # Read, process and export raster data.
+  library(terra)
+  # Handle vector geometries and projections.
+  library(sf)
+  # Draw SpatRasters in ggplot2.
+  library(tidyterra)
+  # Build figures.
+  library(ggplot2)
+  # Draw scale bars and north arrows.
+  library(ggspatial)
+  # Combine plot panels.
+  library(patchwork)
+  # Filter and summarise data.
+  library(dplyr)
+  # Reshape tables.
+  library(tidyr)
+  # Access the remote catalogue.
+  library(httr2)
+  # Read product calibration XML.
+  library(xml2)
+  # Format axis and legend labels.
+  library(scales)
+  # Reduce overlaps between labels.
+  library(ggrepel)
+})
+
+# Use a modest memory budget and reproducible random draws.
+set.seed(43)
+terraOptions(memfrac = 0.30, memmax = 0.5, progress = 0)
+# Set notebook display dimensions.
+options(repr.plot.width = 13, repr.plot.height = 9, repr.plot.res = 140)
+Sys.setenv(GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR",
+           GDAL_HTTP_TIMEOUT = "120",
+           GDAL_CACHEMAX = "128",
+           GDAL_HTTP_MAX_RETRY = "3")
+
+# Cache inputs separately from analysis outputs.
+workspace &lt;- "cape_town_landcover"
+data_directory &lt;- file.path(workspace, "data")
+output_directory &lt;- file.path(workspace, "outputs")
+dir.create(data_directory, recursive = TRUE, showWarnings = FALSE)
+dir.create(output_directory, recursive = TRUE, showWarnings = FALSE)
+
+
+# Shared visual style; these definitions do not change raster values.
+display_cells &lt;- 420000
+ink &lt;- "#171C45"
+muted_ink &lt;- "#465477"
+paper &lt;- "#FFFFFF"
+no_data_colour &lt;- "#F2F2F2"
+
+
+
+# Custom class palette for land cover
+class_names &lt;- c("Tree/shrub/grass", "Cropland", "Built-up", "Bare/sparse", "Water")
+class_colours &lt;- setNames(
+  c("#12633E", "#F9D654", "#C55225", "#B991CA", "#2675D4"),
+  class_names
+)
+
+# A different pair of colours for validation design comparisons.
+design_colours &lt;- c(Random = "#3671FF", Spatial = "#E520A6")
+split_colours &lt;- c(Train = "#00BFB0", Test = "#F832B5")
+
+# Bright paper backgrounds, strong titles, clean grids.
+chart_theme &lt;- theme_minimal(base_size = 13, base_family = "sans") +
+  theme(
+    plot.background = element_rect(fill = paper, colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.title = element_text(face = "bold", size = 16, colour = ink),
+    plot.subtitle = element_text(size = 11, colour = muted_ink),
+    plot.caption = element_text(size = 9, colour = muted_ink, hjust = 0),
+    axis.title = element_text(face = "bold", colour = ink),
+    axis.text = element_text(colour = muted_ink),
+    panel.grid.major = element_line(colour = "#E2E5F4", linewidth = 0.35),
+    panel.grid.minor = element_blank(),
+    strip.background = element_rect(fill = "#F2F2F2", colour = NA),
+    strip.text = element_text(face = "bold", colour = ink),
+    legend.title = element_text(face = "bold", colour = ink),
+    legend.text = element_text(colour = ink),
+    legend.position = "bottom",
+    plot.margin = margin(12, 16, 12, 16)
+  )
+
+# Consistent styling for multi-panel figure headings.
+figure_theme &lt;- theme(
+  plot.background = element_rect(fill = paper, colour = NA),
+  plot.title = element_text(size = 24, face = "bold", colour = ink),
+  plot.subtitle = element_text(size = 12, colour = muted_ink),
+  plot.caption = element_text(size = 9, colour = muted_ink, hjust = 0),
+  plot.margin = margin(14, 14, 14, 14)
+)
+
+# Les Hyperion geographic context colours.
+land_colour &lt;- "#CCCCCC"
+water_colour &lt;- "#9EBBD7"
+bathymetry_colours &lt;- c("#5E24D6", "#22496D", "#042F66",
+                        "#054780", "#1074A6", "#218EB7", "#48B5D2",
+                        "#72D0E1", "#9DDEE7", "#C6EDEC")
+polygon_colour &lt;- "#B4D79E"
+
+# NDVI: violet for negative values, warm sand near zero, green for high values.
+ndvi_colours &lt;- c("#35165D", "#69429D", "#B091D1", "#FFF0CE",
+                  "#EFD57E", "#D4D263", "#B0C75B", "#78B653",
+                  "#3A9F6F", "#177E66", "#084D43")
+
+# Allocate more colour stops to the vegetation-sensitive part of the range.
+ndvi_stops &lt;- c(-1, -0.5, -0.2, 0, 0.075, 0.15, 0.25,
+                0.4, 0.55, 0.75, 1)
+
+# MNDWI: golden land contrast, pale neutral and progressively deeper blues.
+mndwi_colours &lt;- c("#773609", "#B76A12", "#E7A23B", "#F6CF83",
+                   "#FFF3D6", "#BCE5F2", "#72CDD9", "#298BC4", "#154A92")
+
+# NDBI: violet negative contrast, cream neutral and deep warm coral positive.
+ndbi_colours &lt;- c("#332062", "#6351A9", "#A18AD9", "#D4C8ED",
+                  "#FFF3DB", "#FAC580", "#F28F50", "#CE4D34", "#7E261F")
+
+# Use identical colour stops and full-range legend limits in both notebooks.
+index_limits &lt;- c(-1, 1)
+index_breaks &lt;- seq(-1, 1, 0.5)
+index_stops &lt;- c(-1, -0.7, -0.4, -0.2, 0, 0.2, 0.4, 0.7, 1)</code></pre>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-3-5">
+              2. Delineate Cape Town and select recent imagery
+            </h2>
+            <p>
+              The rectangular study area encompasses the Cape Peninsula, Table
+              Bay, part of False Bay and the metropolitan landscape extending
+              eastward. It is a study window rather than the City of Cape Town
+              administrative boundary.
+            </p>
+            <p>
+              We use WGS 84 / UTM zone 34 South (EPSG:32734). A projected,
+              metre-based coordinate system supports consistent cell sizes,
+              spatial blocks, scale bars and area calculations. Sentinel-2's 10
+              m and 20 m bands are both aggregated to 40 m for this teaching
+              exercise. The coarser grid reduces computational demand while
+              retaining the major landscape patterns.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-4">
+            <div class="code-toolbar">
+              <span>R · Cell 2 · In [2]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Use the same Cape Peninsula extent as "Mapping with Satellite imagery", but a 40 m grid.
+study_crs &lt;- 32734
+# Choose the common cell size in metres.
+analysis_resolution &lt;- 40
+# Set the rectangular west/east/south/north bounds in metres.
+aoi_extent &lt;- ext(245000, 297000, 6193000, 6268000)
+
+# Define an aligned analysis raster and AOI polygon.
+analysis_grid &lt;- rast(aoi_extent, resolution = analysis_resolution,
+                      crs = paste0("EPSG:", study_crs))
+# Convert the raster extent into a vector polygon.
+aoi &lt;- st_as_sf(as.polygons(aoi_extent, crs = crs(analysis_grid)))
+# Transform to longitude/latitude for catalogue queries.
+aoi_wgs84 &lt;- st_transform(aoi, 4326)
+# Extract the geographic bounding box.
+search_bbox &lt;- st_bbox(aoi_wgs84)
+
+# Print geographic bounds and grid dimensions.
+data.frame(resolution_m = res(analysis_grid)[1],
+           columns = ncol(analysis_grid), rows = nrow(analysis_grid),
+           cells = ncell(analysis_grid),
+           square_kilometres = ncell(analysis_grid) *
+             prod(res(analysis_grid)) / 1e6)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">resolution_m</th>
+                        <th scope="col">columns</th>
+                        <th scope="col">rows</th>
+                        <th scope="col">cells</th>
+                        <th scope="col">square_kilometres</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>40</td>
+                        <td>1300</td>
+                        <td>1875</td>
+                        <td>2437500</td>
+                        <td>3900</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The rectangular analysis grid consists of 1,300 columns and 1,875
+              rows, spanning 52 × 75 km (3,900 km²). At 40 m resolution, each
+              cell represents 1,600 m². This resolution is appropriate for
+              identifying broad patterns in the Cape Town landscape, but narrow
+              roads, small gardens, individual buildings and thin shoreline
+              features may be mixed with surrounding surfaces.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-6-6">
+              Shared mapping configuration — run this cell before the figures
+            </h3>
+            <p>
+              All figure styles, geographic frames, class labels, colours and
+              reusable map layers are defined here and in Section 1. This is a
+              required setup cell, not an optional figure. The background,
+              colours and display_cells setting affect only cartographic
+              presentation; the classification continues to use every eligible
+              40 m cell. The plotting functions are defined once so later maps
+              do not depend on running an earlier figure.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-7">
+            <div class="code-toolbar">
+              <span>R · Cell 3 · In [3]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Set up the shared map frame, colour scheme and landmark labels.
+landmarks &lt;- data.frame(
+  place = c("Robben Island", "Cape Town CBD", "Table Mountain",
+            "Hout Bay", "Muizenberg", "Khayelitsha", "Cape Point"),
+  longitude = c(18.370, 18.424, 18.410, 18.350, 18.470, 18.670, 18.496),
+  latitude = c(-33.800, -33.925, -33.960, -34.047, -34.110, -34.040, -34.356)
+)
+# Turn coordinates into spatial points, then reproject.
+landmark_sf &lt;- st_as_sf(landmarks, coords = c("longitude", "latitude"), crs = 4326) |&gt;
+  st_transform(study_crs)
+# Keep projected X/Y coordinates for ggplot text layers.
+landmark_xy &lt;- cbind(st_drop_geometry(landmark_sf), st_coordinates(landmark_sf))
+
+# Keep all maps on the same projected extent with geographic ticks.
+map_frame &lt;- coord_sf(crs = st_crs(study_crs), datum = st_crs(4326),
+                      xlim = c(xmin(aoi_extent), xmax(aoi_extent)),
+                      ylim = c(ymin(aoi_extent), ymax(aoi_extent)), expand = FALSE)
+
+# Reuse one map border, background, graticule and legend style.
+map_theme &lt;- chart_theme +
+  theme(panel.background = element_rect(fill = no_data_colour, colour = NA),
+        panel.border = element_rect(fill = NA, colour = ink, linewidth = 0.65),
+        panel.grid.major = element_line(colour = "#CFDCE866",
+                                        linewidth = 0.3, linetype = "dotted"),
+        panel.grid.minor = element_blank(), axis.title = element_blank(),
+        axis.text = element_text(size = 9, colour = muted_ink),
+        plot.title = element_text(size = 16, face = "bold", colour = ink),
+        plot.subtitle = element_text(size = 10, colour = muted_ink),
+        plot.caption = element_text(size = 8, hjust = 0, colour = muted_ink),
+        legend.position = "bottom", legend.title = element_text(face = "bold"),
+        legend.text = element_text(size = 9), plot.margin = margin(8, 8, 8, 8),
+        plot.background = element_rect(fill = paper, colour = NA))
+
+# Create one reusable point layer.
+landmark_points &lt;- geom_point(data = landmark_xy, aes(x = X, y = Y),
+                             inherit.aes = FALSE, shape = 21,
+                             size = 2.4, fill = "#FFE12F", colour = ink)
+# Place labels with a fixed seed to minimise overlap.
+landmark_labels &lt;- geom_label_repel(data = landmark_xy, aes(x = X, y = Y, label = place),
+                                   inherit.aes = FALSE, seed = 43, size = 2.8,
+                                   fill = "#171C45EE", colour = "white",
+                                   fontface = "bold", linewidth = 0.1,
+                                   box.padding = 0.28, max.overlaps = Inf,
+                                   min.segment.length = 0, segment.colour = ink)
+# Keep three landmarks for compact maps.
+short_landmarks &lt;- filter(landmark_xy, place %in%
+                           c("Cape Town CBD", "Table Mountain", "Cape Point"))
+# Build the compact label layer.
+short_labels &lt;- geom_label_repel(data = short_landmarks, aes(X, Y, label = place),
+                                 inherit.aes = FALSE, seed = 43,
+                                 size = 2.7, fill = "#171C45EE", colour = "white",
+                                 linewidth = 0, max.overlaps = Inf,
+                                 min.segment.length = 0, segment.colour = ink)
+
+
+
+# Build an RGB composite for plotting only; reflectance stays unchanged.
+scene_map &lt;- function(scene_data, false_colour = FALSE, title, subtitle,
+                      full_labels = TRUE) {
+  # Choose RGB band order and stretch according to the composite.
+  if (false_colour) {
+    # Assign NIR to red, red to green, and green to blue.
+    bands &lt;- c("nir", "red", "green")
+    # Set the display maximum for brighter NIR reflectance.
+    upper &lt;- 0.38
+  } else {
+    # Use the visible red, green and blue bands.
+    bands &lt;- c("red", "green", "blue")
+    # Set the display maximum for visible reflectance.
+    upper &lt;- 0.24
+  }
+
+  # Stretch brightness and preserve the native band ordering.
+  rgb &lt;- clamp(scene_data$reflectance[[bands]] / upper,
+               lower = 0, upper = 1) ^ 0.60
+  # Select the full or compact label layer.
+  labels &lt;- if (full_labels) landmark_labels else short_labels
+
+  ggplot() +
+    # Draw a display-only RGB raster.
+    geom_spatraster_rgb(data = rgb, r = 1, g = 2, b = 3,
+                       max_col_value = 1, maxcell = display_cells,
+                       interpolate = FALSE) +
+    # Add projected vector boundaries.
+    geom_sf(data = aoi, fill = NA, colour = "#FFE12F", linewidth = 0.55) +
+    landmark_points + labels +
+    # Add a scale bar using the map projection.
+    annotation_scale(location = "bl", width_hint = 0.22,
+                     text_col = "white", bar_cols = c("white", ink)) +
+    # Show grid north.
+    annotation_north_arrow(location = "tr", which_north = "grid",
+                           style = north_arrow_orienteering) +
+    map_frame + map_theme + labs(title = title, subtitle = subtitle)
+}
+
+# Display the categorical raster with a visible no-data class.
+as_class_map &lt;- function(class_raster) {
+  # Convert NA to a display-only category numbered six.
+  map_raster &lt;- ifel(is.na(class_raster), 6, class_raster)
+  # Treat class IDs as categories instead of continuous numbers.
+  map_raster &lt;- as.factor(map_raster)
+  # Attach readable class names to integer IDs.
+  levels(map_raster) &lt;- data.frame(
+    ID = 1:6,
+    land_cover = c(class_names, "Not classified")
+  )
+  map_raster
+}
+
+# Reuse the same legend and geographic frame on every class map.
+landcover_map &lt;- function(class_raster, title, subtitle) {
+  ggplot() +
+    # Draw the raster; maxcell limits rendering, not analysis.
+    geom_spatraster(data = as_class_map(class_raster), maxcell = display_cells) +
+    # Apply the shared categorical colour lookup.
+    scale_fill_manual(
+      values = c(class_colours, "Not classified" = no_data_colour),
+      breaks = c(class_names, "Not classified"), drop = FALSE,
+      name = "Land cover",
+      guide = guide_legend(nrow = 2, byrow = TRUE)
+    ) +
+    short_labels + map_frame + map_theme +
+    labs(title = title, subtitle = subtitle)
+}
+
+# All shared map dependencies are now available to every later figure.
+stopifnot(all(c("display_cells", "short_labels", "map_frame",
+                "map_theme", "class_colours") %in% ls()))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">Warning message in geom_label_repel(data = landmark_xy, aes(x = X, y = Y, label = place), :
+“Ignoring unknown parameters: `linewidth`”
+Warning message in geom_label_repel(data = short_landmarks, aes(X, Y, label = place), :
+“Ignoring unknown parameters: `linewidth`”
+</pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-8-7">2.1 Search a public satellite catalogue</h3>
+            <p>
+              The Microsoft Planetary Computer exposes Sentinel-2 Level-2A
+              products through a SpatioTemporal Asset Catalog (STAC). We search
+              for acquisitions in March–April, covering the same MGRS tile
+              (34HBH) in both years. The catalogue's cloud and no-data
+              percentages are tile-wide properties, not a measure restricted to
+              our AOI.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-9">
+            <div class="code-toolbar">
+              <span>R · Cell 4 · In [4]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Search the same tile in March–April of both years.
+stac_url &lt;- "https://planetarycomputer.microsoft.com/api/stac/v1"
+# Build a catalogue request for one calendar year.
+search_year &lt;- function(year) {
+  request(paste0(stac_url, "/search")) |&gt;
+    # Limit the search to one collection, AOI, season and tile.
+    req_url_query(collections = "sentinel-2-l2a",
+                  bbox = paste(unname(search_bbox), collapse = ","),
+                  datetime = paste0(year, "-03-01/", year, "-04-30"),
+                  query = '{"eo:cloud_cover":{"lt":5},"s2:mgrs_tile":{"eq":"34HBH"}}',
+                  limit = 100) |&gt;
+    # Allow up to 90 seconds for the request.
+    req_timeout(90) |&gt;
+    # Retry temporary network failures.
+    req_retry(max_tries = 3) |&gt;
+    # Send the HTTP request.
+    req_perform() |&gt;
+    # Read the catalogue response as nested R lists.
+    resp_body_json(simplifyVector = FALSE)
+}
+
+# Low cloud cover alone is insufficient: check missing tile coverage too.
+scene_candidates &lt;- bind_rows(lapply(c(2021, 2026), function(year) {
+  # Extract the list of scene records.
+  items &lt;- search_year(year)$features
+  # Convert scene metadata to one row per candidate.
+  bind_rows(lapply(items, function(item) {
+    data.frame(year = year, id = item$id,
+               date = substr(item$properties$datetime, 1, 10),
+               cloud_percent = item$properties[["eo:cloud_cover"]],
+               no_data_percent = item$properties[["s2:nodata_pixel_percentage"]])
+  }))
+})) |&gt;
+  # Remove acquisitions with substantial missing tile coverage.
+  filter(no_data_percent &lt; 1) |&gt;
+  # Rank each year's candidates by cloud cover.
+  arrange(year, cloud_percent)
+
+# Display up to five candidates per year.
+scene_candidates |&gt; group_by(year) |&gt; slice_head(n = 5) |&gt; ungroup()</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 7 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">year</th>
+                        <th scope="col">id</th>
+                        <th scope="col">date</th>
+                        <th scope="col">cloud_percent</th>
+                        <th scope="col">no_data_percent</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>2021</td>
+                        <td>
+                          S2A_MSIL2A_20210420T081601_R121_T34HBH_20210523T152035
+                        </td>
+                        <td>2021-04-20</td>
+                        <td>0.569884</td>
+                        <td>0.064456</td>
+                      </tr>
+                      <tr>
+                        <td>2021</td>
+                        <td>
+                          S2B_MSIL2A_20210316T081649_R121_T34HBH_20210317T234426
+                        </td>
+                        <td>2021-03-16</td>
+                        <td>0.828298</td>
+                        <td>0.011606</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>
+                          S2C_MSIL2A_20260424T081601_R121_T34HBH_20260424T134900
+                        </td>
+                        <td>2026-04-24</td>
+                        <td>0.005890</td>
+                        <td>0.005720</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>
+                          S2B_MSIL2A_20260310T081649_R121_T34HBH_20260310T135837
+                        </td>
+                        <td>2026-03-10</td>
+                        <td>0.007138</td>
+                        <td>0.016506</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>
+                          S2B_MSIL2A_20260429T081559_R121_T34HBH_20260429T123536
+                        </td>
+                        <td>2026-04-29</td>
+                        <td>0.088441</td>
+                        <td>0.031211</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>
+                          S2C_MSIL2A_20260315T081711_R121_T34HBH_20260315T145609
+                        </td>
+                        <td>2026-03-15</td>
+                        <td>2.453299</td>
+                        <td>0.000766</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>
+                          S2C_MSIL2A_20260414T081601_R121_T34HBH_20260414T140011
+                        </td>
+                        <td>2026-04-14</td>
+                        <td>3.081151</td>
+                        <td>0.044897</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-10-8">
+              2.2 Pin the paired acquisitions and read their calibration
+            </h3>
+            <p>
+              The selected acquisitions come from Sentinel-2B, the same relative
+              orbit (R121) and approximately the same seasonal and orbital
+              geometry. The catalogue reports approximately 0.83% tile-wide
+              cloud cover on 16 March 2021 and 0.007% on 10 March 2026. Dates
+              are pinned so future catalogue updates do not silently change the
+              example.
+            </p>
+            <p>
+              Both Level-2A products describe bottom-of-atmosphere reflectance.
+              Their processing baselines differ, however. Reading the product
+              metadata lets us convert each scene's stored digital numbers (DN)
+              to reflectance rather than incorrectly assuming that both use the
+              same offset.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-11">
+            <div class="code-toolbar">
+              <span>R · Cell 5 · In [5]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Pin one training scene and one recent target scene.
+training_scene_id &lt;- "S2B_MSIL2A_20210316T081649_R121_T34HBH_20210317T234426"
+target_scene_id &lt;- "S2B_MSIL2A_20260310T081649_R121_T34HBH_20260310T135837"
+
+# Retrieve the exact pinned product record.
+get_scene &lt;- function(scene_id) {
+  request(paste0(stac_url, "/collections/sentinel-2-l2a/items/", scene_id)) |&gt;
+    # Allow up to 90 seconds for the request.
+    req_timeout(90) |&gt;
+    # Retry temporary network failures.
+    req_retry(max_tries = 3) |&gt;
+    # Send the HTTP request.
+    req_perform() |&gt;
+    # Read the catalogue response as nested R lists.
+    resp_body_json(simplifyVector = FALSE)
+}
+
+# Request a short-lived signed URL for a particular scene asset.
+sign_asset &lt;- function(scene, asset_name) {
+  request("https://planetarycomputer.microsoft.com/api/sas/v1/sign") |&gt;
+    # Send the asset URL to the signing endpoint.
+    req_url_query(href = scene$assets[[asset_name]]$href) |&gt;
+    # Allow up to 90 seconds for the request.
+    req_timeout(90) |&gt;
+    # Retry temporary network failures.
+    req_retry(max_tries = 3) |&gt;
+    # Send the HTTP request.
+    req_perform() |&gt;
+    resp_body_json() |&gt;
+    # Extract the temporary download URL.
+    getElement("href")
+}
+
+# Read calibration from each product; old and new baselines differ.
+read_calibration &lt;- function(scene) {
+  # Download the product's metadata XML.
+  metadata &lt;- request(sign_asset(scene, "product-metadata")) |&gt;
+    # Allow up to 90 seconds for the request.
+    req_timeout(90) |&gt; req_retry(max_tries = 3) |&gt; req_perform()
+  # Parse the XML bytes.
+  product_xml &lt;- read_xml(resp_body_raw(metadata))
+  # Read the surface-reflectance quantification scale.
+  quantification &lt;- as.numeric(xml_text(xml_find_first(
+    product_xml, ".//*[local-name()='BOA_QUANTIFICATION_VALUE']"
+  )))
+  # Read the additive offset values for each band.
+  offset_values &lt;- as.numeric(xml_text(xml_find_all(
+    product_xml, ".//*[local-name()='BOA_ADD_OFFSET']"
+  )))
+  # Read the processing baseline from the catalogue.
+  baseline &lt;- as.numeric(scene$properties[["s2:processing_baseline"]])
+  # Check that calibration is mathematically valid.
+  stopifnot(is.finite(quantification), quantification &gt; 0)
+
+  # Legacy products before baseline 04.00 have no additive offset.
+  if (length(offset_values) == 0 &amp;&amp; baseline &lt; 4) {
+    reflectance_offset &lt;- 0
+  } else {
+    stopifnot(length(offset_values) &gt; 0, all(is.finite(offset_values)),
+              length(unique(offset_values)) == 1)
+    reflectance_offset &lt;- unique(offset_values)
+  }
+
+  data.frame(scene = scene$id, date = substr(scene$properties$datetime, 1, 10),
+             cloud_percent = scene$properties[["eo:cloud_cover"]],
+             no_data_percent = scene$properties[["s2:nodata_pixel_percentage"]],
+             baseline = baseline, scale = quantification, offset = reflectance_offset)
+}
+
+training_scene &lt;- get_scene(training_scene_id)
+target_scene &lt;- get_scene(target_scene_id)
+
+# Check that both products use the analysis projection.
+stopifnot(training_scene$properties[["proj:epsg"]] == study_crs,
+          target_scene$properties[["proj:epsg"]] == study_crs)
+
+training_calibration &lt;- read_calibration(training_scene)
+target_calibration &lt;- read_calibration(target_scene)
+# Combine scene calibration into a provenance table.
+scene_metadata &lt;- bind_rows(training_calibration, target_calibration)
+target_date &lt;- as.Date(target_calibration$date)
+# Format the acquisition date for figure captions.
+target_label &lt;- format(target_date, "%d %B %Y")
+scene_metadata</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 2 × 7
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">scene</th>
+                        <th scope="col">date</th>
+                        <th scope="col">cloud_percent</th>
+                        <th scope="col">no_data_percent</th>
+                        <th scope="col">baseline</th>
+                        <th scope="col">scale</th>
+                        <th scope="col">offset</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          S2B_MSIL2A_20210316T081649_R121_T34HBH_20210317T234426
+                        </td>
+                        <td>2021-03-16</td>
+                        <td>0.828298</td>
+                        <td>0.011606</td>
+                        <td>2.12</td>
+                        <td>10000</td>
+                        <td>0</td>
+                      </tr>
+                      <tr>
+                        <td>
+                          S2B_MSIL2A_20260310T081649_R121_T34HBH_20260310T135837
+                        </td>
+                        <td>2026-03-10</td>
+                        <td>0.007138</td>
+                        <td>0.016506</td>
+                        <td>5.12</td>
+                        <td>10000</td>
+                        <td>-1000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The product metadata show a processing-baseline change from 02.12
+              to 05.12. Both scenes use a quantification value of 10,000, but
+              their additive offsets differ. For example, a stored DN of 2,000
+              corresponds to a reflectance of 0.20 in the 2021 product and 0.10
+              in the 2026 product. Treating both as DN divided by 10,000 would
+              introduce an artificial difference between the scenes. Applying
+              the appropriate calibration before deriving predictors prevents
+              the model from learning inconsistent numerical representations of
+              reflectance. Matching the month and orbit helps with
+              comparability, but does not eliminate seasonal variability between
+              years, atmospheric effects or land-cover change.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-13-9">
+              3. Acquire and harmonise the satellite bands
+            </h2>
+            <p>
+              The six bands used here are B02 (blue), B03 (green), B04 (red),
+              B08 (near infrared), B11 (shortwave infrared 1) and B12 (shortwave
+              infrared 2). The Scene Classification Layer (SCL) provides a
+              quality screen. In this conservative demonstration, a 40 m cell is
+              retained only if every constituent 20 m SCL cell is classified as
+              vegetation (4), non-vegetated land (5) or water (6). This excludes
+              cloud, cirrus, shadow, uncertain classes and missing coverage;
+              some valid dark surfaces may also be excluded.
+            </p>
+            <p>The conversion from DN to reflectance is</p>
+            <p>
+              $$ \rho =
+              \frac{\mathrm{DN}+\mathrm{BOA\_ADD\_OFFSET}}{\mathrm{BOA\_QUANTIFICATION\_VALUE}}.
+              $$
+            </p>
+            <p>
+              The actual metadata give a scale of 10,000 for both acquisitions,
+              an offset of zero for the legacy 2021 product and an offset of
+              −1000 for the 2026 product. Zero-valued input DN represents
+              missing data, so it is excluded before aggregation. Spectral bands
+              are averaged onto the 40 m analysis grid; the quality layer is
+              aggregated conservatively. Raw calibrated reflectance can
+              occasionally fall outside the nominal [0, 1] interval due to
+              retrieval noise or bright targets.
+            </p>
+            <p>
+              The public assets are cloud-optimised GeoTIFFs. We open the remote
+              files, retrieve only the study window, write local GeoTIFFs and
+              check that both years share exactly the same grid.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-14">
+            <div class="code-toolbar">
+              <span>R · Cell 6 · In [6]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Read six spectral bands and SCL; return aligned rasters for one scene.
+band_names &lt;- c("B02", "B03", "B04", "B08", "B11", "B12", "SCL")
+spectral_names &lt;- c("blue", "green", "red", "nir", "swir1", "swir2")
+
+# Use the same acquisition and harmonisation workflow in each year.
+download_scene &lt;- function(scene, calibration) {
+  # Keep the cached 40 m inputs separate by scene.
+  scene_cache &lt;- file.path(data_directory, scene$id,
+                           paste0("aoi_", analysis_resolution, "m"))
+  dir.create(scene_cache, recursive = TRUE, showWarnings = FALSE)
+  # Create named output paths for every band.
+  band_files &lt;- setNames(file.path(scene_cache, paste0(band_names, "_40m.tif")),
+                         band_names)
+
+  # Process the assets one at a time to limit memory use.
+  for (band_name in band_names) {
+    # Skip previously cached inputs.
+    if (file.exists(band_files[[band_name]])) next
+    message("Retrieving ", scene$id, " / ", band_name, " ...")
+
+    # Open the remote COG and crop in its native projected grid.
+    remote_band &lt;- rast(paste0("/vsicurl/", sign_asset(scene, band_name)))
+    # Verify that the remote raster covers the whole study area.
+    stopifnot(xmin(remote_band) &lt;= xmin(aoi_extent),
+              xmax(remote_band) &gt;= xmax(aoi_extent),
+              ymin(remote_band) &lt;= ymin(aoi_extent),
+              ymax(remote_band) &gt;= ymax(aoi_extent))
+    cropped_band &lt;- crop(remote_band, aoi_extent, snap = "near")
+    # Calculate how many native cells form one 40 m cell.
+    aggregation_factor &lt;- analysis_resolution / res(cropped_band)[1]
+
+    if (band_name == "SCL") {
+      # Retain a 40 m cell only if all underlying SCL cells are valid.
+      valid_native &lt;- ifel(is.na(cropped_band), 0,
+                          ifel(cropped_band %in% c(4, 5, 6), 1, 0))
+      # Use the minimum so all contributing SCL cells must be valid.
+      band_40m &lt;- aggregate(valid_native, fact = aggregation_factor,
+                            fun = "min", na.rm = FALSE)
+      # Write a compressed GeoTIFF to the local cache.
+      writeRaster(band_40m, band_files[[band_name]], datatype = "INT1U",
+                  gdal = "COMPRESS=LZW", overwrite = TRUE)
+    } else {
+      # DN zero is missing. Average native cells, then calibrate reflectance.
+      cropped_band &lt;- ifel(cropped_band == 0, NA, cropped_band)
+      # Aggregate reflectance by averaging the native cells.
+      band_40m &lt;- aggregate(cropped_band, fact = aggregation_factor,
+                            fun = "mean", na.rm = FALSE)
+      # Convert calibrated digital numbers to surface reflectance.
+      band_40m &lt;- (band_40m + calibration$offset) / calibration$scale
+      # Write a compressed GeoTIFF to the local cache.
+      writeRaster(band_40m, band_files[[band_name]], datatype = "FLT4S",
+                  gdal = "COMPRESS=LZW", overwrite = TRUE)
+    }
+
+    # Discard temporary raster handles.
+    rm(remote_band, cropped_band, band_40m)
+    # Release unused memory before processing another band.
+    gc(verbose = FALSE)
+  }
+
+  # Both scenes must align with the same 40 m analysis grid.
+  reflectance &lt;- rast(unname(band_files[1:6]))
+  # Assign descriptive band names.
+  names(reflectance) &lt;- spectral_names
+  # Read the binary quality mask.
+  valid_quality &lt;- rast(band_files[["SCL"]])
+  names(valid_quality) &lt;- "valid_quality"
+  # Verify exact grid alignment with the mask.
+  stopifnot(compareGeom(reflectance, analysis_grid, stopOnError = FALSE),
+            compareGeom(reflectance, valid_quality, stopOnError = FALSE))
+
+  # Return the paired reflectance and quality rasters.
+  list(reflectance = reflectance, quality = valid_quality)
+}
+
+training_data &lt;- download_scene(training_scene, training_calibration)
+target_data &lt;- download_scene(target_scene, target_calibration)
+target_data$reflectance</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">class       : SpatRaster 
+size        : 1875, 1300, 6  (nrow, ncol, nlyr)
+resolution  : 40, 40  (x, y)
+extent      : 245000, 297000, 6193000, 6268000  (xmin, xmax, ymin, ymax)
+coord. ref. : WGS 84 / UTM zone 34S (EPSG:32734) 
+sources     : B02_40m.tif  
+              B03_40m.tif  
+              B04_40m.tif  
+              ... and 3 more sources
+names       :        blue,      green,        red,       nir,     swir1,     swir2 
+min values  : -0.00849375, -0.0111125, -0.0091125, -0.009000, -0.000850, -0.001100 
+max values  :  0.88228124,  0.9053813,  0.8265125,  1.140656,  1.370575,  1.360225 </pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-15-10">4. Obtain land-cover reference labels</h2>
+            <p>
+              Supervised classification requires labelled examples. We use
+              <a href="https://doi.org/10.5281/zenodo.7254221"
+                >ESA WorldCover 2021 v200</a
+              >, a published global 10 m land-cover product derived from
+              Sentinel-1 and Sentinel-2 data. It provides a convenient reference
+              for learning classification, not independent field observations.
+              The source labels may contain classification errors, and the 2021
+              map is an annual product rather than a record of the precise March
+              acquisition date.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-16">
+            <div class="code-toolbar">
+              <span>R · Cell 7 · In [7]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># ESA WorldCover 2021: Cape Town lies in tile S36E018.
+worldcover_url &lt;- paste0("https://esa-worldcover.s3.eu-central-1.amazonaws.com/",
+                         "v200/2021/map/ESA_WorldCover_10m_2021_v200_S36E018_Map.tif")
+reference_native_file &lt;- file.path(data_directory, "worldcover_2021_native_aoi.tif")
+
+# Crop the remote categorical raster in its native geographic projection.
+# Expand the AOI bounds slightly to allow reprojection at the edges.
+if (!file.exists(reference_native_file)) {
+  # Open the reference COG remotely, without downloading the full tile.
+  worldcover_remote &lt;- rast(paste0("/vsicurl/", worldcover_url))
+  # Add a small geographic margin for reprojection.
+  crop_extent &lt;- ext(search_bbox[["xmin"]] - 0.02, search_bbox[["xmax"]] + 0.02,
+                     search_bbox[["ymin"]] - 0.02, search_bbox[["ymax"]] + 0.02)
+  # Crop only the study region.
+  worldcover_native &lt;- crop(worldcover_remote, crop_extent)
+  # Save the categorical labels as integer values.
+  writeRaster(worldcover_native, reference_native_file, datatype = "INT1U",
+              NAflag = 255, gdal = "COMPRESS=LZW", overwrite = TRUE)
+}
+
+worldcover_native &lt;- rast(reference_native_file)
+# Inspect original WorldCover class frequencies.
+freq(worldcover_native)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 8 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">layer</th>
+                        <th scope="col">value</th>
+                        <th scope="col">count</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td>1</td>
+                        <td>10</td>
+                        <td>3406264</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">2</th>
+                        <td>1</td>
+                        <td>20</td>
+                        <td>3149436</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">3</th>
+                        <td>1</td>
+                        <td>30</td>
+                        <td>8263191</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">4</th>
+                        <td>1</td>
+                        <td>40</td>
+                        <td>5503896</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5</th>
+                        <td>1</td>
+                        <td>50</td>
+                        <td>6885688</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">6</th>
+                        <td>1</td>
+                        <td>60</td>
+                        <td>381532</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">7</th>
+                        <td>1</td>
+                        <td>80</td>
+                        <td>37537954</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">8</th>
+                        <td>1</td>
+                        <td>90</td>
+                        <td>55259</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-17-11">4.1 Harmonise the reference classes</h3>
+            <p>
+              We simplify the original legend into five groups. This balances
+              thematic detail with manageable sample sizes for a first
+              classification exercise.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Model class</th>
+                  <th>WorldCover class code(s)</th>
+                  <th>Interpretation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tree/shrub/grass</td>
+                  <td>10, 20, 30</td>
+                  <td>
+                    Combined woody and herbaceous vegetation; not necessarily
+                    indigenous
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cropland</td>
+                  <td>40</td>
+                  <td>Areas classified as cultivated land</td>
+                </tr>
+                <tr>
+                  <td>Built-up</td>
+                  <td>50</td>
+                  <td>Buildings and other constructed surfaces</td>
+                </tr>
+                <tr>
+                  <td>Bare/sparse</td>
+                  <td>60</td>
+                  <td>Bare ground and sparsely vegetated surfaces</td>
+                </tr>
+                <tr>
+                  <td>Water</td>
+                  <td>80</td>
+                  <td>Permanent water bodies, including the ocean</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              All other WorldCover classes are excluded as training labels. We
+              reproject each binary class indicator to the 40 m grid using
+              averaging, thereby estimating class coverage within each cell. We
+              retain only cells where a single modelled class occupies at least
+              80% of the mapped source coverage. This reduces the likelihood of
+              ambiguous labels along shorelines, field edges and land-cover
+              transitions, at the cost of omitting mixed cells. The 80%
+              threshold does not mean the underlying label is 80% accurate.
+            </p>
+            <p>
+              Our class palette uses deep green for tree/shrub/grass, golden
+              yellow for cropland, burnt coral for built-up surfaces, lilac for
+              bare/sparse surfaces, and blue for water. Pale grey denotes
+              excluded or unclassified cells. The same class palette is used for
+              the reference, prediction, distribution and class-area plots.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-18">
+            <div class="code-toolbar">
+              <span>R · Cell 8 · In [8]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Match the WorldCover source codes to the five classes defined in Section 1.
+reference_codes &lt;- list(c(10, 20, 30), 40, 50, 60, 80)
+# Require at least 80% coverage by one class.
+reference_threshold &lt;- 0.80
+
+# Estimate class fractions using disk-backed binary rasters.
+# Native WorldCover pixels are numerous; process one group at a time.
+fraction_file &lt;- file.path(data_directory, "worldcover_group_fractions_40m.tif")
+if (!file.exists(fraction_file)) {
+  # Create one intermediate file per class.
+  fraction_files &lt;- file.path(data_directory, paste0("fraction_", 1:5, "_40m.tif"))
+
+  # Process each class separately.
+  for (class_id in seq_along(class_names)) {
+    # Create a temporary file for the native binary raster.
+    binary_file &lt;- tempfile(fileext = ".tif")
+    # Get the WorldCover codes belonging to this group.
+    codes &lt;- reference_codes[[class_id]]
+
+    # Source no-data stays missing; non-modelled classes contribute zero.
+    recode &lt;- rbind(c(0, NA), c(255, NA), cbind(codes, 1))
+    # Recode target-class pixels to 1; other valid pixels to 0.
+    binary_cover &lt;- classify(worldcover_native, recode, others = 0,
+                             filename = binary_file, overwrite = TRUE,
+                             wopt = list(datatype = "INT1U", NAflag = 255,
+                                         gdal = "COMPRESS=LZW"))
+
+    # Average a single binary group onto the common projected grid.
+    project(binary_cover, analysis_grid, method = "average",
+            filename = fraction_files[class_id], overwrite = TRUE,
+            wopt = list(datatype = "FLT4S", gdal = "COMPRESS=LZW"))
+    # Release the temporary raster handle.
+    rm(binary_cover)
+    # Remove the temporary native-resolution file.
+    unlink(binary_file)
+    # Release unused memory before processing another band.
+    gc(verbose = FALSE)
+  }
+  # Stack the five class-fraction rasters.
+  cover_fractions &lt;- rast(fraction_files)
+  names(cover_fractions) &lt;- paste0("class_", seq_along(class_names))
+  # Cache the fraction stack for subsequent runs.
+  writeRaster(cover_fractions, fraction_file, datatype = "FLT4S",
+              gdal = "COMPRESS=LZW", overwrite = TRUE)
+}
+cover_fractions &lt;- rast(fraction_file)
+
+# Keep only cells whose dominant modelled class occupies at least 80%.
+reference_purity &lt;- app(cover_fractions, "max", na.rm = FALSE)
+# Find the integer ID of the class with that largest fraction.
+dominant_class &lt;- which.max(cover_fractions)
+# Keep the winning class only where purity meets the threshold.
+reference_class &lt;- ifel(reference_purity &gt;= reference_threshold, dominant_class, NA)
+names(reference_class) &lt;- "reference_class"
+
+# Count labelled cells and calculate their areas.
+reference_counts &lt;- as.data.frame(freq(reference_class)) |&gt;
+  mutate(class = class_names[value],
+         # Multiply cell count by pixel area; convert m² to km².
+         area_km2 = count * prod(res(analysis_grid)) / 1e6) |&gt;
+  select(class, count, area_km2)
+reference_counts</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 5 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">class</th>
+                        <th scope="col">count</th>
+                        <th scope="col">area_km2</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td>Tree/shrub/grass</td>
+                        <td>507045</td>
+                        <td>811.2720</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">2</th>
+                        <td>Cropland</td>
+                        <td>146641</td>
+                        <td>234.6256</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">3</th>
+                        <td>Built-up</td>
+                        <td>242320</td>
+                        <td>387.7120</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">4</th>
+                        <td>Bare/sparse</td>
+                        <td>7413</td>
+                        <td>11.8608</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5</th>
+                        <td>Water</td>
+                        <td>1343405</td>
+                        <td>2149.4480</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-19-12">4.2 Orient ourselves with the 2026 scene</h3>
+            <p>
+              A natural-colour composite places Sentinel-2's red (B04), green
+              (B03) and blue (B02) bands in their familiar RGB order. The
+              colour-infrared composite instead maps near infrared (B08) to red,
+              red (B04) to green and green (B03) to blue. Vegetation reflects
+              strongly in near infrared, so vegetated surfaces often appear
+              vivid red or pink, while water is typically dark. Both brightness
+              stretches are for display only; the input values used by the model
+              are unchanged. The location map uses Natural Earth country
+              boundaries.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-20">
+            <div class="code-toolbar">
+              <span>R · Cell 9 · In [9]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Two complementary views of the same 2026 image.
+target_map &lt;- scene_map(target_data, FALSE, "Natural colour",
+                        "Red · green · blue", full_labels = TRUE)
+infrared_map &lt;- scene_map(target_data, TRUE, "Colour infrared",
+                          "Near infrared · red · green", full_labels = FALSE)
+
+# Download real country boundaries for the South African inset.
+country_file &lt;- file.path(data_directory, "natural_earth_50m_countries.geojson")
+if (!file.exists(country_file)) {
+  download.file(paste0("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/",
+                       "master/geojson/ne_50m_admin_0_countries.geojson"),
+                country_file, mode = "wb", quiet = TRUE)
+}
+country_boundaries &lt;- st_read(country_file, quiet = TRUE)
+southern_africa &lt;- filter(country_boundaries,
+                           ADMIN %in% c("South Africa", "Namibia", "Botswana",
+                                        "Zimbabwe", "Mozambique", "Lesotho",
+                                        "eSwatini", "Angola", "Zambia"))
+south_africa &lt;- filter(country_boundaries, ADMIN == "South Africa")
+
+locator &lt;- ggplot() +
+  # Add projected vector boundaries.
+  geom_sf(data = southern_africa, fill = land_colour, colour = "white", linewidth = 0.4) +
+  # Add projected vector boundaries.
+  geom_sf(data = south_africa, fill = land_colour, colour = ink, linewidth = 0.4) +
+  # Add projected vector boundaries.
+  geom_sf(data = aoi_wgs84, fill = polygon_colour, colour = "#456D38", linewidth = 0.8) +
+  annotate("point", x = 18.42, y = -33.93, shape = 21, size = 4.4,
+           fill = polygon_colour, colour = ink) +
+  annotate("segment", x = 18.8, y = -33.7, xend = 21, yend = -32.9,
+           colour = ink) +
+  annotate("text", x = 21.2, y = -32.9, label = "Cape Town", hjust = 0,
+           size = 3.8, fontface = "bold", colour = ink) +
+  coord_sf(xlim = c(14,34), ylim = c(-35.8,-21.5), expand = FALSE) +
+  theme_void() +
+  theme(panel.background = element_rect(fill = water_colour, colour = NA),
+        panel.border = element_rect(fill = NA, colour = ink),
+        plot.title = element_text(face = "bold", colour = ink, size = 10),
+        plot.background = element_rect(fill = paper, colour = NA),
+        plot.margin = margin(3,3,3,3)) +
+  labs(title = "Southern Africa")
+
+
+# Anchor the locator over open water, not the urban or mountain landscape.
+infrared_with_locator &lt;- infrared_map +
+  inset_element(locator, left = 0.58, bottom = 0.035,
+                right = 0.985, top = 0.32, align_to = "panel")
+
+# Combine the two band combinations and place all metadata in the caption.
+study_atlas &lt;- (target_map | infrared_with_locator) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(widths = c(1, 1)) +
+  # Add the common figure title and caption.
+  plot_annotation(
+    title = "CAPE TOWN FROM ORBIT",
+    subtitle = "One satellite observation, two spectral perspectives",
+    caption = paste0("Sentinel-2B Level-2A · ", target_label, " · ",
+                     analysis_resolution, " m grid · red/pink indicates strong NIR reflectance. ",
+                     "Display-only stretches; locator: Natural Earth."),
+    theme = figure_theme
+  )
+
+# Display the finished atlas.
+options(repr.plot.width = 14.5, repr.plot.height = 10)
+print(study_atlas)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 420660 cells.
+&lt;SpatRaster&gt; resampled to 420660 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-01.png"
+                    alt="Original figure output from code cell 9"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The Cape Peninsula forms the narrow headland between the Atlantic
+              Ocean and False Bay, with the Table Mountain massif overlooking
+              the developed coastal plain. In natural colour, the metropolitan
+              area has a relatively heterogeneous appearance, reflecting the
+              juxtaposition of built surfaces, gardens, roads and exposed
+              ground. Agricultural fields farther inland often have more regular
+              boundaries than the vegetation on the mountain slopes.
+            </p>
+            <p>
+              The colour-infrared composite makes the distribution of vegetation
+              more apparent: surfaces with strong near-infrared reflectance
+              appear red or pink, while water is generally dark because it
+              absorbs near-infrared radiation. Bright red does not necessarily
+              identify a forest, however; vigorous crops, grass and other
+              vegetation can produce similar responses. The two composites
+              portray the same acquisition, so their differences arise from band
+              assignment and display stretching, not from a change in land
+              cover. They provide geographical and spectral context for
+              interpreting the classification that follows.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-22-13">4.3 Visualise the training reference</h3>
+          </section>
+          <section class="code-cell" id="cell-23">
+            <div class="code-toolbar">
+              <span>R · Cell 10 · In [10]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Map high-purity reference classes and count their eligible area.
+reference_map &lt;- landcover_map(reference_class, "WorldCover-derived reference",
+                              "2021 · high-purity 40 m cells only") +
+  labs(caption = "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021).")
+
+reference_chart &lt;- ggplot(reference_counts,
+                          aes(x = reorder(class, count), y = area_km2, fill = class)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(width = 0.72, colour = "white", linewidth = 0.45) +
+  # Label the plotted values directly.
+  geom_text(aes(label = comma(round(area_km2))), hjust = -0.1,
+            fontface = "bold", colour = ink, size = 3.6) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = class_colours) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(expand = expansion(mult = c(0,0.18))) +
+  # Rotate the chart for horizontal labels.
+  coord_flip(clip = "off") +
+  labs(title = "Eligible reference coverage", subtitle = "Area before image-quality filtering",
+       x = NULL, y = "Area (km²)") +
+  chart_theme +
+  theme(legend.position = "none", plot.title = element_text(face = "bold", colour = ink),
+        plot.subtitle = element_text(colour = muted_ink),
+        panel.grid.major.y = element_blank(), plot.margin = margin(12,26,12,12))
+
+reference_figure &lt;- (reference_map | reference_chart) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(widths = c(1,1.05)) +
+  # Add the common figure title and caption.
+  plot_annotation(title = "THE LANDSCAPE WE LEARN FROM",
+                  subtitle = "Five broad groups derived from a public 2021 land-cover product",
+                  theme = figure_theme)
+# Set notebook display dimensions.
+options(repr.plot.width = 14, repr.plot.height = 9)
+print(reference_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 420660 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-02.png"
+                    alt="Original figure output from code cell 10"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Water dominates the high-purity reference, accounting for 2,149.4
+              km² (59.8% of eligible reference coverage). Tree/shrub/grass is
+              the most extensive terrestrial group (811.3 km²), followed by
+              built-up (387.7 km²) and cropland (234.6 km²). Only 11.9 km² is
+              labelled bare/sparse. This imbalance is partly geographical: the
+              rectangular study window includes extensive ocean coverage rather
+              than just the metropolitan land area.
+            </p>
+            <p>
+              Altogether, 2,246,824 cells (3,594.9 km²) meet the reference
+              criteria before image-quality filtering, leaving 305.1 km²
+              excluded. Pale grey represents these excluded cells, not an
+              additional land-cover class. The 80% purity rule preferentially
+              retains homogeneous surfaces, so complex boundaries and mixtures
+              of vegetation, soil and development are less well represented.
+              Random sampling proportional to area would consequently yield
+              relatively few examples of bare/sparse surfaces. Drawing
+              comparable numbers from each class addresses that imbalance for
+              model fitting, but it does not make the sampled landscape
+              representative of its actual area distribution.
+            </p>
+            <p>
+              Remember that the reference map is an existing classification from
+              2021. Differences from the 2026 imagery can result from either
+              real changes or imperfections in the original reference; the map
+              cannot distinguish these explanations on its own.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-25-14">5. Construct spectral predictors</h2>
+            <p>
+              <a href="Satellite_imagery_R.html"
+                >Mapping with Satellite Imagery</a
+              >
+              introduced spectral indices. Here, we map three indices and add
+              them to the six reflectance bands. Their role is to supply
+              complementary information to the classifier.
+            </p>
+            <p>
+              $$ \mathrm{NDVI}=\frac{NIR-Red}{NIR+Red},\qquad
+              \mathrm{MNDWI}=\frac{Green-SWIR_1}{Green+SWIR_1} $$
+            </p>
+            <p>$$ \mathrm{NDBI}=\frac{SWIR_1-NIR}{SWIR_1+NIR}. $$</p>
+            <p>
+              NDVI is often higher for photosynthetically active vegetation;
+              MNDWI exploits the absorption of shortwave infrared radiation by
+              water; and NDBI often responds to impervious and dry surfaces.
+              These are tendencies, not universal thresholds. For example,
+              built-up surfaces and bare soil can have overlapping NDBI values.
+              A forest can combine the ratios and raw bands rather than relying
+              on a single index.
+            </p>
+            <p>
+              For these ratios alone, we floor negative reflectance values at
+              zero and mark zero denominators as missing. The original
+              calibrated bands remain unchanged. This explicit choice limits
+              unstable ratios from slightly negative retrievals; it is not a
+              correction to the original physical measurement. The same
+              preprocessing is applied to both dates.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-26">
+            <div class="code-toolbar">
+              <span>R · Cell 11 · In [11]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Use a non-negative floor only for spectral ratios, not the raw bands.
+normalised_difference &lt;- function(first, second) {
+  # Clip negative values to zero for this ratio only.
+  first_nonnegative &lt;- clamp(first, lower = 0, upper = Inf)
+  # Apply the same rule to the second band.
+  second_nonnegative &lt;- clamp(second, lower = 0, upper = Inf)
+  # Sum the two bands; a zero sum is undefined.
+  denominator &lt;- first_nonnegative + second_nonnegative
+  # Return the index only when the denominator is positive.
+  ifel(denominator &gt; 0,
+       (first_nonnegative - second_nonnegative) / denominator, NA)
+}
+
+# Build identical predictor stacks for the training year and target year.
+make_predictors &lt;- function(scene_data) {
+  # Exclude pixels that did not pass the SCL quality rule.
+  reflectance &lt;- mask(scene_data$reflectance,
+                      ifel(scene_data$quality == 1, 1, NA))
+
+  # Calculate vegetation contrast using NIR and red.
+  ndvi &lt;- normalised_difference(reflectance$nir, reflectance$red)
+  # Calculate water contrast using green and SWIR1.
+  mndwi &lt;- normalised_difference(reflectance$green, reflectance$swir1)
+  # Calculate dry/built-surface contrast using SWIR1 and NIR.
+  ndbi &lt;- normalised_difference(reflectance$swir1, reflectance$nir)
+  # Combine six bands with the three indices.
+  predictors &lt;- c(reflectance, ndvi, mndwi, ndbi)
+  names(predictors) &lt;- c(spectral_names, "NDVI", "MNDWI", "NDBI")
+  predictors
+}
+
+training_predictors &lt;- make_predictors(training_data)
+target_predictors &lt;- make_predictors(target_data)
+feature_names &lt;- names(training_predictors)
+# Confirm matching predictors in the training and target years.
+stopifnot(identical(feature_names, names(target_predictors)))
+
+# Check complete predictor coverage in both scenes.
+training_complete &lt;- app(!is.na(training_predictors), "sum") == nlyr(training_predictors)
+# Apply the same completeness rule to the target image.
+target_complete &lt;- app(!is.na(target_predictors), "sum") == nlyr(target_predictors)
+
+data.frame(year = c(2021, 2026),
+           quality_retained = c(global(training_data$quality == 1, "sum", na.rm = TRUE)[1,1],
+                                global(target_data$quality == 1, "sum", na.rm = TRUE)[1,1]),
+           complete_predictors = c(global(training_complete, "sum", na.rm = TRUE)[1,1],
+                                   global(target_complete, "sum", na.rm = TRUE)[1,1]),
+           total_cells = ncell(analysis_grid)) |&gt;
+  mutate(complete_percent = 100 * complete_predictors / total_cells)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 2 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">year</th>
+                        <th scope="col">quality_retained</th>
+                        <th scope="col">complete_predictors</th>
+                        <th scope="col">total_cells</th>
+                        <th scope="col">complete_percent</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>2021</td>
+                        <td>2298098</td>
+                        <td>2298098</td>
+                        <td>2437500</td>
+                        <td>94.28094</td>
+                      </tr>
+                      <tr>
+                        <td>2026</td>
+                        <td>2411692</td>
+                        <td>2210002</td>
+                        <td>2437500</td>
+                        <td>90.66675</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              In 2021, 2,298,098 cells (94.3% of the grid) retain all nine
+              predictors. In 2026, the SCL screen retains 2,411,692 cells
+              (98.9%), but only 2,210,002 (90.7%) have a complete predictor
+              vector. Thus, 201,690 cells pass the SCL screen but fail the
+              subsequent complete-predictor requirement. Low cloud cover alone
+              does not guarantee complete coverage for classification.
+            </p>
+            <p>
+              One reason for this discrepancy is that the normalised ratios are
+              undefined when both constituent reflectances become zero after
+              flooring negative values. Dark marine surfaces are susceptible to
+              this problem. A missing ratio is not equivalent to a ratio of
+              zero: zero indicates equal numerator-band contributions, whereas a
+              missing value indicates that the ratio cannot be calculated.
+              Retaining missing values rather than substituting zeros avoids
+              introducing artificial spectral observations, although it reduces
+              the spatial coverage of the final map. The resulting omissions may
+              be geographically and spectrally structured rather than random.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-28-15">
+              5.1 Spectral-index maps for the recent image
+            </h3>
+            <p>
+              The three panels retain the same geographic extent and the same −1
+              to +1 scale. Each colour gradient is selected to reflect the
+              index's interpretation: green indicates higher NDVI, blue
+              indicates higher MNDWI, and coral indicates higher NDBI. Pale grey
+              identifies missing values, rather than an additional index
+              category.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-29">
+            <div class="code-toolbar">
+              <span>R · Cell 12 · In [12]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Show the spectral indices without altering their analysis values.
+index_ndvi &lt;- ggplot() +
+  # Draw the raster; maxcell limits rendering, not analysis.
+  geom_spatraster(data = target_predictors[["NDVI"]], maxcell = 180000) +
+  # Apply the shared colour ramp.
+  scale_fill_gradientn(
+    colours = ndvi_colours,
+    values = scales::rescale(ndvi_stops, from = index_limits),
+    limits = index_limits, breaks = index_breaks, na.value = no_data_colour,
+    name = "NDVI", guide = guide_colourbar(barwidth = grid::unit(4.5,"cm"))
+  ) + short_labels + map_frame + map_theme +
+  labs(title = "NDVI", subtitle = "Greenness")
+
+index_mndwi &lt;- ggplot() +
+  # Draw the raster; maxcell limits rendering, not analysis.
+  geom_spatraster(data = target_predictors[["MNDWI"]], maxcell = 180000) +
+  # Apply the shared colour ramp.
+  scale_fill_gradientn(
+    colours = mndwi_colours,
+    values = scales::rescale(index_stops, from = index_limits),
+    limits = index_limits, breaks = index_breaks, na.value = no_data_colour,
+    name = "MNDWI", guide = guide_colourbar(barwidth = grid::unit(4.5,"cm"))
+  ) + short_labels + map_frame + map_theme +
+  labs(title = "MNDWI", subtitle = "Water contrast")
+
+index_ndbi &lt;- ggplot() +
+  # Draw the raster; maxcell limits rendering, not analysis.
+  geom_spatraster(data = target_predictors[["NDBI"]], maxcell = 180000) +
+  # Apply the shared colour ramp.
+  scale_fill_gradientn(
+    colours = ndbi_colours,
+    values = scales::rescale(index_stops, from = index_limits),
+    limits = index_limits, breaks = index_breaks, na.value = no_data_colour,
+    name = "NDBI", guide = guide_colourbar(barwidth = grid::unit(4.5,"cm"))
+  ) + short_labels + map_frame + map_theme +
+  labs(title = "NDBI", subtitle = "Built-up and dry-surface contrast")
+
+index_figure &lt;- (index_ndvi | index_mndwi | index_ndbi) +
+  # Add the common figure title and caption.
+  plot_annotation(title = "THREE WAYS TO READ THE LANDSCAPE",
+                  subtitle = "Spectral indices · 10 March 2026 · same 40 m analysis grid",
+                  caption = "Pale grey = missing predictors. Colours show continuous index values, not land-cover classes.",
+                  theme = figure_theme)
+# Set notebook display dimensions.
+options(repr.plot.width = 16, repr.plot.height = 9.4)
+print(index_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 180540 cells.
+&lt;SpatRaster&gt; resampled to 180540 cells.
+&lt;SpatRaster&gt; resampled to 180540 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-03.png"
+                    alt="Original figure output from code cell 12"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong
+                >Interpretation — reading the spectral indices together.</strong
+              >
+            </p>
+            <p>
+              <strong>NDVI.</strong> Higher values on the Cape Peninsula and the
+              mountain slopes indicate stronger near-infrared reflectance
+              relative to red, consistent with vegetated surfaces. The developed
+              coastal plain generally has lower values, reflecting a greater
+              contribution from constructed or exposed surfaces, although parks
+              and gardens can produce local increases. Agricultural fields vary
+              in greenness, which may reflect differences in crop cover,
+              cultivation stage or exposed soil. NDVI is a measure of spectral
+              greenness, not a direct measurement of species composition,
+              biomass or vegetation health. At this time of year, vegetation
+              condition and seasonal crop development can influence its spatial
+              pattern.
+            </p>
+            <p>
+              <strong>MNDWI.</strong> The blue areas of the marine environment
+              contrast with the warmer tones of much of the terrestrial
+              landscape. Water commonly absorbs SWIR more strongly than visible
+              green wavelengths, producing positive values. The ocean is not
+              spectrally uniform in this figure: variations in low reflectance
+              and the presence of missing values affect the ratio. The index
+              should not be interpreted as water depth, water quality or a
+              definitive water boundary without further analysis.
+            </p>
+            <p>
+              <strong>NDBI.</strong> The coral colours identify cells where
+              SWIR1 reflectance exceeds NIR reflectance. Dry soil and
+              constructed materials can produce this pattern, but so can some
+              marine pixels, as the high values over the ocean demonstrate. When
+              both reflectances are small, their ratio can be large even when
+              their absolute difference is small. High NDBI, therefore, cannot
+              independently establish the presence of buildings.
+            </p>
+            <p>
+              Taken together, these panels explain why classification is a
+              multivariate problem. Two pixels may exhibit similar NDVI or NDBI
+              values while differing substantially in their absolute
+              reflectances and the other predictors. The forest can exploit
+              these joint spectral relationships. Pale grey denotes a missing
+              observation for the displayed index, not low vegetation cover, dry
+              land or a land-cover category.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-31-16">
+              6. Sample reference cells and separate the validation data
+            </h2>
+            <p>
+              We draw up to 1,200 high-purity, quality-screened cells per class.
+              The aim is to learn all five classes rather than train
+              predominantly on water. The resulting sample is intentionally not
+              representative of the proportional area of the landscape.
+            </p>
+            <p>
+              Neighbouring satellite pixels are often spectrally similar. A
+              conventional random split can place spatially related cells in
+              both the training and testing subsets, making the prediction task
+              easier than mapping new locations. We compare that familiar
+              approach with a deterministic spatial holdout.
+            </p>
+            <p>
+              For the spatial design, we divide the region into 5 km blocks and
+              set aside every fifth block in a staggered pattern; all samples in
+              a block have the same assignment. Samples within 400 m of any
+              block edge are discarded before drawing the pool, reducing
+              immediate adjacency across block boundaries. The random comparison
+              uses the identical candidate pool with a stratified 80:20 split.
+              Spatial separation reduces direct proximity but does not prove
+              independence at every ecological spatial scale.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-32">
+            <div class="code-toolbar">
+              <span>R · Cell 13 · In [13]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Build a pool of high-purity, quality-approved 2021 reference cells.
+reference_values &lt;- values(reference_class, mat = FALSE)
+# Extract the predictor-completeness mask as a vector.
+complete_values &lt;- values(training_complete, mat = FALSE)
+# Find cells with both reference labels and complete predictors.
+candidate_cells &lt;- which(!is.na(reference_values) &amp; complete_values == 1)
+
+# Set a 5 km spatial block grid and keep points away from block edges.
+block_size &lt;- 5000
+edge_buffer &lt;- 400
+# Get the projected centres of eligible raster cells.
+candidate_xy &lt;- xyFromCell(analysis_grid, candidate_cells)
+# Measure x relative to the AOI's western origin.
+offset_x &lt;- candidate_xy[,1] - xmin(aoi_extent)
+# Measure y relative to the AOI's southern origin.
+offset_y &lt;- candidate_xy[,2] - ymin(aoi_extent)
+
+# Modulo (%%) locates each cell within its block; pmin finds the nearest edge.
+distance_to_edge &lt;- pmin(offset_x %% block_size,
+                          block_size - offset_x %% block_size,
+                          offset_y %% block_size,
+                          block_size - offset_y %% block_size)
+# Discard cells within 400 m of a block boundary.
+candidate_cells &lt;- candidate_cells[distance_to_edge &gt;= edge_buffer]
+
+# Sample up to 1,200 cells per class, without replacement.
+set.seed(43)
+sample_size_per_class &lt;- 1200
+# Sample every class and concatenate the selected cell IDs.
+selected_cells &lt;- unlist(lapply(seq_along(class_names), function(class_id) {
+  # Find eligible cells belonging to this class.
+  class_cells &lt;- candidate_cells[reference_values[candidate_cells] == class_id]
+  # Randomly draw up to 1,200 without replacement.
+  class_cells[sample.int(length(class_cells),
+                         size = min(length(class_cells), sample_size_per_class))]
+}), use.names = FALSE)
+# Verify that no cell was sampled twice.
+stopifnot(!anyDuplicated(selected_cells))
+
+# Extract all predictors at the selected cells.
+sample_xy &lt;- xyFromCell(analysis_grid, selected_cells)
+# Extract the nine predictor values from those cells.
+sample_table &lt;- as.data.frame(terra::extract(training_predictors, selected_cells))
+# Combine cell ID, location, reference class and predictor values.
+sample_table &lt;- data.frame(cell = selected_cells, x = sample_xy[,1],
+                           y = sample_xy[,2],
+                           class = factor(class_names[reference_values[selected_cells]],
+                                          levels = class_names),
+                           sample_table)
+# Check that no sampled row contains missing values.
+stopifnot(all(complete.cases(sample_table)))
+
+# Create two alternative validation designs using the same sample pool.
+sample_table &lt;- sample_table |&gt;
+  # Convert metre coordinates into integer block indices.
+  mutate(block_column = floor((x - xmin(aoi_extent)) / block_size),
+         block_row = floor((y - ymin(aoi_extent)) / block_size),
+         # Make a unique identifier for each block.
+         block_id = paste(block_column, block_row, sep = "_"),
+         # Reserve a staggered set of whole blocks for testing.
+         spatial_split = if_else((block_column + 2 * block_row) %% 5 == 0,
+                                  "Test", "Train"))
+
+# Randomly hold out 20% of each class (ignores spatial dependence).
+set.seed(43)
+sample_table &lt;- sample_table |&gt;
+  # Stratify operations by reference class.
+  group_by(class) |&gt;
+  # Randomly reserve 20% of each reference class.
+  mutate(random_split = if_else(sample.int(n()) &lt;= floor(0.2 * n()),
+                                "Test", "Train")) |&gt;
+  ungroup()
+
+# Confirm that no block is shared across spatial training and test sets.
+stopifnot(length(intersect(sample_table$block_id[sample_table$spatial_split == "Train"],
+                           sample_table$block_id[sample_table$spatial_split == "Test"])) == 0)
+# Count training and testing samples for both designs.
+split_counts &lt;- bind_rows(
+  count(sample_table, class, split = random_split) |&gt; mutate(design = "Random"),
+  count(sample_table, class, split = spatial_split) |&gt; mutate(design = "Spatial")
+)
+# Require sufficient examples of every class in each split.
+stopifnot(all(table(sample_table$class, sample_table$spatial_split) &gt;= 25),
+          all(table(sample_table$class, sample_table$random_split) &gt;= 25))
+split_counts</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 20 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">class</th>
+                        <th scope="col">split</th>
+                        <th scope="col">n</th>
+                        <th scope="col">design</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;fct&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Tree/shrub/grass</td>
+                        <td>Test</td>
+                        <td>240</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Tree/shrub/grass</td>
+                        <td>Train</td>
+                        <td>960</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Cropland</td>
+                        <td>Test</td>
+                        <td>240</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Cropland</td>
+                        <td>Train</td>
+                        <td>960</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Built-up</td>
+                        <td>Test</td>
+                        <td>240</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Built-up</td>
+                        <td>Train</td>
+                        <td>960</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Bare/sparse</td>
+                        <td>Test</td>
+                        <td>240</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Bare/sparse</td>
+                        <td>Train</td>
+                        <td>960</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>Test</td>
+                        <td>240</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>Train</td>
+                        <td>960</td>
+                        <td>Random</td>
+                      </tr>
+                      <tr>
+                        <td>Tree/shrub/grass</td>
+                        <td>Test</td>
+                        <td>285</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Tree/shrub/grass</td>
+                        <td>Train</td>
+                        <td>915</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Cropland</td>
+                        <td>Test</td>
+                        <td>219</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Cropland</td>
+                        <td>Train</td>
+                        <td>981</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Built-up</td>
+                        <td>Test</td>
+                        <td>235</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Built-up</td>
+                        <td>Train</td>
+                        <td>965</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Bare/sparse</td>
+                        <td>Test</td>
+                        <td>225</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Bare/sparse</td>
+                        <td>Train</td>
+                        <td>975</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>Test</td>
+                        <td>218</td>
+                        <td>Spatial</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>Train</td>
+                        <td>982</td>
+                        <td>Spatial</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-33-17">
+              6.1 Compare spectral fingerprints across reference classes
+            </h3>
+            <p>
+              How much information does each index carry about the class being
+              mapped? We can inspect the distributions of the three indices in
+              our labelled 2021 sample before fitting the model. These figures
+              use the same selected reference pixels as the classification task,
+              not a separate simulated sample. Violin widths represent the
+              density of observations; the white boxes show the interquartile
+              range, while the line inside each box marks the median.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-34">
+            <div class="code-toolbar">
+              <span>R · Cell 14 · In [14]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Reshape the three index predictors for distribution plots.
+index_sample &lt;- sample_table |&gt;
+  select(class, NDVI, MNDWI, NDBI) |&gt;
+  # Reshape wide variables into a long plotting table.
+  pivot_longer(cols = c(NDVI, MNDWI, NDBI),
+               names_to = "index", values_to = "value") |&gt;
+  mutate(index = factor(index, levels = c("NDVI", "MNDWI", "NDBI")))
+
+# Print sample medians to support figure interpretation.
+index_medians &lt;- index_sample |&gt;
+  group_by(class, index) |&gt;
+  # Calculate the median for each reference group.
+  summarise(median = median(value), .groups = "drop") |&gt;
+  # Return one summary column per index.
+  pivot_wider(names_from = index, values_from = median)
+index_medians
+
+# Violin widths show the shape of each distribution; boxes show quartiles.
+spectral_figure &lt;- ggplot(index_sample, aes(class, value, fill = class)) +
+  # Show the zero-index reference line.
+  geom_hline(yintercept = 0, colour = "#8A91B0", linetype = "dashed") +
+  # Show the relative density of each distribution.
+  geom_violin(trim = TRUE, scale = "width", alpha = .95,
+              colour = ink, linewidth = .22) +
+  # Overlay the median and interquartile range.
+  geom_boxplot(width = .14, colour = ink, fill = "white",
+               outlier.shape = NA, linewidth = .35) +
+  # Make one panel per comparison group.
+  facet_wrap(~index, nrow = 1) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = class_colours) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(limits = c(-1,1), breaks = seq(-1,1,.5)) +
+  labs(title = "SPECTRAL FINGERPRINTS OF THE REFERENCE CLASSES",
+       subtitle = "2021 labelled reference samples · distributions of three indices",
+       x = NULL, y = "Index value",
+       caption = "Violin width shows relative density within each class; white boxes mark the middle 50%.") +
+  chart_theme +
+  theme(legend.position = "none", plot.title = element_text(size = 23),
+        axis.text.x = element_text(angle = 35, hjust = 1),
+        panel.grid.major.x = element_blank())
+# Set notebook display dimensions.
+options(repr.plot.width = 15.5, repr.plot.height = 6.7)
+print(spectral_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A tibble: 5 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">class</th>
+                        <th scope="col">NDVI</th>
+                        <th scope="col">MNDWI</th>
+                        <th scope="col">NDBI</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;fct&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Tree/shrub/grass</td>
+                        <td>0.43982913</td>
+                        <td>-0.5841659</td>
+                        <td>0.08147387</td>
+                      </tr>
+                      <tr>
+                        <td>Cropland</td>
+                        <td>0.19651600</td>
+                        <td>-0.5340946</td>
+                        <td>0.22475503</td>
+                      </tr>
+                      <tr>
+                        <td>Built-up</td>
+                        <td>0.16177377</td>
+                        <td>-0.3192329</td>
+                        <td>0.08434809</td>
+                      </tr>
+                      <tr>
+                        <td>Bare/sparse</td>
+                        <td>0.06410977</td>
+                        <td>-0.2255672</td>
+                        <td>0.07312635</td>
+                      </tr>
+                      <tr>
+                        <td>Water</td>
+                        <td>0.00000000</td>
+                        <td>-0.3105647</td>
+                        <td>0.88527335</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-04.png"
+                    alt="Original figure output from code cell 14"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              <strong
+                >Interpretation — spectral separation and overlap among
+                classes.</strong
+              >
+            </p>
+            <p>
+              The violins describe the distributions within the deliberately
+              balanced, high-purity 2021 reference sample. Their widths indicate
+              relative density within a class, not the proportion of the study
+              area occupied by that class.
+            </p>
+            <p>
+              <strong>NDVI:</strong> tree/shrub/grass has the highest median
+              (0.440), consistent with the spectral response of vegetation. Its
+              broad distribution also reflects the diversity of woody and
+              herbaceous cover grouped within this label. Cropland has a lower
+              median (0.197) and overlaps with built-up (0.162); a recently
+              cultivated or sparsely vegetated field may resemble exposed or
+              developed land spectrally. Bare/sparse has a median of 0.064,
+              while water is centred near zero. NDVI distinguishes many
+              vegetated from non-vegetated samples, but cannot reliably separate
+              every class.
+            </p>
+            <p>
+              <strong>MNDWI:</strong> the tree/shrub/grass and cropland medians
+              are negative (−0.584 and −0.534), whereas built-up and bare/sparse
+              are less negative (−0.319 and −0.226). The water distribution is
+              unusually broad, with a negative median of −0.311. This is an
+              important empirical observation because a simple rule assigning
+              all positive values to water would fail to recover much of this
+              particular reference sample. Very low green and SWIR reflectance,
+              together with retrieval and masking effects, can influence the
+              ratios over dark water. The 2026 MNDWI map and these 2021 sample
+              distributions refer to different dates and populations of pixels;
+              their differences need not imply a physical change in the marine
+              environment.
+            </p>
+            <p>
+              <strong>NDBI:</strong> built-up (0.084) and bare/sparse (0.073)
+              have very similar medians, while cropland (0.225) has a higher
+              median than either. Water has the highest median (0.885), contrary
+              to a simplistic interpretation of NDBI as an exclusively urban
+              index. The absolute reflectance bands provide information about
+              the brightness of these surfaces that a normalised ratio alone
+              discards.
+            </p>
+            <p>
+              The overlap between the classes establishes the rationale for the
+              Random Forest. Instead of imposing one threshold per index, the
+              classifier learns combinations of features and non-linear decision
+              boundaries. These observations describe the selected 2021 samples,
+              rather than universal spectral signatures or independently
+              validated relationships in 2026.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-36-18">
+              6.2 Visualise the spatial training and test partitions
+            </h3>
+          </section>
+          <section class="code-cell" id="cell-37">
+            <div class="code-toolbar">
+              <span>R · Cell 15 · In [15]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Generate the same 5 km block polygons used by the sampling rule.
+blocks &lt;- st_as_sf(st_make_grid(aoi, cellsize = block_size, square = TRUE))
+block_centres &lt;- st_coordinates(st_centroid(st_geometry(blocks)))
+blocks$block_column &lt;- floor((block_centres[,1] - xmin(aoi_extent)) / block_size)
+blocks$block_row &lt;- floor((block_centres[,2] - ymin(aoi_extent)) / block_size)
+blocks$partition &lt;- ifelse((blocks$block_column + 2 * blocks$block_row) %% 5 == 0,
+                           "Test", "Train")
+
+
+# Use the historical RGB image as the sampling map background.
+training_rgb &lt;- clamp(training_data$reflectance[[c("red","green","blue")]] / 0.26,
+                      lower = 0, upper = 1) ^ 0.62
+
+block_map &lt;- ggplot() +
+  # Draw a display-only RGB raster.
+  geom_spatraster_rgb(data = training_rgb, max_col_value = 1,
+                     maxcell = display_cells, interpolate = FALSE) +
+  # Add projected vector boundaries.
+  geom_sf(data = blocks, aes(fill = partition), alpha = 0.32,
+          colour = "white", linewidth = 0.32) +
+  # Draw sample locations or observations.
+  geom_point(data = sample_table, aes(x = x, y = y, colour = spatial_split, shape = spatial_split),
+             size = 0.58, alpha = 0.88) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = split_colours, name = "Spatial block") +
+  # Keep point colours consistent with the legend.
+  scale_colour_manual(values = split_colours, guide = "none") +
+  # Use different point shapes in addition to colour.
+  scale_shape_manual(values = c(Train = 16, Test = 17), guide = "none") +
+  short_labels + map_frame + map_theme +
+  labs(title = "Spatially separated validation",
+       subtitle = "5 km groups · 400 m edge exclusion on each side")
+
+sample_chart &lt;- ggplot(split_counts, aes(class, n, fill = split)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(position = position_stack(), width = 0.68) +
+  # Make one panel per comparison group.
+  facet_wrap(~design, ncol = 1) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = split_colours, name = NULL) +
+  # Rotate the chart for horizontal labels.
+  coord_flip() + labs(title = "Sample allocation", x = NULL, y = "Reference cells") +
+  chart_theme +
+  theme(legend.position = "bottom", plot.title = element_text(face = "bold", colour = ink),
+        strip.text = element_text(face = "bold", colour = ink),
+        panel.grid.major.y = element_blank())
+
+sampling_figure &lt;- (block_map | sample_chart) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(widths = c(1,1.1)) +
+  # Add the common figure title and caption.
+  plot_annotation(title = "SPATIAL SEPARATION CHANGES THE TEST",
+                  subtitle = "Random splitting can share nearby locations; spatial splitting holds out entire blocks.",
+                  theme = figure_theme)
+# Set notebook display dimensions.
+options(repr.plot.width = 14, repr.plot.height = 9)
+print(sampling_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 420660 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-05.png"
+                    alt="Original figure output from code cell 15"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The map shows the geographical separation of the spatial test
+              blocks from the training blocks. This matters because nearby
+              pixels may share the same field, urban development or vegetation
+              patch, and thus provide several observations of closely related
+              surfaces. Placing those observations in both training and testing
+              sets can make a random split appear more predictive than it would
+              be in new locations.
+            </p>
+            <p>
+              The sample pool contains 6,000 cells, with 1,200 per class. Under
+              the random design, every class contributes 960 training cells and
+              240 test cells (4,800 and 1,200 overall). The spatial design
+              allocates 4,818 cells to training and 1,182 to testing. Its
+              class-specific counts vary, from 218 held-out water cells to 285
+              tree/shrub/grass cells, because the distribution of land-cover
+              types does not follow a regular grid.
+            </p>
+            <p>
+              Excluding cells within 400 m of block edges means that samples on
+              opposing sides of a shared block boundary are separated by at
+              least 800 m in the corresponding direction. This reduces immediate
+              proximity, but a 5 km partition does not eliminate spatial
+              dependence at larger scales. The spatial test is a more relevant
+              assessment of geographical transfer within the 2021 scene; it
+              still does not test temporal transfer to 2026.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-39-19">7. Train a Random Forest classifier</h2>
+            <p>
+              Random Forest is an ensemble of decision trees. Each tree learns
+              rules from a resampled set of examples and a random subset of
+              candidate predictors at each split. The forest combines
+              information from many trees, allowing non-linear boundaries
+              between spectral classes. Here we use <code>ranger</code> to fit
+              two probability forests with the same pre-specified settings: 150
+              trees, three candidate predictors per split and a minimum node
+              size of five. These are pragmatic teaching settings, not optimised
+              hyperparameters.
+            </p>
+            <p>
+              The predictors are the six reflectance bands and three spectral
+              indices. Neither coordinates nor block identifiers are passed into
+              the model. We train a separate forest for each validation design.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-40">
+            <div class="code-toolbar">
+              <span>R · Cell 16 · In [16]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Fit the Random Forest models.
+library(ranger)
+
+# Keep coordinates, block IDs and reference confidence out of the model.
+model_columns &lt;- c("class", feature_names)
+random_train &lt;- filter(sample_table, random_split == "Train")
+random_test &lt;- filter(sample_table, random_split == "Test")
+spatial_train &lt;- filter(sample_table, spatial_split == "Train")
+spatial_test &lt;- filter(sample_table, spatial_split == "Test")
+
+# Fit the same pre-specified Random Forest under each validation design.
+forest_formula &lt;- reformulate(feature_names, response = "class")
+fit_forest &lt;- function(training_table) {
+  # Fit probability trees; mtry is the number of candidate features per split.
+  ranger(forest_formula, data = as.data.frame(training_table[,model_columns]),
+         # Grow 150 trees; minimum node size for splitting is five.
+         num.trees = 150, mtry = 3, min.node.size = 5,
+         # Return class probabilities and permutation importance.
+         probability = TRUE, importance = "permutation",
+         # Fix the random seed; use two processor threads.
+         seed = 43, num.threads = 2)
+}
+
+# Fit the model with randomly separated reference samples.
+random_forest &lt;- fit_forest(random_train)
+# Fit the equivalent model with spatially separated samples.
+spatial_forest &lt;- fit_forest(spatial_train)
+spatial_forest</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">Ranger result
+
+Call:
+ ranger(forest_formula, data = as.data.frame(training_table[,      model_columns]), num.trees = 150, mtry = 3, min.node.size = 5,      probability = TRUE, importance = "permutation", seed = 43,      num.threads = 2) 
+
+Type:                             Probability estimation 
+Number of trees:                  150 
+Sample size:                      4818 
+Number of independent variables:  9 
+Mtry:                             3 
+Target node size:                 5 
+Variable importance mode:         permutation 
+Splitrule:                        gini 
+OOB prediction error (Brier s.):  0.0798678 </pre>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The printed model describes a probability forest trained on 4,818
+              spatial-training samples and nine spectral predictors. The
+              reported out-of-bag Brier score (approximately 0.080) measures
+              error in the predicted class probabilities using the forest's
+              out-of-bag observations, with lower scores indicating better
+              probability predictions. It is not a misclassification rate of 8%,
+              nor does it establish calibration or geographical transfer. The
+              held-out spatial test blocks provide the relevant next comparison.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-42-20">
+              8. Evaluate agreement with the 2021 reference
+            </h2>
+            <p>
+              The confusion matrix compares the held-out reference label with
+              the predicted label. Rows describe the reference classes and
+              columns describe predictions. Correct agreements form the
+              diagonal.
+            </p>
+            <p>
+              Overall agreement is the total number of diagonal cells divided by
+              the test sample size. Precision asks what proportion of
+              predictions assigned to a class agree with that reference class;
+              recall asks what proportion of the reference examples are
+              correctly retrieved. F1 balances the two:
+            </p>
+            <p>
+              $$
+              F_1=\frac{2\,\text{precision}\,\text{recall}}{\text{precision}+\text{recall}}.
+              $$
+            </p>
+            <p>
+              Balanced accuracy is the mean recall across classes; macro F1 is
+              the mean class-specific F1. These equal-class metrics are useful
+              because the reference sample is deliberately class-balanced,
+              although spatial holdout can produce uneven test class counts. All
+              metrics quantify
+              <strong>agreement with a 2021 satellite-derived reference</strong
+              >, not independent field accuracy.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-43">
+            <div class="code-toolbar">
+              <span>R · Cell 17 · In [17]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Convert class-probability columns to the most-supported class.
+predict_class &lt;- function(model, test_table) {
+  # Estimate probabilities for each held-out reference cell.
+  probabilities &lt;- predict(model, data = as.data.frame(test_table[,feature_names]),
+                           num.threads = 2)$predictions
+  # Select the class with the highest probability.
+  factor(colnames(probabilities)[max.col(probabilities, ties.method = "first")],
+         levels = class_names)
+}
+
+random_prediction &lt;- predict_class(random_forest, random_test)
+spatial_prediction &lt;- predict_class(spatial_forest, spatial_test)
+
+# Rows = reference labels; columns = model predictions.
+random_confusion &lt;- table(reference = random_test$class, predicted = random_prediction)
+spatial_confusion &lt;- table(reference = spatial_test$class, predicted = spatial_prediction)
+
+# Calculate agreement metrics; F1 uses the count formula to handle zero predictions.
+score_confusion &lt;- function(confusion, design) {
+  # Extract the number of diagonal agreements for each class.
+  true_positive &lt;- diag(confusion)
+  # Divide agreements by the number of reference examples.
+  recall &lt;- true_positive / rowSums(confusion)
+  # Divide agreements by predicted examples; handle a zero denominator.
+  precision &lt;- ifelse(colSums(confusion) &gt; 0, true_positive / colSums(confusion), NA)
+  # Combine precision and recall using their count-based harmonic formula.
+  f1 &lt;- 2 * true_positive / (rowSums(confusion) + colSums(confusion))
+  data.frame(design = design, class = class_names,
+             reference_n = rowSums(confusion), predicted_n = colSums(confusion),
+             precision = as.numeric(precision), recall = as.numeric(recall),
+             f1 = as.numeric(f1))
+}
+
+# Stack the class-level metrics from both tests.
+class_metrics &lt;- bind_rows(score_confusion(random_confusion, "Random"),
+                           score_confusion(spatial_confusion, "Spatial"))
+
+# Overall agreement and macro averages refer to the sampled test sets.
+overall_metrics &lt;- data.frame(
+  design = c("Random", "Spatial"),
+  test_n = c(sum(random_confusion), sum(spatial_confusion)),
+  # Divide diagonal agreements by all held-out reference samples.
+  overall_agreement = c(sum(diag(random_confusion)) / sum(random_confusion),
+                        sum(diag(spatial_confusion)) / sum(spatial_confusion)),
+  # Average recall across the five classes.
+  balanced_accuracy = c(mean(class_metrics$recall[class_metrics$design == "Random"]),
+                        mean(class_metrics$recall[class_metrics$design == "Spatial"])),
+  # Average the five class-specific F1 values.
+  macro_f1 = c(mean(class_metrics$f1[class_metrics$design == "Random"]),
+               mean(class_metrics$f1[class_metrics$design == "Spatial"]))
+)
+overall_metrics
+class_metrics |&gt; mutate(across(c(precision, recall, f1), ~round(.x, 3)))</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 2 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">design</th>
+                        <th scope="col">test_n</th>
+                        <th scope="col">overall_agreement</th>
+                        <th scope="col">balanced_accuracy</th>
+                        <th scope="col">macro_f1</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;int&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Random</td>
+                        <td>1200</td>
+                        <td>0.885000</td>
+                        <td>0.8850000</td>
+                        <td>0.8853282</td>
+                      </tr>
+                      <tr>
+                        <td>Spatial</td>
+                        <td>1182</td>
+                        <td>0.857022</td>
+                        <td>0.8593299</td>
+                        <td>0.8573226</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 10 × 7
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">design</th>
+                        <th scope="col">class</th>
+                        <th scope="col">reference_n</th>
+                        <th scope="col">predicted_n</th>
+                        <th scope="col">precision</th>
+                        <th scope="col">recall</th>
+                        <th scope="col">f1</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Tree/shrub/grass...1</th>
+                        <td>Random</td>
+                        <td>Tree/shrub/grass</td>
+                        <td>240</td>
+                        <td>271</td>
+                        <td>0.771</td>
+                        <td>0.871</td>
+                        <td>0.818</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Cropland...2</th>
+                        <td>Random</td>
+                        <td>Cropland</td>
+                        <td>240</td>
+                        <td>207</td>
+                        <td>0.908</td>
+                        <td>0.783</td>
+                        <td>0.841</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Built-up...3</th>
+                        <td>Random</td>
+                        <td>Built-up</td>
+                        <td>240</td>
+                        <td>244</td>
+                        <td>0.869</td>
+                        <td>0.883</td>
+                        <td>0.876</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Bare/sparse...4</th>
+                        <td>Random</td>
+                        <td>Bare/sparse</td>
+                        <td>240</td>
+                        <td>239</td>
+                        <td>0.895</td>
+                        <td>0.892</td>
+                        <td>0.894</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Water...5</th>
+                        <td>Random</td>
+                        <td>Water</td>
+                        <td>240</td>
+                        <td>239</td>
+                        <td>1.000</td>
+                        <td>0.996</td>
+                        <td>0.998</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Tree/shrub/grass...6</th>
+                        <td>Spatial</td>
+                        <td>Tree/shrub/grass</td>
+                        <td>285</td>
+                        <td>275</td>
+                        <td>0.851</td>
+                        <td>0.821</td>
+                        <td>0.836</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Cropland...7</th>
+                        <td>Spatial</td>
+                        <td>Cropland</td>
+                        <td>219</td>
+                        <td>236</td>
+                        <td>0.809</td>
+                        <td>0.872</td>
+                        <td>0.840</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Built-up...8</th>
+                        <td>Spatial</td>
+                        <td>Built-up</td>
+                        <td>235</td>
+                        <td>275</td>
+                        <td>0.785</td>
+                        <td>0.919</td>
+                        <td>0.847</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Bare/sparse...9</th>
+                        <td>Spatial</td>
+                        <td>Bare/sparse</td>
+                        <td>225</td>
+                        <td>177</td>
+                        <td>0.876</td>
+                        <td>0.689</td>
+                        <td>0.771</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Water...10</th>
+                        <td>Spatial</td>
+                        <td>Water</td>
+                        <td>218</td>
+                        <td>219</td>
+                        <td>0.991</td>
+                        <td>0.995</td>
+                        <td>0.993</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="code-cell" id="cell-44">
+            <div class="code-toolbar">
+              <span>R · Cell 18 · In [18]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Turn each confusion matrix into a table of counts and row percentages.
+confusion_table &lt;- bind_rows(
+  as.data.frame(random_confusion) |&gt; mutate(design = "Random"),
+  as.data.frame(spatial_confusion) |&gt; mutate(design = "Spatial")
+) |&gt;
+  group_by(design, reference) |&gt;
+  # Normalise each matrix row by its reference-class total.
+  mutate(row_percent = 100 * Freq / sum(Freq)) |&gt;
+  ungroup() |&gt;
+  mutate(reference = factor(reference, levels = rev(class_names)),
+         predicted = factor(predicted, levels = class_names),
+         label = paste0(Freq, "\n", round(row_percent), "%"))
+
+confusion_figure &lt;- ggplot(confusion_table, aes(predicted, reference, fill = row_percent)) +
+  # Draw one square per reference–predicted class pair.
+  geom_tile(colour = "white", linewidth = 1.2) +
+  # Print count and percentage together in each square.
+  geom_text(aes(label = label, colour = row_percent &gt;= 60),
+            fontface = "bold", size = 3.55, lineheight = 0.95) +
+  # Keep point colours consistent with the legend.
+  scale_colour_manual(values = c("FALSE" = ink, "TRUE" = "white"), guide = "none") +
+  # Use a light-to-dark violet ramp for ordered percentages.
+  scale_fill_gradientn(colours = c("#F8F4FF", "#E9DDF7", "#D5BAEF", "#BA95E2", "#946BCD",
+                                  "#744AB3", "#56318C", "#40216D", "#2F155D"),
+                       limits = c(0,100), name = "% of reference row") +
+  # Make one panel per comparison group.
+  facet_wrap(~design) +
+  # Use square matrix cells.
+  coord_equal() +
+  labs(title = "CONFUSION MATRICES",
+       subtitle = "Counts and row-normalised percentages; diagonal cells are agreements",
+       x = "Predicted class", y = "2021 reference class",
+       caption = "Agreement with WorldCover-derived labels — not independent ground-truth accuracy.") +
+  chart_theme +
+  theme(plot.title = element_text(size = 22, face = "bold", colour = ink),
+        plot.subtitle = element_text(colour = muted_ink),
+        plot.caption = element_text(hjust = 0, colour = muted_ink),
+        axis.text.x = element_text(angle = 35, hjust = 1, colour = ink),
+        axis.text.y = element_text(colour = ink), panel.grid = element_blank(),
+        strip.text = element_text(face = "bold", size = 13, colour = ink),
+        legend.position = "bottom")
+# Set notebook display dimensions.
+options(repr.plot.width = 15, repr.plot.height = 7.7)
+print(confusion_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-06.png"
+                    alt="Original figure output from code cell 18"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Read each row as a set of held-out reference observations; the
+              diagonal shows agreement and the off-diagonal entries show
+              confusion with other classes. In the spatial test, the model
+              assigns 234 of 285 vegetation cells to the correct group, but 39
+              to cropland. In the reverse direction, 27 of 219 cropland
+              reference cells are classified as tree/shrub/grass. The
+              overlapping NDVI distributions suggest a plausible spectral basis
+              for these errors, since the model must distinguish cultivated
+              vegetation from other vegetation rather than simply detect green
+              surfaces.
+            </p>
+            <p>
+              The most pronounced spatial error occurs between bare/sparse and
+              built-up: 55 of 225 bare/sparse reference cells (24.4%) are
+              assigned to built-up, whereas 12 of 235 built-up reference cells
+              are assigned to bare/sparse. The asymmetry indicates that the
+              classifier more readily assigns certain exposed surfaces to
+              built-up than the reverse. The similar distributions of NDBI for
+              those classes help explain why discrimination is difficult,
+              although mixed surfaces and reference-label errors may also
+              contribute.
+            </p>
+            <p>
+              Water is comparatively well separated, with 217 of 218 spatially
+              withheld water cells assigned correctly. This strong performance
+              reflects the model's agreement with selected, high-purity water
+              references; it does not mean all aquatic pixels, mixed shoreline
+              cells or 2026 water pixels are classified accurately. The matrix
+              identifies <em>which</em> classes are confused, while the
+              following figure quantifies the reliability and completeness of
+              each class assignment.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-46">
+            <div class="code-toolbar">
+              <span>R · Cell 19 · In [19]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Compare agreement metrics with a common 0–100% axis.
+
+# Reshape overall metrics into a format suitable for grouped bars.
+metric_chart_data &lt;- overall_metrics |&gt;
+  select(design, overall_agreement, balanced_accuracy, macro_f1) |&gt;
+  # Reshape wide variables into a long plotting table.
+  pivot_longer(-design, names_to = "metric", values_to = "score") |&gt;
+  mutate(metric = factor(metric, levels = c("overall_agreement", "balanced_accuracy", "macro_f1"),
+                         labels = c("Overall agreement", "Balanced accuracy", "Macro F1")))
+
+score_chart &lt;- ggplot(metric_chart_data, aes(metric, score, fill = design)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  # Label the plotted values directly.
+  geom_text(aes(label = percent(score, accuracy = 0.1)),
+            # Offset bars or labels by validation design.
+            position = position_dodge(width = 0.75), vjust = -0.4,
+            size = 3.6, fontface = "bold", colour = ink) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = design_colours, name = NULL) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(labels = label_percent(), limits = c(0,1.09)) +
+  labs(title = "Validation scores", x = NULL, y = "Agreement score") +
+  chart_theme +
+  theme(legend.position = "bottom", plot.title = element_text(face = "bold", colour = ink),
+        panel.grid.major.x = element_blank(), axis.text.x = element_text(size = 10))
+
+class_chart &lt;- ggplot(class_metrics, aes(x = f1, y = class, colour = design, shape = design)) +
+  # Join the two F1 scores for the same class.
+  geom_line(aes(group = class), colour = "#9DA7CF", linewidth = .8) +
+  # Draw the random result as a ring so near-identical scores remain visible.
+  geom_point(data = filter(class_metrics, design == "Random"),
+             fill = "white", size = 5.5, stroke = 1.3) +
+  # Draw sample locations or observations.
+  geom_point(data = filter(class_metrics, design == "Spatial"),
+             size = 3.2) +
+  # Keep point colours consistent with the legend.
+  scale_colour_manual(values = design_colours, name = NULL) +
+  # Pair colour with point shape for the two validation designs.
+  scale_shape_manual(values = c(Random = 21, Spatial = 24), name = NULL) +
+  # Set the x-axis range and formatting.
+  scale_x_continuous(labels = label_percent(), limits = c(0,1)) +
+  labs(title = "Class-specific F1", x = "F1 score", y = NULL) +
+  chart_theme +
+  theme(legend.position = "bottom", plot.title = element_text(face = "bold", colour = ink),
+        panel.grid.major.y = element_blank())
+
+validation_figure &lt;- (score_chart | class_chart) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(guides = "collect") +
+  # Add the common figure title and caption.
+  plot_annotation(title = "DOES SPATIAL HOLDOUT CHANGE THE SCORE?",
+                  subtitle = "Both designs use the same reference pool and forest settings.",
+                  caption = "Test composition differs between designs; scores are not population-wide accuracy estimates.",
+                  theme = figure_theme) &amp;
+  theme(legend.position = "bottom")
+# Set notebook display dimensions.
+options(repr.plot.width = 14, repr.plot.height = 6.8)
+print(validation_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-07.png"
+                    alt="Original figure output from code cell 19"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Overall agreement is <strong>88.5%</strong> for the random split
+              (1,062 of 1,200 test cells) and <strong>85.7%</strong> for the
+              spatial split (1,013 of 1,182 test cells), a difference of
+              approximately 2.8 percentage points. Balanced accuracy is 88.5%
+              and 85.9%, respectively, while macro F1 is 88.5% and 85.7%. The
+              comparatively close overall and equal-class scores reflect the
+              deliberately balanced sampling and the relatively similar class
+              counts in the spatial test.
+            </p>
+            <p>
+              The lower spatial agreement is consistent with a harder prediction
+              task when geographically separated locations are withheld.
+              However, the two designs also evaluate different test samples, so
+              this single comparison cannot attribute the entire difference to
+              spatial autocorrelation or establish statistical significance.
+              Repeated spatial partitions would help establish the variability
+              of this difference.
+            </p>
+            <p>
+              Water has the highest spatial F1 (99.3%), whereas bare/sparse has
+              the lowest (77.1%). Bare/sparse also exhibits the largest decline
+              from the random test (89.4%, a reduction of 12.3 percentage
+              points). Its spatial precision is 87.6% but recall is only 68.9%:
+              when the model predicts bare/sparse it generally agrees with the
+              reference, yet it fails to retrieve nearly a third of the
+              reference examples. Built-up, by contrast, has high recall (91.9%)
+              but lower precision (78.5%), indicating that the model often
+              retrieves constructed surfaces while also assigning other surfaces
+              to that category.
+            </p>
+            <p>
+              Not every class deteriorates under spatial holdout: vegetation's
+              F1 increases from 81.8% to 83.6%, and cropland remains near 84%.
+              This illustrates why class-level evaluation is more informative
+              than relying solely on the overall score. For conservation or
+              urban studies, errors concentrated in the class of interest may
+              matter more than an apparently high overall accuracy. All of these
+              values quantify agreement with the 2021 WorldCover-derived
+              reference, not the verified correctness of the 2026
+              classification.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-48-21">
+              8.1 Inspect the predictors used by the forest
+            </h3>
+            <p>
+              Permutation importance measures the increase in out-of-bag
+              prediction error when the values of a predictor are shuffled. This
+              is a diagnostic of the fitted model rather than a separate
+              field-validation exercise. Because bands and indices are
+              correlated, importance can be distributed among redundant
+              predictors; it does not establish a variable's independent causal
+              effect.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-49">
+            <div class="code-toolbar">
+              <span>R · Cell 20 · In [20]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Permutation importance measures model reliance on each input feature.
+importance_table &lt;- data.frame(feature = names(spatial_forest$variable.importance),
+                               importance = as.numeric(spatial_forest$variable.importance)) |&gt;
+  # Distinguish the spectral indices from individual reflectance bands.
+  mutate(group = if_else(feature %in% c("NDVI","MNDWI","NDBI"),
+                         "Spectral index", "Reflectance band")) |&gt;
+  # Sort the features by decreasing importance.
+  arrange(desc(importance))
+importance_table
+
+importance_figure &lt;- ggplot(importance_table,
+                             aes(x = reorder(feature, importance), y = importance, fill = group)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(width = 0.67, colour = "white", linewidth = 0.35) +
+  # Label the plotted values directly.
+  geom_text(aes(label = sprintf("%.3f", importance)), hjust = -0.12, colour = ink,
+            size = 3.8, fontface = "bold") +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = c("Spectral index" = "#C55225", "Reflectance band" = "#2675D4"),
+                    name = NULL) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(expand = expansion(mult = c(0.05,0.2))) +
+  # Rotate the chart for horizontal labels.
+  coord_flip(clip = "off") +
+  labs(title = "WHAT THE FOREST LEARNS FROM",
+       subtitle = "Permutation importance · spatial-training forest",
+       x = NULL, y = "Increase in out-of-bag prediction error after permutation",
+       caption = "Predictor importance is not causation; correlated bands and indices may share signal.") +
+  chart_theme +
+  theme(plot.title = element_text(size = 20, face = "bold", colour = ink),
+        plot.subtitle = element_text(colour = muted_ink),
+        plot.caption = element_text(colour = muted_ink, hjust = 0),
+        legend.position = "bottom", panel.grid.major.y = element_blank(),
+        plot.margin = margin(12,38,12,12))
+# Set notebook display dimensions.
+options(repr.plot.width = 11, repr.plot.height = 7)
+print(importance_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 9 × 3
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">feature</th>
+                        <th scope="col">importance</th>
+                        <th scope="col">group</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;chr&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;chr&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>swir1</td>
+                        <td>0.24191547</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                      <tr>
+                        <td>nir</td>
+                        <td>0.20576383</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                      <tr>
+                        <td>red</td>
+                        <td>0.18350693</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                      <tr>
+                        <td>MNDWI</td>
+                        <td>0.16657112</td>
+                        <td>Spectral index</td>
+                      </tr>
+                      <tr>
+                        <td>swir2</td>
+                        <td>0.15922669</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                      <tr>
+                        <td>NDVI</td>
+                        <td>0.14516253</td>
+                        <td>Spectral index</td>
+                      </tr>
+                      <tr>
+                        <td>green</td>
+                        <td>0.09391244</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                      <tr>
+                        <td>NDBI</td>
+                        <td>0.08106988</td>
+                        <td>Spectral index</td>
+                      </tr>
+                      <tr>
+                        <td>blue</td>
+                        <td>0.05826184</td>
+                        <td>Reflectance band</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-08.png"
+                    alt="Original figure output from code cell 20"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              SWIR1 has the largest permutation importance (0.242), followed by
+              NIR (0.206) and red (0.184). MNDWI is the highest-ranked derived
+              index (0.167), ahead of NDVI (0.145) and NDBI (0.081). Blue has
+              the lowest importance (0.058).
+            </p>
+            <p>
+              The prominence of SWIR1 is physically plausible because
+              reflectance in this spectral region is sensitive to surface
+              moisture and varies among dry soil, vegetation, water and
+              constructed materials. NIR and red contribute information about
+              vegetation through leaf scattering and pigment absorption.
+              Importantly, the higher ranking of several reflectance bands than
+              the derived indices is consistent with the preceding violins: the
+              absolute spectral signal contains information that may be lost
+              when bands are compressed into ratios.
+            </p>
+            <p>
+              These scores measure the fitted forest's reliance on the
+              predictors under permutation, not the percentage of variance
+              explained or the causal influence of a wavelength on land cover.
+              NDVI, MNDWI and NDBI are mathematically related to the raw bands
+              and are therefore not independent predictors. A low-ranked
+              variable may carry redundant information, or it may still help
+              distinguish one difficult class. An appropriate test of whether
+              indices improve the classifier would compare a bands-only forest
+              with a bands-plus-indices forest on the same held-out spatial
+              blocks, rather than remove predictors solely according to this
+              ranking.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-51-22">9. Predict land cover on 10 March 2026</h2>
+            <p>
+              We now apply the forest trained on the spatial-training blocks of
+              the 2021 image to the 2026 predictor raster. For every cell with
+              complete predictors, the model estimates support for each of five
+              classes; we retain the class with greatest support and that
+              maximum probability. The prediction runs in raster blocks to limit
+              memory consumption.
+            </p>
+            <p>
+              The five-year transfer is the most important distinction in this
+              exercise. Similar observation dates and the same sensor reduce
+              some sources of mismatch, but rainfall, phenology, urbanisation,
+              cultivation, atmospheric correction and other differences can
+              alter spectral relationships. Moreover, the model has no separate
+              classes for wetlands, beaches, shadows or other unmodelled
+              categories. It will assign an eligible pixel to one of its five
+              learned classes, even when the real surface does not fit them
+              well.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-52">
+            <div class="code-toolbar">
+              <span>R · Cell 21 · In [21]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Apply the 2021 spatial-training forest to the 2026 predictor raster.
+# The function returns the winning class ID and largest class probability.
+predict_raster_block &lt;- function(model, data, ...) {
+  # Obtain the five class probabilities for this raster block.
+  probability &lt;- predict(model, data = data, num.threads = 2)$predictions
+  # Choose the largest probability in each input row.
+  winner &lt;- max.col(probability, ties.method = "first")
+  # Convert winning names to integer class IDs.
+  data.frame(class_id = match(colnames(probability)[winner], class_names),
+             # Retrieve the probability of each winning class.
+             support = probability[cbind(seq_len(nrow(probability)), winner)])
+}
+
+# Predict by raster blocks; cells with missing predictors remain NA.
+prediction_file &lt;- file.path(output_directory, "RF_2026_class_and_support.tif")
+# Predict in blocks on the full target grid; write results to disk.
+target_prediction &lt;- terra::predict(target_predictors, spatial_forest,
+                                    fun = predict_raster_block, na.rm = TRUE,
+                                    filename = prediction_file, overwrite = TRUE,
+                                    wopt = list(datatype = "FLT4S", gdal = "COMPRESS=LZW"))
+# Label the two prediction layers.
+names(target_prediction) &lt;- c("class_id", "support")
+# Extract the predicted class raster.
+target_class &lt;- target_prediction[["class_id"]]
+# Extract the corresponding model-support raster.
+target_support &lt;- target_prediction[["support"]]
+
+# Check geometry and confirm support stays within 0–1.
+stopifnot(compareGeom(target_class, analysis_grid, stopOnError = FALSE),
+          all(global(target_support, c("min","max"), na.rm = TRUE) &gt;= 0),
+          all(global(target_support, c("min","max"), na.rm = TRUE) &lt;= 1))
+# Count target cells with a model prediction.
+predicted_cells &lt;- global(!is.na(target_class), "sum", na.rm = TRUE)[1,1]
+data.frame(predicted_cells = predicted_cells,
+           total_cells = ncell(analysis_grid),
+           predicted_percent = 100 * predicted_cells / ncell(analysis_grid),
+           missing_cells = ncell(analysis_grid) - predicted_cells)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 1 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">predicted_cells</th>
+                        <th scope="col">total_cells</th>
+                        <th scope="col">predicted_percent</th>
+                        <th scope="col">missing_cells</th>
+                      </tr>
+                      <tr>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>2210002</td>
+                        <td>2437500</td>
+                        <td>90.66675</td>
+                        <td>227498</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="code-cell" id="cell-53">
+            <div class="code-toolbar">
+              <span>R · Cell 22 · In [22]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Recreate the satellite comparison independently of the earlier atlas.
+target_map &lt;- scene_map(target_data, FALSE, "Natural colour",
+                        paste("Sentinel-2B ·", target_label), full_labels = TRUE)
+
+# Create a recent land-cover map from the raster predictions.
+classification_map &lt;- landcover_map(target_class, "Random Forest classification",
+                                    paste("Target:", target_label, "· 40 m")) +
+  # Add a scale bar using the map projection.
+  annotation_scale(location = "bl", width_hint = 0.22,
+                   text_col = ink, bar_cols = c("white", ink)) +
+  # Show grid north.
+  annotation_north_arrow(location = "tr", which_north = "grid",
+                         style = north_arrow_orienteering)
+
+classification_figure &lt;- (target_map | classification_map) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(widths = c(1,1)) +
+  # Add the common figure title and caption.
+  plot_annotation(title = "CAPE TOWN · LAND COVER IN FULL COLOUR",
+                  subtitle = "Natural-colour satellite image and five-class model prediction",
+                  caption = paste("Trained on a 2021 reference product; no independent 2026 validation.",
+                                  "Pale grey = no prediction."),
+                  theme = figure_theme)
+# Set notebook display dimensions.
+options(repr.plot.width = 14.5, repr.plot.height = 11)
+print(classification_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 420660 cells.
+&lt;SpatRaster&gt; resampled to 420660 cells.
+</pre>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-09.png"
+                    alt="Original figure output from code cell 22"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The forest assigns a type of land cover to 2,210,002 of the
+              2,437,500 study-grid cells (90.7%). The extent of the marine
+              environment, the vegetation-covered Cape Peninsula and mountain
+              ranges, the metropolitan built-up pattern extending from the CBD
+              towards Khayelitsha, and the agricultural fields in the northern
+              and eastern parts of the window are broadly recognisable in the
+              paired image and prediction. The correspondence of these
+              large-scale features is visually plausible; smaller patches and
+              interfaces deserve closer scrutiny.
+            </p>
+            <p>
+              Some of the more complex assignments occur around the boundaries
+              between vegetation, cultivated fields, constructed surfaces and
+              exposed ground. At 40 m, a single cell represents 1,600 m² and may
+              contain several physical surface types. The five-class result
+              assigns one dominant modelled label to that cell, rather than
+              describing its fractional composition. Given the 2021 confusion
+              between bare/sparse and built-up, small patches assigned these
+              classes should be treated with appropriate caution.
+            </p>
+            <p>
+              The conspicuous pale-grey gaps over False Bay and along the
+              western coast are unclassified cells, not predicted land. Overall,
+              227,498 cells (9.3% of the grid) lack a prediction after quality
+              screening and complete-predictor filtering. Because some dark
+              water pixels have undefined ratios, this pattern is partly
+              associated with the spectral preprocessing. It must not be
+              interpreted as coastal retreat, water loss or the formation of
+              bare ground.
+            </p>
+            <p>
+              Finally, this is a temporal transfer of a model trained against
+              2021 reference data. The similar observation season and sensor
+              help limit differences, but a visually coherent classification
+              does not demonstrate that the 2026 labels are correct. Independent
+              contemporary reference samples would be needed to quantify their
+              accuracy.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h3 id="section-55-23">
+              9.1 Examine model support and uncertain assignments
+            </h3>
+            <p>
+              The maximum of the predicted class probabilities indicates how
+              strongly the forest favours its winning class. A value near one
+              means the model strongly favours that class according to its
+              fitted probability estimates; lower values indicate less decisive
+              assignments. These probabilities are not calibrated against
+              independent 2026 observations, so the map should be read as model
+              support, not as a map of verified accuracy.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-56">
+            <div class="code-toolbar">
+              <span>R · Cell 23 · In [23]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># The largest RF class probability is model support, not calibrated accuracy.
+# Use a custom sequential ramp with steadily increasing lightness.
+support_colours &lt;- c("#291654", "#51378B", "#435BB1", "#2689B8",
+                     "#36B8BA", "#A7D973", "#FFE56E")
+support_map &lt;- ggplot() +
+  # Draw the raster; maxcell limits rendering, not analysis.
+  geom_spatraster(data = target_support, maxcell = display_cells) +
+  # Apply the custom sequential colour ramp.
+  scale_fill_gradientn(colours = support_colours,
+                       limits = c(0.2, 1), breaks = c(0.2,0.4,0.6,0.8,1),
+                       oob = squish, name = "Maximum class probability",
+                       labels = label_percent(), na.value = no_data_colour,
+                       guide = guide_colourbar(barwidth = grid::unit(8,"cm"))) +
+  short_labels + map_frame + map_theme +
+  labs(title = "Model support", subtitle = "Lower support indicates ambiguous model assignment")
+
+# Count map cells in support intervals using full-resolution rasters.
+support_classes &lt;- classify(target_support, rcl = matrix(
+  c(0,0.4,1, 0.4,0.6,2, 0.6,0.8,3, 0.8,1.01,4), ncol = 3, byrow = TRUE),
+  right = FALSE, include.lowest = TRUE, others = NA)
+# Count the cells in each support interval.
+support_counts &lt;- as.data.frame(freq(support_classes)) |&gt;
+  mutate(interval = factor(c("&lt;40%", "40–&lt;60%", "60–&lt;80%", "80–100%")[value],
+                           levels = c("&lt;40%", "40–&lt;60%", "60–&lt;80%", "80–100%")),
+         percent = 100 * count / sum(count))
+
+support_chart &lt;- ggplot(support_counts, aes(interval, percent, fill = interval)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(width = 0.65, colour = "white", linewidth = 0.35) +
+  # Label the plotted values directly.
+  geom_text(aes(label = paste0(round(percent,1),"%")),
+            vjust = -0.4, fontface = "bold", size = 3.6, colour = ink) +
+  # Match bar colours to the corresponding midpoints of the map scale.
+  scale_fill_manual(values = setNames(
+    scales::gradient_n_pal(support_colours)(scales::rescale(c(0.3, 0.5, 0.7, 0.9),
+                                                             from = c(0.2, 1))),
+    levels(support_counts$interval))) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(limits = c(0,105), labels = label_number(suffix = "%")) +
+  labs(title = "Distribution of model support",
+       x = NULL, y = "Share of predicted cells") +
+  chart_theme +
+  theme(legend.position = "none", plot.title = element_text(face = "bold", colour = ink),
+        axis.text.x = element_text(angle = 25, hjust = 1), panel.grid.major.x = element_blank())
+
+uncertainty_figure &lt;- (support_map | support_chart) +
+  # Set the relative size or shared legends of the panels.
+  plot_layout(widths = c(1,1)) +
+  # Add the common figure title and caption.
+  plot_annotation(title = "WHERE THE FOREST IS MOST DECISIVE",
+                  subtitle = "Model support derived from the forest probability output",
+                  caption = "High support does not guarantee that a 2026 class prediction is correct.",
+                  theme = figure_theme)
+# Set notebook display dimensions.
+options(repr.plot.width = 14, repr.plot.height = 9)
+print(uncertainty_figure)
+support_counts</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <!-- prettier-ignore -->
+                <pre class="output-text">&lt;SpatRaster&gt; resampled to 420660 cells.
+</pre>
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 4 × 5
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">layer</th>
+                        <th scope="col">value</th>
+                        <th scope="col">count</th>
+                        <th scope="col">interval</th>
+                        <th scope="col">percent</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;fct&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td>1</td>
+                        <td>1</td>
+                        <td><span> 13234</span></td>
+                        <td><span>&lt;40% </span></td>
+                        <td>0.598823</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">2</th>
+                        <td>1</td>
+                        <td>2</td>
+                        <td>157931</td>
+                        <td>40–&lt;60%</td>
+                        <td>7.146193</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">3</th>
+                        <td>1</td>
+                        <td>3</td>
+                        <td>225564</td>
+                        <td>60–&lt;80%</td>
+                        <td>10.206507</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">4</th>
+                        <td>1</td>
+                        <td>4</td>
+                        <td>1813273</td>
+                        <td>80–100%</td>
+                        <td>82.048478</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-10.png"
+                    alt="Original figure output from code cell 23"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              Among the classified cells, 82.05% (1,813,273 pixels) have maximum
+              class support of at least 0.80. Another 10.21% have support
+              between 0.60 and 0.80, and 7.75% (171,165 pixels) fall below 0.60.
+              Only about 0.60% fall below 0.40. These intervals describe the
+              distribution of the forest's winning-class probabilities; they are
+              not estimates of the proportion of correctly classified cells.
+            </p>
+            <p>
+              The spatial pattern matters as much as the distribution. High
+              support is widespread across classified open water, and the large
+              marine area contributes substantially to the overall distribution.
+              Parts of the urban fringe and Cape Peninsula have lower support,
+              often where the spectral properties of adjacent or mixed surfaces
+              are difficult to distinguish. The model may be less decisive where
+              several classes have similar predicted probabilities. It is also
+              possible for a model to be confidently wrong, for example when a
+              2026 surface differs from those represented in its 2021 training
+              sample.
+            </p>
+            <p>
+              Pale grey cells have no predicted class and consequently no
+              support value; they are excluded from the support distribution
+              chart. In practical mapping, low-support areas can guide targeted
+              inspection, but a validation sample should also include
+              high-support areas to identify systematic errors that a
+              probability map may not reveal. Calibrating probability estimates
+              requires independent reference data. The support map is useful for
+              prioritising review, not for replacing accuracy assessment.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-58-24">10. Describe the mapped class areas</h2>
+            <p>
+              The common projected grid makes pixel-count area calculations
+              straightforward. A 40 m cell has an area of 1,600 m² (0.0016 km²).
+              The map area associated with each label is the corresponding count
+              multiplied by that cell area. Percentages are calculated from
+              classified cells only, so excluded cells do not enter the
+              denominator.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-59">
+            <div class="code-toolbar">
+              <span>R · Cell 24 · In [24]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Summarise the mapped class areas on the full 40 m grid.
+mapped_area &lt;- as.data.frame(freq(target_class)) |&gt;
+  mutate(class = factor(class_names[value], levels = class_names),
+         # Multiply cell count by pixel area; convert m² to km².
+         area_km2 = count * prod(res(analysis_grid)) / 1e6,
+         # Use predicted cells only as the percentage denominator.
+         percent_of_predicted = 100 * count / sum(count)) |&gt;
+  select(class, count, area_km2, percent_of_predicted)
+mapped_area
+
+area_figure &lt;- ggplot(mapped_area, aes(reorder(class, area_km2), area_km2, fill = class)) +
+  # Use bars to encode the calculated magnitude.
+  geom_col(width = 0.67, colour = "white", linewidth = 0.5) +
+  # Label the plotted values directly.
+  geom_text(aes(label = paste0(comma(round(area_km2,1)), " km² · ",
+                               round(percent_of_predicted,1), "%")),
+            hjust = -0.12, fontface = "bold", colour = ink, size = 3.7) +
+  # Apply the shared categorical colour lookup.
+  scale_fill_manual(values = class_colours) +
+  # Set the y-axis display range and formatting.
+  scale_y_continuous(expand = expansion(mult = c(0,0.25))) +
+  # Rotate the chart for horizontal labels.
+  coord_flip(clip = "off") +
+  labs(title = "THE LANDSCAPE IN NUMBERS",
+       subtitle = paste("Area of each predicted class ·", target_label),
+       x = NULL, y = "Predicted map area (km²)",
+       caption = "Unadjusted map areas; not error-corrected estimates or validated municipal land-cover statistics.") +
+  chart_theme +
+  theme(plot.title = element_text(size = 22, face = "bold", colour = ink),
+        plot.subtitle = element_text(colour = muted_ink),
+        plot.caption = element_text(colour = muted_ink, hjust = 0),
+        panel.grid.major.y = element_blank(), legend.position = "none",
+        plot.margin = margin(12,42,12,12))
+# Set notebook display dimensions.
+options(repr.plot.width = 12, repr.plot.height = 6)
+print(area_figure)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <table class="dataframe">
+                    <caption>
+                      A data.frame: 5 × 4
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th scope="col">class</th>
+                        <th scope="col">count</th>
+                        <th scope="col">area_km2</th>
+                        <th scope="col">percent_of_predicted</th>
+                      </tr>
+                      <tr>
+                        <th></th>
+                        <th scope="col">&lt;fct&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                        <th scope="col">&lt;dbl&gt;</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td>Tree/shrub/grass</td>
+                        <td>439604</td>
+                        <td>703.3664</td>
+                        <td>19.891566</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">2</th>
+                        <td>Cropland</td>
+                        <td>277901</td>
+                        <td>444.6416</td>
+                        <td>12.574695</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">3</th>
+                        <td>Built-up</td>
+                        <td>302104</td>
+                        <td>483.3664</td>
+                        <td>13.669852</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">4</th>
+                        <td>Bare/sparse</td>
+                        <td>50368</td>
+                        <td>80.5888</td>
+                        <td>2.279093</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5</th>
+                        <td>Water</td>
+                        <td>1140025</td>
+                        <td>1824.0400</td>
+                        <td>51.584795</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <figure class="notebook-figure">
+                  <img
+                    loading="lazy"
+                    src="../../assets/notebooks/land-cover-classification-cape-town-2026/land-cover-classification-cape-town-2026-figure-11.png"
+                    alt="Original figure output from code cell 24"
+                  />
+                </figure>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <p>
+              The classified cells cover 3,536.0 km² of the 3,900 km²
+              rectangular study window. The remaining 364.0 km² is unclassified.
+              Water is the most extensive predicted class (1,824.0 km²; 51.6% of
+              classified coverage), followed by tree/shrub/grass (703.4 km²;
+              19.9%), built-up (483.4 km²; 13.7%), cropland (444.6 km²; 12.6%)
+              and bare/sparse (80.6 km²; 2.3%).
+            </p>
+            <p>
+              Water's numerical dominance follows from the large extent of the
+              Atlantic Ocean and False Bay in the study window. This does not
+              mean that 51.6% of the City of Cape Town is water. Moreover,
+              marine gaps mean that the predicted water area is incomplete. The
+              relatively small area of bare/sparse should also be interpreted in
+              light of the 2021 validation: confusion between bare and
+              constructed surfaces can distort area estimates, even when the
+              mapped patches look plausible.
+            </p>
+            <p>
+              These values are unadjusted pixel-count areas of the predicted
+              classes, not unbiased estimates of their actual extent. The
+              percentages use 3,536.0 km² as their denominator, rather than the
+              whole study window. The 2021 reference counts represent
+              high-purity reference coverage before the image-quality screen,
+              whereas the 2026 area table includes all modelled cells with
+              complete predictors. Subtracting those numbers would compare
+              different population definitions, missing-data patterns and
+              sources of classification error. It would not provide a defensible
+              estimate of urban expansion, vegetation loss or agricultural
+              change. A land-cover change analysis would require consistent
+              coverage and definitions across dates, independent reference
+              sampling, and area estimates adjusted for classification error.
+            </p>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-61-25">11. Save the reproducible outputs</h2>
+            <p>
+              The two main 2026 rasters are georeferenced GeoTIFFs readable in
+              QGIS, ArcGIS Pro and R. The class raster uses integer IDs from 1
+              to 5, linked to the legend CSV; missing cells are stored as
+              NoData. The support raster stores probabilities from zero to one.
+              We also save the training sample assignments, fitted spatial
+              forest, 2021 reference raster, validation metrics, importance
+              ranking, area table and scene metadata.
+            </p>
+            <p>
+              Set <code>export_figures &lt;- TRUE</code> if you wish to save the
+              notebook's figures as 250 dpi PNGs. All eleven plot objects used
+              above are exported; no external drawing or manually edited map is
+              involved.
+            </p>
+          </section>
+          <section class="code-cell" id="cell-62">
+            <div class="code-toolbar">
+              <span>R · Cell 25 · In [25]</span
+              ><button class="copy-code" type="button">Copy code</button>
+            </div>
+            <!-- prettier-ignore -->
+            <pre class="source-code"><code># Export the model and georeferenced classification products.
+writeRaster(target_class, file.path(output_directory, "land_cover_2026_40m.tif"),
+            datatype = "INT1U", NAflag = 255, gdal = "COMPRESS=LZW", overwrite = TRUE)
+writeRaster(target_support, file.path(output_directory, "model_support_2026_40m.tif"),
+            datatype = "FLT4S", gdal = "COMPRESS=LZW", overwrite = TRUE)
+writeRaster(reference_class, file.path(output_directory, "reference_classes_2021_40m.tif"),
+            datatype = "INT1U", NAflag = 255, gdal = "COMPRESS=LZW", overwrite = TRUE)
+
+# Save the training and testing sample locations and assignments.
+sample_points &lt;- st_as_sf(sample_table, coords = c("x","y"), crs = study_crs)
+# Export reference samples to a GeoPackage.
+st_write(sample_points, file.path(output_directory, "reference_samples.gpkg"),
+         delete_dsn = TRUE, quiet = TRUE)
+# Save the fitted model so it can be loaded later.
+saveRDS(spatial_forest, file.path(output_directory, "spatial_random_forest_2021.rds"))
+# Write the class ID, name and published colour lookup table.
+write.csv(data.frame(class_id = 1:5, class = class_names, colour = unname(class_colours)),
+          file.path(output_directory, "class_legend.csv"), row.names = FALSE)
+# Export the validation summary.
+write.csv(overall_metrics, file.path(output_directory, "validation_summary.csv"), row.names = FALSE)
+# Export the per-class performance metrics.
+write.csv(class_metrics, file.path(output_directory, "class_metrics.csv"), row.names = FALSE)
+# Export predictor importance.
+write.csv(importance_table, file.path(output_directory, "feature_importance.csv"), row.names = FALSE)
+# Export predicted areas and percentages.
+write.csv(mapped_area, file.path(output_directory, "map_area_summary.csv"), row.names = FALSE)
+# Export the scene dates and calibration values.
+write.csv(scene_metadata, file.path(output_directory, "scene_metadata.csv"), row.names = FALSE)
+# Record sources, scene IDs, parameters and validation restrictions.
+writeLines(c("WorldCover 2021 v200, doi:10.5281/zenodo.7254221",
+             paste("Training scene", training_scene_id),
+             paste("Target scene", target_scene_id),
+             "40 m UTM 34S EPSG:32734; 80% reference purity; 5 km blocks; 400 m edge buffer",
+             "Reference agreement evaluated in 2021 only; no independent validation for 2026."),
+           file.path(output_directory, "provenance.txt"))
+
+# Optional: save the very same figures displayed by the notebook.
+export_figures &lt;- FALSE
+if (export_figures) {
+  plots &lt;- list(Study_atlas = study_atlas, Reference = reference_figure,
+                Spectral_indices = index_figure, Spectral_distributions = spectral_figure,
+                Spatial_split = sampling_figure, Confusion = confusion_figure,
+                Validation = validation_figure, Importance = importance_figure,
+                Classification = classification_figure, Model_support = uncertainty_figure,
+                Class_areas = area_figure)
+  # Choose an export size for each figure.
+  sizes &lt;- data.frame(width = c(14.5,14,16,15.5,14,15,14,11,14.5,14,12),
+                      height = c(10,9,9.4,6.7,9,7.7,6.8,7,11,9,6))
+  # Iterate through the plot objects and save them.
+  for (i in seq_along(plots)) {
+    ggsave(file.path(output_directory, paste0(names(plots)[i], ".png")),
+           plots[[i]], width = sizes$width[i], height = sizes$height[i],
+           dpi = 250, bg = paper)
+  }
+}
+# List the generated files.
+list.files(output_directory)</code></pre>
+            <details class="cell-output" open="">
+              <summary>Output</summary>
+              <div class="output-content">
+                <div class="notebook-table">
+                  <ol class="list-inline">
+                    <li>'class_legend.csv'</li>
+                    <li>'class_metrics.csv'</li>
+                    <li>'feature_importance.csv'</li>
+                    <li>'land_cover_2026_40m.tif'</li>
+                    <li>'map_area_summary.csv'</li>
+                    <li>'model_support_2026_40m.tif'</li>
+                    <li>'provenance.txt'</li>
+                    <li>'reference_classes_2021_40m.tif'</li>
+                    <li>'reference_samples.gpkg'</li>
+                    <li>'RF_2026_class_and_support.tif'</li>
+                    <li>'scene_metadata.csv'</li>
+                    <li>'spatial_random_forest_2021.rds'</li>
+                    <li>'validation_summary.csv'</li>
+                  </ol>
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="markdown-cell">
+            <h2 id="section-63-26">12. Limitations and extensions</h2>
+            <p>
+              This notebook demonstrates a complete, repeatable
+              supervised-classification workflow using real recent imagery. Its
+              strongest methodological limit is the absence of independent
+              contemporary labels. WorldCover is a machine-generated reference
+              that incorporates Sentinel-2 information and can share errors with
+              a model trained on Sentinel-2 bands. Our reported validation
+              concerns agreement with that product in 2021, not accuracy in
+              2026.
+            </p>
+            <p>
+              An extension suitable for research would replace or supplement the
+              2021 labels with independent, date-specific interpretation or
+              field observations, evaluate repeated spatial folds at different
+              block sizes, compare classifiers or tune hyperparameters within
+              the training blocks, and assess error-adjusted class areas with a
+              probability-based validation sample. Another worthwhile extension
+              is to classify seasonal composites instead of a single scene,
+              reducing sensitivity to conditions on one observation date.
+            </p>
+            <h3 id="section-63-27">Data, methods and cartography</h3>
+            <ul>
+              <li>
+                Copernicus Sentinel-2 Level-2A imagery, accessed using the
+                <a
+                  href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a"
+                  >Microsoft Planetary Computer Sentinel-2 L2A STAC
+                  collection</a
+                >. Product calibration and scene quality follow the
+                <a href="https://sentiwiki.copernicus.eu/web/s2-products"
+                  >Sentinel-2 product documentation</a
+                >.
+              </li>
+              <li>
+                Zanaga, D., et al. (2022). ESA WorldCover 10 m 2021 v200.
+                <a href="https://doi.org/10.5281/zenodo.7254221"
+                  >https://doi.org/10.5281/zenodo.7254221</a
+                >. © ESA WorldCover project 2021 / Contains modified Copernicus
+                Sentinel data (2021) processed by ESA WorldCover consortium.
+              </li>
+              <li>
+                Wright, M. N. &amp; Ziegler, A. (2017). ranger: A fast
+                implementation of Random Forests for high dimensional data in
+                C++ and R. <em>Journal of Statistical Software</em>, 77(1).
+                <a href="https://doi.org/10.18637/jss.v077.i01"
+                  >https://doi.org/10.18637/jss.v077.i01</a
+                >.
+              </li>
+              <li>
+                Roberts, D. R., et al. (2017). Cross-validation strategies for
+                data with temporal, spatial, hierarchical, or phylogenetic
+                structure. <em>Ecography</em>, 40, 913–929.
+                <a href="https://doi.org/10.1111/ecog.02881"
+                  >https://doi.org/10.1111/ecog.02881</a
+                >.
+              </li>
+              <li>
+                <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+                public-domain country boundaries, 1:50m scale.
+              </li>
+              <li>Korzybski, A. (1933). <em>Science and Sanity</em>, p. 58.</li>
+            </ul>
+          </section>
+          <div class="reader-end">
+            <p>You’ve reached the end of this notebook.</p>
+            <a class="text-link" href="../../notebooks.html"
+              >Return to all notebooks
+              <svg
+                class=""
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h15m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <a
+            class="brand"
+            href="../../index.html"
+            aria-label="Les Hyperion — home"
+            ><img
+              class="brand-face"
+              src="../../assets/brand/silvi-face.png"
+              alt=""
+              width="55"
+              height="59"
+            /><span class="brand-name" aria-hidden="true"
+              >LES HYPERI<svg
+                class="compass-o"
+                viewBox="0 0 36 46"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="23"
+                  r="14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="m18 1 4 17 14 5-14 4-4 18-4-18L0 23l14-5Z"
+                  fill="currentColor"
+                /></svg
+              >N</span
+            ></a
+          >
+          <p class="footer-thought">
+            Understanding nature.<br />Sharing the evidence.
+          </p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="../../about.html">About Me</a><a href="../../cv.html">CV</a
+            ><a
+              href="https://github.com/Phemelo-R"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub ↗</a
+            ><a href="#main">Back to top ↑</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Phemelo Rutlokoane</span
+          ><span>Nature × Data × People</span
+          ><span>Johannesburg, South Africa</span>
+        </div>
+      </div>
+    </footer>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script src="../../js/site.js"></script>
+    <script src="../../js/silvi.js"></script>
+    <script src="../../js/math-config.js"></script>
+    <script src="../../assets/vendor/mathjax/tex-chtml.js"></script>
+    <script src="../../js/reader.js"></script>
+  </body>
+</html>

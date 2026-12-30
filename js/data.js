@@ -110,6 +110,19 @@ const NOTEBOOKS = [
     lang: 'R',
   },
 
+  {
+    file: 'Land_Cover_Classification_Cape_Town_2026',
+    title: 'Land Cover Classification with Random Forest',
+    featured: true,
+    series: 'Spatial & Remote Sensing',
+    part: 4,
+    desc: 'Classify Cape Town using Sentinel-2 imagery from 2026, ESA WorldCover reference labels, Random Forest, spatial validation and model support.',
+    date: '2026-12-30',
+    category: 'Spatial & Remote Sensing',
+    keywords: ['Sentinel-2', 'Random Forest', 'Land Cover', 'Spatial Validation', 'ESA WorldCover'],
+    lang: 'R',
+  },
+
   // Marine & Environmental
   {
     file: 'SST_timeseries',

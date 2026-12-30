@@ -375,6 +375,7 @@ function scene(kind, caption, prefix = '', extra = '') {
     'notebook-Introduction_to_Spatial_Mapping999': 'unique-map',
     'notebook-Vector_Data_with_sf': 'unique-vector',
     'notebook-Satellite_imagery_R': 'silvi-satellite',
+    'notebook-Land_Cover_Classification_Cape_Town_2026': 'silvi-landcover',
     'notebook-SST_timeseries': 'silvi-benguela-sst',
     'notebook-Heatwave_climatology': 'silvi-benguela-climatology',
     'notebook-Marine_heatwave': 'silvi-benguela-heatwave',
@@ -612,7 +613,7 @@ const home = /* HTML */ `<div class="container">
         >Browse all notebooks ${icon('arrow')}</a
       >
     </div>
-    ${[NOTEBOOKS[0], NOTEBOOKS[3], NOTEBOOKS[10]].map((notebook, index) => notebookRow(notebook, index, true)).join('')}
+    ${['Introduction_to_R', 'Introduction_to_Spatial_Mapping999', 'Benguela_wind_forcing'].map((file) => NOTEBOOKS.find((notebook) => notebook.file === file)).map((notebook, index) => notebookRow(notebook, index, true)).join('')}
   </section>
   <section class="container portrait-band">
     <img
